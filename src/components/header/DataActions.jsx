@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles, Download, Upload } from 'lucide-react';
-import { exportUserDataJSON } from '../../utils/storage';
+import { exportUserDataJSON, importUserDataJSON } from '../../utils/storage';
 
 /**
  * Data backup, restore, and AI settings action buttons in the header.
@@ -10,10 +10,11 @@ export const DataActions = ({ userData, onImportData, onOpenSettings }) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
         const parsed = JSON.parse(event.target.result);
-        onImportData(parsed);
+        const hydrated = await importUserDataJSON(parsed);
+        onImportData(hydrated);
         alert('Data successfully restored!');
       } catch {
         alert('Invalid JSON backup file');

@@ -1,16 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import { RotateCcw, ArrowRight } from 'lucide-react';
 import { EXAMS_CONFIG } from '../data/examsData';
+import { QUESTIONS_BANK } from '../data/questionsData';
+import { getDueMistakeIds } from '../services/srsScheduler';
 import { ExamHeroBanner } from './dashboard/ExamHeroBanner';
 import { DailyMetricsGrid } from './dashboard/DailyMetricsGrid';
 import { DailyTargetEditor } from './dashboard/DailyTargetEditor';
 import { SyllabusBurndownCard } from './dashboard/SyllabusBurndownCard';
 import { VelocityForecastCard } from './dashboard/VelocityForecastCard';
+import { SectionTimingCard } from './dashboard/SectionTimingCard';
 import { ActivePlanWidget } from './features/dashboard/ActivePlanWidget';
 
 /**
  * DashboardTracker Page:
- * Top-level dashboard view orchestrating daily targets, exam countdown,
- * metrics burndown, velocity forecasts, and active study plan tracking.
+ * Top-level dashboard view orchestrating daily targets, configurable exam countdown,
+ * SRS mistake re-test alerts, section timing telemetry, burndown, velocity, and study plan widget.
  */
 export const DashboardTracker = ({
   activeExamId,
@@ -18,6 +22,7 @@ export const DashboardTracker = ({
   onUpdateUserData,
   onNavigateToPractice,
   onNavigateToPlanner,
+  onNavigateToNotebookDue,
   onNavigateAction
 }) => {
   const [isEditingTarget, setIsEditingTarget] = useState(false);
@@ -25,7 +30,7 @@ export const DashboardTracker = ({
   const [targetMinsInput, setTargetMinsInput] = useState(userData.dailyTarget?.minutes || 120);
 
   const currentExam = EXAMS_CONFIG.find((e) => e.id === activeExamId) || EXAMS_CONFIG[0];
-  const today = new Date().toISOString().split('T')[0];
+  const [today] = useState(() => new Date().toISOString().split('T')[0]);
   const todayLog = userData.dailyLogs?.[today] || {
     questionsSolved: 0,
     correctCount: 0,
@@ -40,6 +45,13 @@ export const DashboardTracker = ({
     todayLog.questionsSolved > 0
       ? Math.round((todayLog.correctCount / todayLog.questionsSolved) * 100)
       : 0;
+
+  const allQuestions = useMemo(
+    () => [...QUESTIONS_BANK, ...(userData.customQuestions || [])],
+    [userData.customQuestions]
+  );
+
+  const dueMistakeIds = useMemo(() => getDueMistakeIds(userData, today), [userData, today]);
 
   // Calculate Syllabus Metrics across modules & topics
   let totalTopics = 0;
@@ -109,6 +121,17 @@ export const DashboardTracker = ({
     setIsEditingTarget(false);
   };
 
+  // Save custom per-exam target date
+  const handleUpdateTargetDate = (examId, newDateStr) => {
+    onUpdateUserData({
+      ...userData,
+      examTargetDates: {
+        ...(userData.examTargetDates || {}),
+        [examId]: newDateStr
+      }
+    });
+  };
+
   // Remaining days estimate based on current daily pace
   const avgMinsPerDay = Math.max(60, todayLog.minutesSpent || 90);
   const totalRemainingHours = Math.round(totalEstimatedHours * (1 - overallSyllabusPercent / 100));
@@ -116,8 +139,43 @@ export const DashboardTracker = ({
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner & Exam Countdown */}
-      <ExamHeroBanner currentExam={currentExam} streakCount={userData.streak?.currentStreak || 1} />
+      {/* Welcome Banner & Configurable Exam Countdown */}
+      <ExamHeroBanner
+        currentExam={currentExam}
+        streakCount={userData.streak?.currentStreak || 1}
+        targetDateStr={userData.examTargetDates?.[currentExam.id] || currentExam.defaultTargetDate}
+        onUpdateTargetDate={handleUpdateTargetDate}
+      />
+
+      {/* SRS Blind Re-Test Quick-Launch Alert Card */}
+      {dueMistakeIds.length > 0 && (
+        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <RotateCcw className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-amber-950 dark:text-amber-200">
+                {dueMistakeIds.length}{' '}
+                {dueMistakeIds.length === 1 ? 'Mistake' : 'Mistakes'} Due for Blind Re-Test
+              </h3>
+              <p className="text-xs text-amber-800/80 dark:text-amber-300/80">
+                Spaced repetition (3d → 7d → 21d) keeps high-trap concepts sharp without solution
+                spoilers.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onNavigateToNotebookDue}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0"
+          >
+            <span>Review Due Mistakes</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Primary Metrics Grid: Questions, Time Invested, Accuracy */}
       <DailyMetricsGrid
@@ -146,6 +204,13 @@ export const DashboardTracker = ({
           onSaveTarget={handleSaveTarget}
         />
       )}
+
+      {/* Section Pacing & ABC Triage Telemetry */}
+      <SectionTimingCard
+        currentExam={currentExam}
+        questionAttempts={userData.questionAttempts || {}}
+        allQuestions={allQuestions}
+      />
 
       {/* Middle Row: Overall Syllabus Burndown & Velocity Forecast */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

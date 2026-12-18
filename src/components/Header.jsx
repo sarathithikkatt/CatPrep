@@ -48,15 +48,15 @@ export const Header = ({
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Bar: Brand, Exam Selector, Quick Stats, Actions */}
-        <div className="flex items-center justify-between h-16 border-b border-slate-100 dark:border-slate-800/60">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 h-16 border-b border-slate-100 dark:border-slate-800/60">
           {/* Logo & Exam Switcher */}
-          <div className="flex items-center gap-3 sm:gap-6">
+          <div className="flex items-center gap-1.5 sm:gap-5 min-w-0">
             <BrandLogo />
             <ExamSelector activeExamId={activeExamId} onSelectExam={onSelectExam} />
           </div>
 
           {/* Quick Metrics & Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             <QuickStatsBar
               questionsSolved={todayLog.questionsSolved}
               targetQuestions={targetQs}
@@ -70,7 +70,7 @@ export const Header = ({
             />
 
             {/* Vertical separator */}
-            <div className="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-0.5 sm:mx-1" />
+            <div className="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-700 mx-0.5 sm:mx-1" />
 
             {/* Google Authentication & User Profile */}
             {authLoading ? (

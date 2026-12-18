@@ -4,6 +4,7 @@ import { NotebookQuestionHeader } from './NotebookQuestionHeader';
 import { InlineRetestArea } from './InlineRetestArea';
 import { NotebookSolutionViewer } from './NotebookSolutionViewer';
 import { MistakeReflectionNotes } from './MistakeReflectionNotes';
+import { useMediaBlobUrl } from '../../hooks/useMediaBlobUrl';
 
 /**
  * Notebook card for an individual flagged or incorrect question.
@@ -34,13 +35,15 @@ export const NotebookQuestionCard = ({
   onSaveNotes
 }) => {
   const qid = question.id;
+  const mediaUrl = useMediaBlobUrl(question.mediaBlobId);
+  const displayImageUrl = mediaUrl || question.imageBase64 || question.imageUrl || '';
 
   return (
     <div
       className={`bg-white dark:bg-slate-900 rounded-2xl border transition-all shadow-sm p-6 space-y-4 ${
         isRetesting
           ? 'border-indigo-400 ring-2 ring-indigo-500/20 shadow-md'
-          : savedRetest?.isCorrect
+          : savedRetest?.status === 'mastered'
             ? 'border-emerald-300 dark:border-emerald-800/60'
             : 'border-slate-200 dark:border-slate-800'
       }`}
@@ -56,6 +59,17 @@ export const NotebookQuestionCard = ({
         onRetestInPractice={onRetestInPractice}
         onRemove={onRemove}
       />
+
+      {/* Diagram / Screenshot if present */}
+      {displayImageUrl && (
+        <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 max-w-md">
+          <img
+            src={displayImageUrl}
+            alt="Question Diagram"
+            className="w-full h-auto object-contain bg-slate-50 dark:bg-slate-800"
+          />
+        </div>
+      )}
 
       {/* Question Statement */}
       <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed">

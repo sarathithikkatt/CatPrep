@@ -5,6 +5,7 @@ import { SyllabusHeader } from './syllabus/SyllabusHeader';
 import { SectionTabs } from './syllabus/SectionTabs';
 import { StatusFilterPills } from './syllabus/StatusFilterPills';
 import { ModuleCard } from './syllabus/ModuleCard';
+import { FlashcardModal } from './syllabus/FlashcardModal';
 
 /**
  * SyllabusManager Page:
@@ -20,6 +21,7 @@ export const SyllabusManager = ({ activeExamId, userData, onUpdateUserData, onPr
   const [statusFilter, setStatusFilter] = useState('all'); // all, completed, in_progress, not_started
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedTopicId, setExpandedTopicId] = useState(null);
+  const [showFlashcards, setShowFlashcards] = useState(false);
 
   // Fallback to first section if selected section is not present in the current target exam
   const activeSectionId = currentExam.sections.some((s) => s.id === selectedSectionId)
@@ -87,6 +89,7 @@ export const SyllabusManager = ({ activeExamId, userData, onUpdateUserData, onPr
           examName={currentExam.name}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          onOpenFlashcards={() => setShowFlashcards(true)}
         />
 
         <SectionTabs
@@ -135,6 +138,15 @@ export const SyllabusManager = ({ activeExamId, userData, onUpdateUserData, onPr
           );
         })}
       </div>
+
+      {/* 5-Minute Formula & Shortcut Flashcard Mode */}
+      <FlashcardModal
+        isOpen={showFlashcards}
+        onClose={() => setShowFlashcards(false)}
+        currentExam={currentExam}
+        topicProgress={userData.topicProgress || {}}
+        onUpdateTopicProgress={handleUpdateTopicProgress}
+      />
     </div>
   );
 };

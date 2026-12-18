@@ -1,22 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { BarChart2 } from 'lucide-react';
+import { EXAMS_CONFIG } from '../data/examsData';
 import { EmptyState } from './common/EmptyState';
 import { MockScorecardHeader } from './mocks/MockScorecardHeader';
 import { PanicDeltaInsightCard } from './mocks/PanicDeltaInsightCard';
+import { MockTrendChart } from './mocks/MockTrendChart';
 import { MockReportCard } from './mocks/MockReportCard';
 import { LogMockModal } from './mocks/LogMockModal';
 
 /**
  * MockScorecard Page:
- * Logs full-length and sectional mock exams, calculates Panic Delta,
- * and tracks percentile benchmarks across test platforms.
+ * Schema-driven multi-exam mock tracker (CAT, XAT, GMAT Focus) with Panic Delta trendlines.
  */
-export const MockScorecard = ({ userData, onUpdateUserData }) => {
+export const MockScorecard = ({ activeExamId = 'cat', userData, onUpdateUserData }) => {
   const [showAddModal, setShowAddModal] = useState(false);
-  const mockList = userData.mockReports || [];
+
+  const currentExam = useMemo(
+    () => EXAMS_CONFIG.find((e) => e.id === activeExamId) || EXAMS_CONFIG[0],
+    [activeExamId]
+  );
+
+  const examMocks = useMemo(
+    () => (userData.mockReports || []).filter((m) => (m.examId || 'cat') === currentExam.id),
+    [userData.mockReports, currentExam.id]
+  );
 
   const handleSaveMock = (newReport) => {
-    const updated = [newReport, ...mockList];
+    const updated = [newReport, ...(userData.mockReports || [])];
     onUpdateUserData({
       ...userData,
       mockReports: updated
@@ -25,7 +35,7 @@ export const MockScorecard = ({ userData, onUpdateUserData }) => {
 
   const handleDeleteMock = (id) => {
     if (confirm('Delete this mock test report?')) {
-      const updated = mockList.filter((m) => m.id !== id);
+      const updated = (userData.mockReports || []).filter((m) => m.id !== id);
       onUpdateUserData({
         ...userData,
         mockReports: updated
@@ -36,32 +46,39 @@ export const MockScorecard = ({ userData, onUpdateUserData }) => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <MockScorecardHeader onOpenAddModal={() => setShowAddModal(true)} />
+      <MockScorecardHeader
+        currentExam={currentExam}
+        onOpenAddModal={() => setShowAddModal(true)}
+      />
 
       {/* Diagnostics Insight Card: What is Capability Score? */}
       <PanicDeltaInsightCard />
 
+      {/* Dual-Line Timed vs. Untimed Capability Trendline */}
+      <MockTrendChart mocks={examMocks} currentExam={currentExam} />
+
       {/* Mock Tests List */}
-      {mockList.length === 0 ? (
+      {examMocks.length === 0 ? (
         <EmptyState
           icon={BarChart2}
-          title="No Mock Tests Logged Yet"
-          description="Record your SimCATs, AIMCATs, or sectional tests to track your score progression, accuracy, and section percentiles."
-          actionLabel="Log First Mock Exam"
+          title={`No ${currentExam.id.toUpperCase()} Mock Tests Logged Yet`}
+          description={`Record your ${currentExam.name} mocks to plot Timed vs. Capability trendlines, track percentiles, and shrink your Panic Delta.`}
+          actionLabel={`Log First ${currentExam.id.toUpperCase()} Mock`}
           onAction={() => setShowAddModal(true)}
         />
       ) : (
         <div className="space-y-4">
-          {mockList.map((mock) => (
+          {examMocks.map((mock) => (
             <MockReportCard key={mock.id} mock={mock} onDeleteMock={handleDeleteMock} />
           ))}
         </div>
       )}
 
-      {/* Log Mock Score Modal */}
+      {/* Schema-Driven Log Mock Score Modal */}
       <LogMockModal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
+        currentExam={currentExam}
         onSaveMock={handleSaveMock}
       />
     </div>

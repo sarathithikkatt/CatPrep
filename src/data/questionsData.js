@@ -1,5 +1,70 @@
 // Authentic CAT Previous Year Questions (PYQs) with structured 4-tier solutions & pro shortcuts
 
+export const questionGroups = {
+  'group-cat-dilr-boardroom': {
+    id: 'group-cat-dilr-boardroom',
+    title: 'Executive Boardroom Seating & Portfolio Puzzle',
+    sectionId: 'dilr',
+    passageMarkdown: `Five executives—**A, B, C, D, and E**—are seated in a row of 5 seats numbered **1 to 5** from left to right, all facing North during a board meeting. Each executive holds a unique title among **CEO, CFO, CTO, COO, and CMO**.
+
+**Clues:**
+1. C is seated exactly in the middle (Seat 3).
+2. A is seated to the immediate left of C.
+3. B is not at either extreme end (Seat 1 or Seat 5).
+4. E is seated somewhere to the right of D.
+5. The CFO sits at Seat 1 and the CEO sits at Seat 5.
+6. A is the CMO, and the CTO sits immediately to the right of the CMO.`,
+    tableData: null,
+    mediaBlobId: null
+  },
+  'group-cat-dilr-bookstore': {
+    id: 'group-cat-dilr-bookstore',
+    title: 'Bookstore Inventory & Genre Sales Matrix',
+    sectionId: 'dilr',
+    passageMarkdown: `A specialty bookstore tracks sales across **Monday, Tuesday, and Wednesday** in three genres: **Fiction, Non-Fiction, and Sci-Fi**. The total number of books sold across all 3 days was **120**.
+
+**Known Constraints:**
+- Monday total sales = 45 books.
+- Wednesday total sales = 40 books, with Fiction : Non-Fiction : Sci-Fi = 2 : 1 : 1.
+- Total Non-Fiction sold across all 3 days = 40; total Sci-Fi sold across all 3 days = 35.
+- On Tuesday, Sci-Fi sales were 15 books, and Non-Fiction sales equaled Sci-Fi sales.`,
+    tableData: {
+      headers: ['Day', 'Fiction', 'Non-Fiction', 'Sci-Fi', 'Day Total'],
+      rows: [
+        ['Monday', '?', '?', '?', '45'],
+        ['Tuesday', '?', '15', '15', '?'],
+        ['Wednesday', '20', '10', '10', '40'],
+        ['Genre Total', '?', '40', '35', '120']
+      ]
+    },
+    mediaBlobId: null
+  },
+  'group-cat-rc-popper-kuhn': {
+    id: 'group-cat-rc-popper-kuhn',
+    title: 'Philosophy of Science: Popper, Kuhn & Lakatos',
+    sectionId: 'varc',
+    passageMarkdown: `Karl Popper's demarcation criterion famously asserted that for a theory to be deemed scientific, it must be inherently falsifiable—that is, it must make empirically testable predictions that risk refutation. A hypothesis that accommodates any conceivable experimental outcome ceases to explain anything of empirical substance; it degenerates into unfalsifiable dogma, akin to pseudoscience or metaphysical assertion.
+
+However, Thomas Kuhn's historical analysis of scientific revolutions revealed that practicing scientists rarely behave like Popperian refutationists. During periods of "normal science," researchers routinely insulate core paradigms from anomalous experimental findings by inventing auxiliary hypotheses, abandoning a prevailing paradigm only when accumulated crises become overwhelming and an alternative paradigm emerges.
+
+Seeking to reconcile Popper's logical rigor with Kuhn's historical realism, Imre Lakatos proposed that science operates not through isolated theories, but through "scientific research programmes." Each programme possesses an unassailable "hard core" of foundational axioms surrounded by a flexible "protective belt" of auxiliary assumptions. When anomalies arise, scientists modify the protective belt rather than discarding the hard core—rendering a programme "progressive" so long as belt revisions yield novel, corroborated predictions, and "degenerating" once revisions merely patch past failures post-hoc.`,
+    tableData: null,
+    mediaBlobId: null
+  },
+  'group-cat-rc-platform-antitrust': {
+    id: 'group-cat-rc-platform-antitrust',
+    title: 'Platform Capitalism & Modern Antitrust Law',
+    sectionId: 'varc',
+    passageMarkdown: `In traditional 20th-century industrial economics, antitrust scrutiny focused on immediate consumer welfare, conventionally indexed by retail price inflation. Monopolies were prosecuted primarily when they restricted output to extract supra-competitive rents from buyers, producing measurable deadweight loss.
+
+In modern platform capitalism, however, digital gatekeepers routinely offer consumer-facing services free of charge while subsidizing them through algorithmic advertising, merchant commissions, and proprietary data harvesting. Because nominal monetary prices to end users remain zero, classical price-centric antitrust frameworks fail to detect market harm, ignoring how dominant platforms wield predatory cross-subsidies to preemptively suffocate emerging competitors.
+
+Furthermore, multi-sided digital ecosystems exploit compounding data network effects: each additional user refines predictive ranking algorithms, attracting more advertisers and locking in ecosystem participants behind steep switching costs. Consequently, contemporary competition regulators argue that market power must be assessed not merely by short-term consumer prices, but by structural control over bottleneck infrastructure, data concentration, and barriers to nascent innovation.`,
+    tableData: null,
+    mediaBlobId: null
+  }
+};
+
 export const QUESTIONS_BANK = [
   // ==========================================
   // QUANTITATIVE APTITUDE (QA)
@@ -189,17 +254,13 @@ Can be written down in 5 seconds!
     sectionId: 'dilr',
     topicId: 'dilr-arrangements',
     topicName: 'Seating Arrangements',
+    groupId: 'group-cat-dilr-boardroom',
     year: 2022,
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate-Hard',
-    question: `Five executives—A, B, C, D, and E—are seated in a row facing North during a board meeting:
-1. C is seated exactly in the middle.
-2. A is seated to the immediate left of C.
-3. B is not at either extreme end.
-4. E is seated somewhere to the right of D.
-
-Who is seated at the extreme right end?`,
+    question:
+      'Refer to the Executive Boardroom clues in the left pane. Who is seated at the extreme right end (Seat 5)?',
     options: ['A', 'B', 'D', 'E'],
     correctAnswer: 3, // index 3: 'E'
     solution: {
@@ -228,6 +289,88 @@ Positions remaining: 1 and 5. Since E is right of D $\\implies D=1, E=5$. Extrem
       `,
       pitfalls:
         'Be careful with directions: Facing North means left is your left, right is your right.'
+    }
+  },
+  {
+    id: 'cat-2022-dilr-s1-q1b',
+    examId: 'cat',
+    sectionId: 'dilr',
+    topicId: 'dilr-arrangements',
+    topicName: 'Seating Arrangements',
+    groupId: 'group-cat-dilr-boardroom',
+    year: 2022,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question: 'Which executive holds the role of Chief Technology Officer (CTO)?',
+    options: ['A', 'B', 'C', 'D'],
+    correctAnswer: 2,
+    solution: {
+      coreConcept: 'Chain deduction linking seat order [D, A, C, B, E] with positional role clues.',
+      stepByStep: `
+1. From the seating deduction, the row from Seat 1 to Seat 5 is **[D, A, C, B, E]**.
+2. Clue 6 states that **A is the CMO**, so Seat 2 is the CMO.
+3. Clue 6 also states that the **CTO sits immediately to the right of the CMO**.
+4. Immediately to the right of Seat 2 is **Seat 3**, which is occupied by **C**.
+5. Therefore, **C** is the CTO.
+      `,
+      shortcut: 'A is at Seat 2 (CMO); immediate right is Seat 3 (C) $\\implies$ CTO = C.',
+      pitfalls: 'Confusing left and right when executives face North.'
+    }
+  },
+  {
+    id: 'cat-2022-dilr-s1-q1c',
+    examId: 'cat',
+    sectionId: 'dilr',
+    topicId: 'dilr-arrangements',
+    topicName: 'Seating Arrangements',
+    groupId: 'group-cat-dilr-boardroom',
+    year: 2022,
+    slot: 'Slot 1',
+    type: 'TITA',
+    difficulty: 'Easy-Moderate',
+    question: 'How many executives sit strictly between the CFO and the COO?',
+    options: [],
+    correctAnswer: '2',
+    solution: {
+      coreConcept:
+        'Assign remaining role after placing CFO (Seat 1), CMO (Seat 2), CTO (Seat 3), and CEO (Seat 5).',
+      stepByStep: `
+1. Seat 1 (D) = CFO, Seat 2 (A) = CMO, Seat 3 (C) = CTO, Seat 5 (E) = CEO.
+2. The only remaining seat is Seat 4 (B) and the only remaining role is **COO**. Thus B = COO.
+3. Seats between Seat 1 (CFO) and Seat 4 (COO) are Seat 2 (A) and Seat 3 (C).
+4. Hence, **2** executives sit strictly between them.
+      `,
+      shortcut: 'Seat indices: $|4 - 1| - 1 = 2$ executives.',
+      pitfalls: 'Counting endpoints (Seat 1 or Seat 4) instead of strictly between.'
+    }
+  },
+  {
+    id: 'cat-2022-dilr-s1-q1d',
+    examId: 'cat',
+    sectionId: 'dilr',
+    topicId: 'dilr-arrangements',
+    topicName: 'Seating Arrangements',
+    groupId: 'group-cat-dilr-boardroom',
+    year: 2022,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'If the CMO and the CEO swap their seats, who will sit immediately to the right of B?',
+    options: ['A', 'C', 'D', 'E'],
+    correctAnswer: 0,
+    solution: {
+      coreConcept: 'Track positional swaps without disturbing unmoved neighbors.',
+      stepByStep: `
+1. Before swap: [D (Seat 1), A/CMO (Seat 2), C (Seat 3), B (Seat 4), E/CEO (Seat 5)].
+2. Swap CMO (A at Seat 2) and CEO (E at Seat 5).
+3. New arrangement: [D, E, C, B, A].
+4. Immediately to the right of B (Seat 4) is Seat 5, which is now **A**.
+      `,
+      shortcut:
+        'B is at Seat 4; immediate right is Seat 5. CEO (Seat 5) swaps with CMO (A) $\\implies$ A moves to Seat 5.',
+      pitfalls: 'Forgetting which role belongs to A (CMO) vs D (CFO).'
     }
   },
   {
@@ -1392,12 +1535,12 @@ Thus Y = Truth-teller, and since Y is the only one, Z = Liar. Answer is (B).
     sectionId: 'dilr',
     topicId: 'dilr-tables',
     topicName: 'Missing Value Tables & Constraints',
+    groupId: 'group-cat-dilr-bookstore',
     year: 2023,
     slot: 'Slot 1',
     type: 'TITA',
     difficulty: 'Moderate-Hard',
-    question:
-      'A table records the number of books sold by a store across Monday, Tuesday, and Wednesday in three genres: Fiction, Non-Fiction, and Sci-Fi. The total books sold across all 3 days was 120.\n\nKnown values:\n- Monday total was 45 books.\n- Tuesday Sci-Fi was 15 books.\n- Total Non-Fiction sold across 3 days was 40.\n- On Wednesday, the ratio of Fiction to Non-Fiction to Sci-Fi sold was 2 : 1 : 1, and Wednesday total was 40 books.\n- Total Sci-Fi sold across all 3 days was 35.\n\nHow many Sci-Fi books were sold on Monday?',
+    question: 'Using the Bookstore Inventory & Genre Sales Matrix, how many Sci-Fi books were sold on Monday?',
     options: [],
     correctAnswer: '10',
     solution: {
@@ -1408,28 +1551,96 @@ Thus Y = Truth-teller, and since Y is the only one, Z = Liar. Answer is (B).
    - Wednesday Total $= 40$ books.
    - Ratio Fiction : Non-Fiction : Sci-Fi $= 2 : 1 : 1$ (Total parts $= 2 + 1 + 1 = 4$).
    - Value per part $= 40 / 4 = 10$.
-   - Wednesday Fiction $= 2 \times 10 = 20$.
-   - Wednesday Non-Fiction $= 1 \times 10 = 10$.
-   - **Wednesday Sci-Fi** $= 1 \times 10 = 10$.
+   - Wednesday Fiction $= 20$, Wednesday Non-Fiction $= 10$, **Wednesday Sci-Fi** $= 10$.
 2. **Use Column Total for Sci-Fi**:
    - Total Sci-Fi across all 3 days $= 35$.
-   - We know:
-     $$\text{Total Sci-Fi} = \text{Mon Sci-Fi} + \text{Tue Sci-Fi} + \text{Wed Sci-Fi}$$
-     $$35 = \text{Mon Sci-Fi} + 15 + 10$$
-     $$35 = \text{Mon Sci-Fi} + 25$$
-     $$\text{Mon Sci-Fi} = 35 - 25 = 10$$
-3. Therefore, **10** Sci-Fi books were sold on Monday.
+   - $\\text{Mon Sci-Fi} = 35 - (15 + 10) = 10$.
       `,
       shortcut: `
 ⚡ **Direct Column Equation**:
-Observe that all values for the Sci-Fi column are already given or directly deducible:
-- Wed Sci-Fi $= 40 \times \frac{1}{4} = 10$.
-- Tue Sci-Fi is given as $15$.
-- Total Sci-Fi is given as $35$.
-Mon Sci-Fi $= 35 - (15 + 10) = 10$. Solved without filling the rest of the table!
+- Wed Sci-Fi $= 40 \\times \\frac{1}{4} = 10$.
+- Tue Sci-Fi $= 15$, Total Sci-Fi $= 35$.
+Mon Sci-Fi $= 35 - (15 + 10) = 10$.
       `,
       pitfalls:
-        'Wasting 10 minutes trying to deduce Tuesday Fiction and Non-Fiction when the question only asked about Sci-Fi, which is directly solvable from one column.'
+        'Wasting time filling unrelated cells before answering the Sci-Fi column directly.'
+    }
+  },
+  {
+    id: 'cat-2023-dilr-s1-q30b',
+    examId: 'cat',
+    sectionId: 'dilr',
+    topicId: 'dilr-tables',
+    topicName: 'Missing Value Tables & Constraints',
+    groupId: 'group-cat-dilr-bookstore',
+    year: 2023,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question: 'How many Fiction books were sold on Tuesday?',
+    options: ['5', '10', '15', '20'],
+    correctAnswer: 0,
+    solution: {
+      coreConcept: 'Row sum constraint: Total across 3 days = Mon + Tue + Wed.',
+      stepByStep: `
+1. Grand total $= 120$. Monday $= 45$, Wednesday $= 40$.
+2. Therefore Tuesday Total $= 120 - 45 - 40 = 35$ books.
+3. On Tuesday, Sci-Fi $= 15$ and Non-Fiction $= 15$.
+4. Tuesday Fiction $= 35 - (15 + 15) = 5$ books.
+      `,
+      shortcut: 'Tue Total $= 120 - 85 = 35$. Subtract $15 + 15 = 30 \\implies 5$.',
+      pitfalls: 'Assuming Tuesday total equals Wednesday total (40).'
+    }
+  },
+  {
+    id: 'cat-2023-dilr-s1-q30c',
+    examId: 'cat',
+    sectionId: 'dilr',
+    topicId: 'dilr-tables',
+    topicName: 'Missing Value Tables & Constraints',
+    groupId: 'group-cat-dilr-bookstore',
+    year: 2023,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Easy-Moderate',
+    question: 'What percentage of all books sold across the three days belonged to the Fiction genre?',
+    options: ['33.3%', '35.0%', '37.5%', '40.0%'],
+    correctAnswer: 2,
+    solution: {
+      coreConcept: 'Grand total equals sum of genre column totals: Fiction + Non-Fiction + Sci-Fi = 120.',
+      stepByStep: `
+1. Total Non-Fiction $= 40$, Total Sci-Fi $= 35$.
+2. Total Fiction $= 120 - (40 + 35) = 45$ books.
+3. Share of Fiction $= \\frac{45}{120} \\times 100\\% = \\frac{3}{8} \\times 100\\% = 37.5\\%$.
+      `,
+      shortcut: '$45 / 120 = 3/8 = 37.5\\%$.',
+      pitfalls: 'Using Wednesday total (40) or Monday total (45) as the denominator instead of 120.'
+    }
+  },
+  {
+    id: 'cat-2023-dilr-s1-q30d',
+    examId: 'cat',
+    sectionId: 'dilr',
+    topicId: 'dilr-tables',
+    topicName: 'Missing Value Tables & Constraints',
+    groupId: 'group-cat-dilr-bookstore',
+    year: 2023,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question: "On which day did Non-Fiction account for the HIGHEST percentage share of that day's total sales?",
+    options: ['Monday', 'Tuesday', 'Wednesday', 'Tied between Monday and Tuesday'],
+    correctAnswer: 1,
+    solution: {
+      coreConcept: 'Compare ratio of Non-Fiction to Day Total across all three days.',
+      stepByStep: `
+1. **Wednesday**: $10 / 40 = 25.0\\%$.
+2. **Tuesday**: $15 / 35 = 3 / 7 \\approx 42.86\\%$.
+3. **Monday**: Mon Non-Fiction $= 40 - 15 - 10 = 15$. Share $= 15 / 45 = 33.33\\%$.
+4. **Tuesday** has the highest share at $42.86\\%$.
+      `,
+      shortcut: 'Mon and Tue both sold 15 Non-Fiction, but Tue had a smaller total (35 vs 45), so Tue percentage is strictly higher!',
+      pitfalls: 'Comparing absolute Non-Fiction counts (15 vs 15) and thinking Monday and Tuesday are tied.'
     }
   },
   {
@@ -1438,12 +1649,12 @@ Mon Sci-Fi $= 35 - (15 + 10) = 10$. Solved without filling the rest of the table
     sectionId: 'varc',
     topicId: 'varc-philosophy',
     topicName: 'Philosophy, Psychology & Abstract RC',
+    groupId: 'group-cat-rc-popper-kuhn',
     year: 2022,
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Hard',
-    question:
-      "Read the following passage excerpt:\n\n'Karl Popper's demarcation criterion famously asserted that for a theory to be deemed scientific, it must be inherently falsifiable—that is, it must make empirically testable predictions that risk refutation. A hypothesis that accommodates any conceivable experimental outcome ceases to explain anything of empirical substance; it degenerates into dogma. However, Thomas Kuhn's historical analysis of scientific revolutions revealed that practicing scientists routinely insulate core paradigms from anomalous findings by inventing auxiliary hypotheses, abandoning the paradigm only when crises become overwhelming.'\n\nAccording to the passage, what is the primary difference between Popper's view and Kuhn's observation?",
+    question: "According to the passage, what is the primary difference between Popper's view and Kuhn's observation?",
     options: [
       'Popper views science as an accumulation of dogmas, whereas Kuhn views it as empirical experimentation.',
       'Popper prescribes how scientific hypotheses ought to be logically structured, whereas Kuhn describes how scientists historically behave when confronting contradictory evidence.',
@@ -1476,6 +1687,95 @@ Option (B) is the only choice that frames this precise philosophical divergence.
       `,
       pitfalls:
         "Choosing (C) by misreading Kuhn's historical observation as a normative condemnation of auxiliary hypotheses."
+    }
+  },
+  {
+    id: 'cat-2022-varc-s1-q31b',
+    examId: 'cat',
+    sectionId: 'varc',
+    topicId: 'varc-philosophy',
+    topicName: 'Philosophy, Psychology & Abstract RC',
+    groupId: 'group-cat-rc-popper-kuhn',
+    year: 2022,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate-Hard',
+    question: 'In Lakatos’s framework, what distinguishes a "progressive" research programme from a "degenerating" one?',
+    options: [
+      'A progressive programme never encounters anomalous experimental findings.',
+      'A progressive programme abandons its hard core immediately upon encountering an anomaly.',
+      'Revisions to the protective belt in a progressive programme predict novel facts that are empirically corroborated, rather than merely patching past failures.',
+      'A progressive programme replaces empirical testing with metaphysical assertion.'
+    ],
+    correctAnswer: 2,
+    solution: {
+      coreConcept: 'Direct comprehension of Lakatos’s protective belt criterion in Paragraph 3.',
+      stepByStep: `
+1. Paragraph 3 states: "rendering a programme 'progressive' so long as belt revisions yield novel, corroborated predictions, and 'degenerating' once revisions merely patch past failures post-hoc."
+2. Option C accurately paraphrases this criterion.
+3. Options A, B, and D contradict Paragraph 3.
+      `,
+      shortcut: 'Scan Paragraph 3 for keywords "progressive" and "degenerating" $\\implies$ novel predictions vs post-hoc patching.',
+      pitfalls: 'Confusing Lakatos’s belt modification with discarding the hard core (Option B).'
+    }
+  },
+  {
+    id: 'cat-2022-varc-s1-q31c',
+    examId: 'cat',
+    sectionId: 'varc',
+    topicId: 'varc-philosophy',
+    topicName: 'Philosophy, Psychology & Abstract RC',
+    groupId: 'group-cat-rc-popper-kuhn',
+    year: 2022,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question: 'Which of the following best describes the structural purpose of the third paragraph in relation to the first two?',
+    options: [
+      'It dismisses both Popper and Kuhn as historically irrelevant.',
+      'It introduces a synthesizing framework that bridges Popper’s logical standard with Kuhn’s account of scientific practice.',
+      'It provides empirical evidence proving that all scientific paradigms are unfalsifiable.',
+      'It argues that scientists should abandon research programmes altogether.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept: 'Paragraph Function / Passage Architecture: Thesis (Popper) $\\to$ Antithesis (Kuhn) $\\to$ Synthesis (Lakatos).',
+      stepByStep: `
+1. Paragraph 3 begins explicitly: "Seeking to reconcile Popper's logical rigor with Kuhn's historical realism, Imre Lakatos proposed..."
+2. "Reconcile" directly maps to "synthesizing framework that bridges" in Option B.
+      `,
+      shortcut: 'Opening verb "Seeking to reconcile" signals synthesis (Option B).',
+      pitfalls: 'Mistaking reconciliation for total dismissal (Option A).'
+    }
+  },
+  {
+    id: 'cat-2022-varc-s1-q31d',
+    examId: 'cat',
+    sectionId: 'varc',
+    topicId: 'varc-philosophy',
+    topicName: 'Philosophy, Psychology & Abstract RC',
+    groupId: 'group-cat-rc-popper-kuhn',
+    year: 2022,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Hard',
+    question: 'Based on the passage, how would Karl Popper most likely classify a clinical psychological theory whose proponents interpret both improvement and deterioration in patients as confirmation of the theory?',
+    options: [
+      'A progressive scientific research programme.',
+      'A revolutionary paradigm shift in normal science.',
+      'An unfalsifiable dogma lacking empirical explanatory substance.',
+      'A falsifiable hypothesis awaiting auxiliary corroboration.'
+    ],
+    correctAnswer: 2,
+    solution: {
+      coreConcept: 'Apply Popper’s demarcation test from Paragraph 1 to an unfamiliar scenario.',
+      stepByStep: `
+1. Paragraph 1: "A hypothesis that accommodates any conceivable experimental outcome ceases to explain anything of empirical substance; it degenerates into unfalsifiable dogma."
+2. If both improvement and deterioration confirm the theory, no outcome can refute it—so it accommodates any outcome.
+3. Hence Popper would classify it as unfalsifiable dogma (Option C).
+      `,
+      shortcut: '"Both improvement and deterioration confirm it" = accommodates any conceivable outcome = unfalsifiable dogma (Option C).',
+      pitfalls: 'Applying Lakatos’s or Kuhn’s terminology when the question specifically asks for Popper’s classification.'
     }
   },
   {
@@ -1823,12 +2123,13 @@ Option (B) states: 'commodifies aesthetic surface... while economically expellin
     sectionId: 'varc',
     topicId: 'varc-economics',
     topicName: 'Economics, Business & Public Policy',
+    groupId: 'group-cat-rc-platform-antitrust',
     year: 2023,
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate-Hard',
     question:
-      "Read the following passage excerpt:\n\n'In traditional 20th-century industrial economics, antitrust scrutiny focused on immediate consumer welfare, conventionally indexed by retail price inflation. Monopolies were prosecuted when they restricted output to extract supra-competitive rents. In modern platform capitalism, however, digital gatekeepers routinely offer consumer-facing services free of charge while subsidizing them through algorithmic advertising and proprietary data harvesting. Because monetary prices remain zero, classical antitrust frameworks fail to detect market harm, ignoring how dominant platforms wield predatory cross-subsidies to preemptively suffocate emerging competitors.'\n\nAccording to the passage, why is conventional antitrust law ill-equipped to regulate modern digital platforms?",
+      'According to the passage, why is conventional antitrust law ill-equipped to regulate modern digital platforms?',
     options: [
       'Modern platforms restrict their output so severely that classical economists cannot calculate production costs.',
       'Classical antitrust relies on positive consumer pricing to measure harm, blind to anti-competitive lock-in when services are offered for free.',
@@ -1857,6 +2158,95 @@ Option (B) directly reflects this exact structural loophole.
       `,
       pitfalls:
         "Confusing the consumer's subjective perception of a 'free' app with the economic diagnosis of systemic market failure."
+    }
+  },
+  {
+    id: 'cat-2023-varc-s1-q40b',
+    examId: 'cat',
+    sectionId: 'varc',
+    topicId: 'varc-economics',
+    topicName: 'Economics, Business & Public Policy',
+    groupId: 'group-cat-rc-platform-antitrust',
+    year: 2023,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question: 'How do "data network effects" strengthen a dominant digital platform according to the passage?',
+    options: [
+      'They force platforms to charge higher retail subscription prices to new users.',
+      'More users improve ranking algorithms, drawing more advertisers and increasing user switching costs.',
+      'They eliminate the need for merchant commissions or algorithmic advertising.',
+      'They make bottleneck infrastructure open-source for competing startups.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept: 'Causal feedback loop in multi-sided platforms (Paragraph 3).',
+      stepByStep: `
+1. Paragraph 3 explicitly explains: "each additional user refines predictive ranking algorithms, attracting more advertisers and locking in ecosystem participants behind steep switching costs."
+2. Option B captures this exact flywheel mechanism.
+      `,
+      shortcut: 'Locate "data network effects" in Paragraph 3 $\\implies$ refines algorithms + attracts advertisers + switching costs.',
+      pitfalls: 'Reversing causality or picking out-of-scope open-source claims.'
+    }
+  },
+  {
+    id: 'cat-2023-varc-s1-q40c',
+    examId: 'cat',
+    sectionId: 'varc',
+    topicId: 'varc-economics',
+    topicName: 'Economics, Business & Public Policy',
+    groupId: 'group-cat-rc-platform-antitrust',
+    year: 2023,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate-Hard',
+    question: 'Which of the following policy shifts would the contemporary regulators mentioned in the final paragraph MOST strongly endorse?',
+    options: [
+      'Dismissing antitrust investigations against any firm whose consumer app is free to download.',
+      'Evaluating competition cases based on infrastructure bottlenecks, data concentration, and entry barriers alongside prices.',
+      'Banning all forms of advertising across digital platforms.',
+      'Returning exclusively to 20th-century retail price inflation metrics.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept: 'Infer policy endorsement directly from the closing recommendation sentence.',
+      stepByStep: `
+1. The final sentence states: "competition regulators argue that market power must be assessed not merely by short-term consumer prices, but by structural control over bottleneck infrastructure, data concentration, and barriers to nascent innovation."
+2. Option B directly mirrors this policy shift.
+      `,
+      shortcut: 'Match "bottleneck infrastructure, data concentration, and barriers" directly with Option B.',
+      pitfalls: 'Choosing extreme measures like banning all advertising (Option C).'
+    }
+  },
+  {
+    id: 'cat-2023-varc-s1-q40d',
+    examId: 'cat',
+    sectionId: 'varc',
+    topicId: 'varc-economics',
+    topicName: 'Economics, Business & Public Policy',
+    groupId: 'group-cat-rc-platform-antitrust',
+    year: 2023,
+    slot: 'Slot 1',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question: 'All of the following are mentioned in the passage as mechanisms used by modern digital platforms EXCEPT:',
+    options: [
+      'Cross-subsidizing free consumer products via advertising and merchant fees.',
+      'Preemptively stifling emerging rivals through predatory subsidies.',
+      'Artificially restricting physical manufacturing output to drive up retail prices.',
+      'Entrenching users through high ecosystem switching costs.'
+    ],
+    correctAnswer: 2,
+    solution: {
+      coreConcept: 'EXCEPT-style detail verification: distinguish 20th-century industrial monopolies from modern digital platforms.',
+      stepByStep: `
+1. Option A is stated in Paragraph 2 ("subsidizing them through algorithmic advertising, merchant commissions").
+2. Option B is stated in Paragraph 2 ("predatory cross-subsidies to preemptively suffocate emerging competitors").
+3. Option D is stated in Paragraph 3 ("locking in ecosystem participants behind steep switching costs").
+4. Option C describes *20th-century industrial monopolies* ("restricted output to extract supra-competitive rents"), NOT modern zero-price digital platforms.
+      `,
+      shortcut: 'Output restriction to hike retail prices belongs to Paragraph 1 (20th-century industry), not digital platforms.',
+      pitfalls: 'Overlooking the contrast between Paragraph 1 and Paragraph 2.'
     }
   },
 

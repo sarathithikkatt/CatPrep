@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { DashboardTracker } from './components/DashboardTracker';
 import { SyllabusManager } from './components/SyllabusManager';
@@ -10,25 +10,76 @@ import { SprintPlansView } from './components/roadmaps/SprintPlansView';
 import { ResourcesGuide } from './components/ResourcesGuide';
 import { SettingsModal } from './components/SettingsModal';
 import { FirebaseSetupModal } from './components/FirebaseSetupModal';
-import { loadUserData, saveUserData } from './utils/storage';
+import {
+  loadUserData,
+  saveUserData,
+  migrateLocalStorageToIndexedDB,
+  loadIndexedDBCollections,
+  syncUserDataToIndexedDB
+} from './utils/storage';
 import { useAuth } from './context/AuthContext';
 import {
   loadUserCloudData,
   saveUserCloudDataImmediate,
-  saveUserCloudDataDebounced
+  saveUserCloudDataDebounced,
+  stampChangedDomains,
+  mergeCloudAndLocalData
 } from './utils/cloudSync';
 
 export default function App() {
   const { currentUser, setSyncStatus } = useAuth();
   const [userData, setUserData] = useState(() => loadUserData());
+  const userDataRef = useRef(userData);
+
+  useEffect(() => {
+    userDataRef.current = userData;
+  }, [userData]);
+
   const [activeExamId, setActiveExamId] = useState(userData.activeExamId || 'cat');
   const [activeTab, setActiveTab] = useState('dashboard');
   const [topicFilterForPractice, setTopicFilterForPractice] = useState('all');
+  const [notebookFilterOverride, setNotebookFilterOverride] = useState(null);
   const [retestQuestionId, setRetestQuestionId] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isFirebaseSetupOpen, setIsFirebaseSetupOpen] = useState(false);
 
-  // Sync with Firestore when auth state changes
+  // Migrate legacy localStorage collections to IndexedDB and hydrate state on boot
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function initStorage() {
+      await migrateLocalStorageToIndexedDB();
+      const idbCollections = await loadIndexedDBCollections();
+      if (isCancelled) return;
+
+      setUserData((prev) => {
+        const hasIdbData =
+          idbCollections.customQuestions.length > 0 ||
+          Object.keys(idbCollections.questionAttempts).length > 0 ||
+          Object.keys(idbCollections.retestAttempts).length > 0 ||
+          idbCollections.mockReports.length > 0;
+
+        if (!hasIdbData) return prev;
+
+        const hydrated = {
+          ...prev,
+          customQuestions: idbCollections.customQuestions,
+          questionAttempts: idbCollections.questionAttempts,
+          retestAttempts: idbCollections.retestAttempts,
+          mockReports: idbCollections.mockReports
+        };
+        userDataRef.current = hydrated;
+        return hydrated;
+      });
+    }
+
+    initStorage();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  // Sync with Firestore when auth state changes using per-domain conflict guardrails
   useEffect(() => {
     let isCancelled = false;
 
@@ -40,15 +91,17 @@ export default function App() {
           if (isCancelled) return;
 
           if (cloudData) {
-            // Restore from cloud
-            setUserData(cloudData);
-            saveUserData(cloudData); // Keep local storage fresh
-            if (cloudData.activeExamId) {
-              setActiveExamId(cloudData.activeExamId);
+            const merged = mergeCloudAndLocalData(userDataRef.current, cloudData);
+            setUserData(merged);
+            saveUserData(merged);
+            await syncUserDataToIndexedDB(merged);
+            if (merged.activeExamId) {
+              setActiveExamId(merged.activeExamId);
             }
+            // Push merged state back if local domains were newer
+            await saveUserCloudDataImmediate(currentUser.uid, merged);
           } else {
-            // First time login: migrate guest local progress to Firestore
-            await saveUserCloudDataImmediate(currentUser.uid, userData);
+            await saveUserCloudDataImmediate(currentUser.uid, userDataRef.current);
           }
           setSyncStatus('synced');
         } catch (err) {
@@ -65,15 +118,26 @@ export default function App() {
     return () => {
       isCancelled = true;
     };
-  }, [currentUser?.uid]);
+  }, [currentUser?.uid, setSyncStatus]);
 
-  // Persist user data updates locally and debounced to Firestore
+  // Persist user data updates locally, to IndexedDB, and debounced to Firestore
   const handleUpdateUserData = (newData) => {
-    setUserData(newData);
-    saveUserData(newData);
+    const prev = userDataRef.current;
+    const stamped = {
+      ...newData,
+      domainUpdatedAt: stampChangedDomains(prev, newData)
+    };
+    userDataRef.current = stamped;
+    setUserData(stamped);
+    saveUserData(stamped);
+    syncUserDataToIndexedDB(stamped);
+
+    if (stamped.activeExamId && stamped.activeExamId !== activeExamId) {
+      setActiveExamId(stamped.activeExamId);
+    }
 
     if (currentUser?.uid) {
-      saveUserCloudDataDebounced(currentUser.uid, newData, 1500, setSyncStatus);
+      saveUserCloudDataDebounced(currentUser.uid, stamped, 1500, setSyncStatus);
     }
   };
 
@@ -95,6 +159,11 @@ export default function App() {
   const handleNavigateToPractice = () => {
     setTopicFilterForPractice('all');
     setActiveTab('practice');
+  };
+
+  const handleNavigateToNotebookDue = () => {
+    setNotebookFilterOverride('due');
+    setActiveTab('notebook');
   };
 
   // Navigate to Practice tab focused on re-testing a specific mistake
@@ -141,6 +210,7 @@ export default function App() {
             onUpdateUserData={handleUpdateUserData}
             onNavigateToPractice={handleNavigateToPractice}
             onNavigateToPlanner={() => setActiveTab('planner')}
+            onNavigateToNotebookDue={handleNavigateToNotebookDue}
             onNavigateAction={handleNavigateAction}
           />
         )}
@@ -180,15 +250,23 @@ export default function App() {
 
         {activeTab === 'notebook' && (
           <MistakeNotebook
+            activeExamId={activeExamId}
             userData={userData}
             onUpdateUserData={handleUpdateUserData}
             onNavigateToPractice={handleNavigateToPractice}
             onRetestInPractice={handleRetestInPractice}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+            initialFilter={notebookFilterOverride}
+            onClearInitialFilter={() => setNotebookFilterOverride(null)}
           />
         )}
 
         {activeTab === 'mocks' && (
-          <MockScorecard userData={userData} onUpdateUserData={handleUpdateUserData} />
+          <MockScorecard
+            activeExamId={activeExamId}
+            userData={userData}
+            onUpdateUserData={handleUpdateUserData}
+          />
         )}
 
         {activeTab === 'resources' && <ResourcesGuide />}

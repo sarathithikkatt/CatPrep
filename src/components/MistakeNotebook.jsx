@@ -1,23 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import confetti from 'canvas-confetti';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Sparkles, AlertTriangle, Target } from 'lucide-react';
 import { QUESTIONS_BANK } from '../data/questionsData';
+import {
+  calculateNextSrsState,
+  isDueForReview,
+  getTodayDateStr,
+  getNotebookQuestionIds
+} from '../services/srsScheduler';
+import { diagnoseMistakePatterns, getGeminiApiKey } from '../utils/gemini';
 import { EmptyState } from './common/EmptyState';
+import { Modal } from './common/Modal';
 import { NotebookHeader } from './notebook/NotebookHeader';
+import { RootCauseChart } from './notebook/RootCauseChart';
 import { NotebookQuestionCard } from './notebook/NotebookQuestionCard';
 
 /**
  * MistakeNotebook Page:
- * Error notebook with root-cause categorization, reflection notes,
- * and blind re-test mode to confirm concept mastery.
+ * Error notebook with SRS blind re-test scheduling (3d -> 7d -> 21d),
+ * interactive root-cause distribution chart, AI Mistake Pattern Coach, and blind re-test mode.
  */
 export const MistakeNotebook = ({
+  activeExamId = 'cat',
   userData,
   onUpdateUserData,
   onNavigateToPractice,
-  onRetestInPractice
+  onRetestInPractice,
+  onOpenSettings,
+  initialFilter = null,
+  onClearInitialFilter
 }) => {
-  const [activeReasonFilter, setActiveReasonFilter] = useState('all');
+  const [activeReasonFilter, setActiveReasonFilter] = useState(initialFilter || 'all');
   const [editingNotesId, setEditingNotesId] = useState(null);
   const [tempNotes, setTempNotes] = useState('');
 
@@ -27,16 +40,43 @@ export const MistakeNotebook = ({
   const [retestSubmissions, setRetestSubmissions] = useState({});
   const [activeSolutionTab, setActiveSolutionTab] = useState({});
 
-  const allQuestions = [...QUESTIONS_BANK, ...(userData.customQuestions || [])];
+  // AI Mistake Pattern Coach state
+  const [isDiagnosing, setIsDiagnosing] = useState(false);
+  const [coachModalOpen, setCoachModalOpen] = useState(false);
+  const [coachingPlan, setCoachingPlan] = useState(null);
+  const [coachError, setCoachError] = useState(null);
 
-  // Questions in notebook are either bookmarked or marked incorrect
-  const bookmarkedIds = Object.keys(userData.bookmarkedQuestions || {});
-  const incorrectIds = Object.keys(userData.questionAttempts || {}).filter(
-    (qid) => userData.questionAttempts[qid]?.isCorrect === false
+  const [prevInitialFilter, setPrevInitialFilter] = useState(initialFilter);
+  if (prevInitialFilter !== initialFilter) {
+    setPrevInitialFilter(initialFilter);
+    if (initialFilter) {
+      setActiveReasonFilter(initialFilter);
+    }
+  }
+
+  useEffect(() => {
+    if (initialFilter && onClearInitialFilter) {
+      onClearInitialFilter();
+    }
+  }, [initialFilter, onClearInitialFilter]);
+
+  const allQuestions = useMemo(
+    () => [...QUESTIONS_BANK, ...(userData.customQuestions || [])],
+    [userData.customQuestions]
   );
 
-  const unionIds = Array.from(new Set([...bookmarkedIds, ...incorrectIds]));
-  const notebookQuestions = allQuestions.filter((q) => unionIds.includes(q.id));
+  const unionIds = useMemo(() => getNotebookQuestionIds(userData), [userData]);
+  const notebookQuestions = useMemo(
+    () => allQuestions.filter((q) => unionIds.includes(q.id)),
+    [allQuestions, unionIds]
+  );
+
+  const [todayStr] = useState(() => getTodayDateStr());
+  const dueQuestions = useMemo(() => {
+    const retests = userData.retestAttempts || {};
+    return notebookQuestions.filter((q) => isDueForReview(retests[q.id], todayStr));
+  }, [notebookQuestions, userData.retestAttempts, todayStr]);
+  const retestAttempts = userData.retestAttempts || {};
 
   // Save reason tag
   const handleUpdateReason = (qid, reason) => {
@@ -112,7 +152,7 @@ export const MistakeNotebook = ({
     });
   };
 
-  // Submit inline re-test
+  // Submit inline re-test with SRS interval progression
   const handleSubmitRetest = (q) => {
     const qid = q.id;
     const answer = retestAnswers[qid];
@@ -139,35 +179,63 @@ export const MistakeNotebook = ({
       });
     }
 
-    // Persist re-test attempt in userData
     const existingRetests = userData.retestAttempts || {};
-    const previousForQ = existingRetests[qid] || { count: 0 };
-    const updatedRetests = {
-      ...existingRetests,
-      [qid]: {
-        count: previousForQ.count + 1,
-        lastAttemptStatus: isCorrect ? 'mastered' : 'failed',
-        lastAttemptDate: new Date().toISOString(),
-        isCorrect
-      }
-    };
+    const nextSrsState = calculateNextSrsState(existingRetests[qid], isCorrect);
 
     onUpdateUserData({
       ...userData,
-      retestAttempts: updatedRetests
+      retestAttempts: {
+        ...existingRetests,
+        [qid]: nextSrsState
+      }
     });
+  };
+
+  // AI Mistake Pattern Coach Handler
+  const handleDiagnosePatterns = async () => {
+    if (!getGeminiApiKey()) {
+      if (onOpenSettings) {
+        onOpenSettings();
+      } else {
+        alert('Please configure your Gemini API key in Settings first.');
+      }
+      return;
+    }
+
+    setIsDiagnosing(true);
+    setCoachError(null);
+    setCoachingPlan(null);
+    setCoachModalOpen(true);
+
+    try {
+      const payload = notebookQuestions.slice(0, 20).map((q) => ({
+        topic: q.topicName,
+        section: q.sectionId,
+        difficulty: q.difficulty,
+        rootCause: userData.bookmarkedQuestions?.[q.id]?.reason || 'General Review',
+        timeSpentSec: userData.questionAttempts?.[q.id]?.timeSpentSec || null,
+        reflectionNotes: userData.bookmarkedQuestions?.[q.id]?.notes || ''
+      }));
+
+      const diagnosis = await diagnoseMistakePatterns(payload, activeExamId);
+      setCoachingPlan(diagnosis);
+    } catch (err) {
+      setCoachError(err.message || 'Failed to generate AI diagnostic coaching plan.');
+    } finally {
+      setIsDiagnosing(false);
+    }
   };
 
   // Filter notebook questions
   const filteredQuestions = notebookQuestions.filter((q) => {
     if (activeReasonFilter === 'all') return true;
+    if (activeReasonFilter === 'due') return isDueForReview(retestAttempts[q.id], todayStr);
     const reason = userData.bookmarkedQuestions?.[q.id]?.reason || 'General Review';
     return reason === activeReasonFilter;
   });
 
-  const retestAttempts = userData.retestAttempts || {};
   const masteredRetestCount = notebookQuestions.filter(
-    (q) => retestAttempts[q.id]?.isCorrect === true
+    (q) => retestAttempts[q.id]?.status === 'mastered' || retestAttempts[q.id]?.isCorrect === true
   ).length;
 
   return (
@@ -175,12 +243,24 @@ export const MistakeNotebook = ({
       {/* Header Banner */}
       <NotebookHeader
         totalCount={notebookQuestions.length}
+        dueCount={dueQuestions.length}
         masteredCount={masteredRetestCount}
         activeReasonFilter={activeReasonFilter}
         onSelectReasonFilter={setActiveReasonFilter}
-        onStartDrill={() =>
-          notebookQuestions.length > 0 && handleStartRetest(notebookQuestions[0].id)
-        }
+        onStartDrill={() => {
+          const targetList = dueQuestions.length > 0 ? dueQuestions : notebookQuestions;
+          if (targetList.length > 0) handleStartRetest(targetList[0].id);
+        }}
+        onDiagnosePatterns={handleDiagnosePatterns}
+        isDiagnosing={isDiagnosing}
+      />
+
+      {/* Interactive Root-Cause Breakdown Chart */}
+      <RootCauseChart
+        questions={notebookQuestions}
+        bookmarkedQuestions={userData.bookmarkedQuestions || {}}
+        activeReasonFilter={activeReasonFilter}
+        onSelectReasonFilter={setActiveReasonFilter}
       />
 
       {/* Notebook Questions List */}
@@ -190,11 +270,19 @@ export const MistakeNotebook = ({
           title={
             activeReasonFilter === 'all'
               ? 'Zero Unresolved Errors!'
-              : `No errors tagged under "${activeReasonFilter}"`
+              : activeReasonFilter === 'due'
+                ? 'All Caught Up for Today!'
+                : `No errors tagged under "${activeReasonFilter}"`
           }
-          description="Practice previous year questions in the PYQ tab. Bookmark tough questions or flag incorrect solutions to review and re-test them here."
-          actionLabel="Start Practicing PYQs"
-          onAction={onNavigateToPractice}
+          description={
+            activeReasonFilter === 'due'
+              ? 'No blind re-tests are due today under your 3d → 7d → 21d spaced repetition schedule.'
+              : 'Practice previous year questions in the PYQ tab. Bookmark tough questions or flag incorrect solutions to review and re-test them here.'
+          }
+          actionLabel={activeReasonFilter === 'due' ? 'View All Errors' : 'Start Practicing PYQs'}
+          onAction={
+            activeReasonFilter === 'due' ? () => setActiveReasonFilter('all') : onNavigateToPractice
+          }
         />
       ) : (
         <div className="space-y-4">
@@ -247,6 +335,84 @@ export const MistakeNotebook = ({
           })}
         </div>
       )}
+
+      {/* AI Mistake Pattern Coach Modal */}
+      <Modal
+        isOpen={coachModalOpen}
+        onClose={() => setCoachModalOpen(false)}
+        title="AI Mistake Pattern Coach"
+        subtitle={`Gemini 2.5 Flash diagnostic across ${Math.min(20, notebookQuestions.length)} logged errors`}
+        maxWidth="max-w-2xl"
+      >
+        {isDiagnosing ? (
+          <div className="py-10 text-center space-y-3">
+            <Sparkles className="w-8 h-8 text-purple-500 animate-pulse mx-auto" />
+            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              Analyzing your topics, pacing & root causes...
+            </p>
+            <p className="text-xs text-slate-400">
+              Synthesizing a targeted 3-point weekly corrective plan
+            </p>
+          </div>
+        ) : coachError ? (
+          <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <span className="font-bold block">Diagnostic Error</span>
+              <span>{coachError}</span>
+            </div>
+          </div>
+        ) : coachingPlan ? (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+              <span className="font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 block mb-1">
+                Executive Diagnosis
+              </span>
+              {coachingPlan.summary}
+            </div>
+
+            {coachingPlan.blindSpots?.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {coachingPlan.blindSpots.map((spot, idx) => (
+                  <span
+                    key={idx}
+                    className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                  >
+                    ⚠️ {spot}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="space-y-2.5">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-500 block">
+                3-Point Weekly Corrective Plan
+              </span>
+              {(coachingPlan.correctivePlan || []).map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                      <Target className="w-3.5 h-3.5" />
+                      {idx + 1}. {item.title}
+                    </span>
+                    {item.targetMetric && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        {item.targetMetric}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {item.action}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 };

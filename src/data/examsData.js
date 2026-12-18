@@ -5,6 +5,15 @@ export const EXAMS_CONFIG = [
     id: 'cat',
     name: 'CAT (Common Admission Test)',
     year: '2025/2026',
+    defaultTargetDate: '2027-11-28',
+    scoringModel: {
+      type: 'raw',
+      maxScore: 198,
+      correct: 3,
+      mcqWrong: -1,
+      titaWrong: 0,
+      sections: ['VARC', 'DILR', 'QA']
+    },
     tagline: 'Gateway to IIMs and Top Tier-1 B-Schools',
     durationMinutes: 120,
     totalQuestions: 66,
@@ -1283,6 +1292,16 @@ export const EXAMS_CONFIG = [
     id: 'xat',
     name: 'XAT (Xavier Aptitude Test)',
     year: '2026',
+    defaultTargetDate: '2027-01-03',
+    scoringModel: {
+      type: 'raw',
+      maxScore: 75,
+      correct: 1,
+      mcqWrong: -0.25,
+      unattemptedFreeLimit: 8,
+      unattemptedPenalty: -0.1,
+      sections: ['VALR', 'DM', 'QADI']
+    },
     tagline: 'Gateway to XLRI Jamshedpur & Top Private B-Schools',
     durationMinutes: 210,
     totalQuestions: 95,
@@ -1874,6 +1893,15 @@ export const EXAMS_CONFIG = [
     id: 'gmat',
     name: 'GMAT (Focus Edition)',
     year: '2025/2026',
+    defaultTargetDate: '2027-06-15',
+    scoringModel: {
+      type: 'scaled',
+      minScore: 205,
+      maxScore: 805,
+      sectionMin: 60,
+      sectionMax: 90,
+      sections: ['QR', 'VR', 'DI']
+    },
     tagline: 'Standardized Exam for Global MBA (Harvard, Stanford, INSEAD, ISB)',
     durationMinutes: 135,
     totalQuestions: 64,

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Plus, RotateCcw } from 'lucide-react';
+import { Plus, RotateCcw, Calculator, Timer } from 'lucide-react';
 
 /**
- * Filter header for QuestionPractice with exam title, Add Question button, and 5-filter control grid.
+ * Filter header for QuestionPractice with exam title, Calculator toggle, Mini-Mock launch,
+ * Add Question button, and 5-filter control grid.
  */
 export const PracticeFiltersHeader = ({
   currentExam,
@@ -15,7 +16,10 @@ export const PracticeFiltersHeader = ({
   selectedYear,
   onSelectYear,
   onResetFilters,
-  onOpenAddModal
+  onOpenAddModal,
+  isCalculatorOpen,
+  onToggleCalculator,
+  onOpenTimedDrill
 }) => {
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -25,13 +29,41 @@ export const PracticeFiltersHeader = ({
             {currentExam.name} Practice & Solutions
           </h1>
           <p className="text-xs text-slate-400">
-            Authentic past paper questions & sectional drills with instant evaluation & 4-tier
+            Split-pane RC/DILR sets, ABC triage stopwatch, mouse-only CAT calculator & 4-tier
             solutions
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {onToggleCalculator && (
+            <button
+              type="button"
+              onClick={onToggleCalculator}
+              title="Toggle Mouse-Only CAT Calculator"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border font-bold text-xs transition cursor-pointer ${
+                isCalculatorOpen
+                  ? 'bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-950/50 dark:border-amber-700 dark:text-amber-300'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <Calculator className="w-4 h-4" />
+              <span>Calculator</span>
+            </button>
+          )}
+
+          {onOpenTimedDrill && (
+            <button
+              type="button"
+              onClick={onOpenTimedDrill}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition cursor-pointer"
+            >
+              <Timer className="w-4 h-4" />
+              <span>Timed Mini-Mock</span>
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={onOpenAddModal}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition cursor-pointer"
           >
@@ -119,6 +151,7 @@ export const PracticeFiltersHeader = ({
         {/* Reset Filters */}
         <div className="flex items-end">
           <button
+            type="button"
             onClick={onResetFilters}
             className="w-full py-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer"
           >

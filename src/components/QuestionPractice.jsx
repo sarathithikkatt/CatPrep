@@ -1,17 +1,20 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import confetti from 'canvas-confetti';
-import { BookOpen } from 'lucide-react';
-import { QUESTIONS_BANK } from '../data/questionsData';
+import { BookOpen, Keyboard } from 'lucide-react';
+import { QUESTIONS_BANK, questionGroups } from '../data/questionsData';
 import { EXAMS_CONFIG } from '../data/examsData';
 import { EmptyState } from './common/EmptyState';
 import { PracticeFiltersHeader } from './practice/PracticeFiltersHeader';
 import { QuestionCard } from './practice/QuestionCard';
+import { SetSplitView } from './practice/SetSplitView';
 import { AddQuestionModal } from './practice/AddQuestionModal';
+import { CatCalculatorModal } from './practice/CatCalculatorModal';
+import { TimedDrillMode } from './practice/TimedDrillMode';
 
 /**
  * QuestionPractice Page:
- * Practice workspace for authentic past papers with instant evaluation,
- * interactive MCQ/TITA, Gemini Vision screenshot OCR, and 4-tier solution drawers.
+ * Exam-day practice workspace supporting split-pane RC/DILR sets, per-question ABC triage stopwatch,
+ * mouse-only CAT calculator, keyboard shortcuts, Gemini Vision OCR + diagram cropping, and 4-tier solutions.
  */
 export const QuestionPractice = ({
   activeExamId,
@@ -36,7 +39,11 @@ export const QuestionPractice = ({
   const [submittedQuestions, setSubmittedQuestions] = useState({});
   const [retestingQuestions, setRetestingQuestions] = useState({});
   const [activeSolutionTab, setActiveSolutionTab] = useState({});
+  const [solutionOpenMap, setSolutionOpenMap] = useState({});
   const [showAddModal, setShowAddModal] = useState(false);
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
+  const [isTimedDrillOpen, setIsTimedDrillOpen] = useState(false);
+  const [activeQuestionId, setActiveQuestionId] = useState(null);
 
   // Keep track of activeExamId to reset filter when exam changes
   const [prevExamId, setPrevExamId] = useState(activeExamId);
@@ -44,6 +51,7 @@ export const QuestionPractice = ({
     setPrevExamId(activeExamId);
     setSelectedSection('all');
     setSelectedTopic('all');
+    setActiveQuestionId(null);
   }
 
   const allQuestions = useMemo(
@@ -60,6 +68,7 @@ export const QuestionPractice = ({
     });
     setSubmittedQuestions((prev) => ({ ...prev, [qid]: false }));
     setRetestingQuestions((prev) => ({ ...prev, [qid]: true }));
+    setActiveQuestionId(qid);
   }, []);
 
   // Retest navigation effect when jumping from Mistake Notebook
@@ -79,109 +88,130 @@ export const QuestionPractice = ({
   }, [retestQuestionId, allQuestions, handleRetestQuestion, onClearRetest]);
 
   // Handle Option Pick
-  const handleSelectOption = (qid, optionIndexOrVal) => {
-    const isRetesting = !!retestingQuestions[qid];
-    if (submittedQuestions[qid] && !isRetesting) return;
-    setUserAnswers((prev) => ({ ...prev, [qid]: optionIndexOrVal }));
-  };
+  const handleSelectOption = useCallback(
+    (qid, optionIndexOrVal) => {
+      setActiveQuestionId(qid);
+      const isRetesting = !!retestingQuestions[qid];
+      if (submittedQuestions[qid] && !isRetesting) return;
+      setUserAnswers((prev) => ({ ...prev, [qid]: optionIndexOrVal }));
+    },
+    [retestingQuestions, submittedQuestions]
+  );
 
   // Submit Answer & Evaluate
-  const handleSubmitAnswer = (q) => {
-    const qid = q.id;
-    const answer = userAnswers[qid];
-    if (answer === undefined || answer === '') return;
+  const handleSubmitAnswer = useCallback(
+    (q, elapsedSec = 0) => {
+      const qid = q.id;
+      const answer = userAnswers[qid];
+      if (answer === undefined || answer === '') return;
 
-    let isCorrect = false;
-    if (q.type === 'MCQ') {
-      isCorrect = parseInt(answer, 10) === q.correctAnswer;
-    } else {
-      isCorrect =
-        answer.toString().trim().toLowerCase() === q.correctAnswer.toString().trim().toLowerCase();
-    }
-
-    const wasRetesting = !!retestingQuestions[qid];
-    setSubmittedQuestions((prev) => ({ ...prev, [qid]: true }));
-    if (wasRetesting) {
-      setRetestingQuestions((prev) => ({ ...prev, [qid]: false }));
-    }
-
-    if (isCorrect) {
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.7 }
-      });
-    }
-
-    const today = new Date().toISOString().split('T')[0];
-    const updatedDailyLogs = { ...userData.dailyLogs };
-    const currentDayLog = updatedDailyLogs[today] || {
-      questionsSolved: 0,
-      correctCount: 0,
-      incorrectCount: 0,
-      minutesSpent: 0
-    };
-
-    const wasAlreadyAttempted = !!userData.questionAttempts?.[qid];
-    if (!wasAlreadyAttempted) {
-      updatedDailyLogs[today] = {
-        ...currentDayLog,
-        questionsSolved: (currentDayLog.questionsSolved || 0) + 1,
-        correctCount: (currentDayLog.correctCount || 0) + (isCorrect ? 1 : 0),
-        incorrectCount: (currentDayLog.incorrectCount || 0) + (isCorrect ? 0 : 1)
-      };
-    }
-
-    const updatedAttempts = {
-      ...userData.questionAttempts,
-      [qid]: {
-        isCorrect,
-        userAnswer: answer,
-        timestamp: new Date().toISOString()
+      let isCorrect = false;
+      if (q.type === 'MCQ') {
+        isCorrect = parseInt(answer, 10) === q.correctAnswer;
+      } else {
+        isCorrect =
+          answer.toString().trim().toLowerCase() ===
+          q.correctAnswer.toString().trim().toLowerCase();
       }
-    };
 
-    let updatedRetests = userData.retestAttempts;
-    if (wasRetesting) {
-      const prevCount = (userData.retestAttempts?.[qid]?.count || 0) + 1;
-      updatedRetests = {
-        ...userData.retestAttempts,
+      const wasRetesting = !!retestingQuestions[qid];
+      setSubmittedQuestions((prev) => ({ ...prev, [qid]: true }));
+      setSolutionOpenMap((prev) => ({ ...prev, [qid]: true }));
+      if (wasRetesting) {
+        setRetestingQuestions((prev) => ({ ...prev, [qid]: false }));
+      }
+
+      if (isCorrect) {
+        confetti({
+          particleCount: 50,
+          spread: 60,
+          origin: { y: 0.7 }
+        });
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const updatedDailyLogs = { ...userData.dailyLogs };
+      const currentDayLog = updatedDailyLogs[today] || {
+        questionsSolved: 0,
+        correctCount: 0,
+        incorrectCount: 0,
+        minutesSpent: 0
+      };
+
+      const wasAlreadyAttempted = !!userData.questionAttempts?.[qid];
+      if (!wasAlreadyAttempted) {
+        updatedDailyLogs[today] = {
+          ...currentDayLog,
+          questionsSolved: (currentDayLog.questionsSolved || 0) + 1,
+          correctCount: (currentDayLog.correctCount || 0) + (isCorrect ? 1 : 0),
+          incorrectCount: (currentDayLog.incorrectCount || 0) + (isCorrect ? 0 : 1)
+        };
+      }
+
+      const updatedAttempts = {
+        ...userData.questionAttempts,
         [qid]: {
-          count: prevCount,
           isCorrect,
-          lastAttemptDate: new Date().toISOString()
+          userAnswer: answer,
+          timestamp: new Date().toISOString(),
+          timeSpentSec: elapsedSec || userData.questionAttempts?.[qid]?.timeSpentSec || 0
         }
       };
-    }
 
-    onUpdateUserData({
-      ...userData,
-      dailyLogs: updatedDailyLogs,
-      questionAttempts: updatedAttempts,
-      ...(updatedRetests ? { retestAttempts: updatedRetests } : {})
-    });
-  };
+      let updatedRetests = userData.retestAttempts;
+      if (wasRetesting) {
+        const prevCount = (userData.retestAttempts?.[qid]?.count || 0) + 1;
+        updatedRetests = {
+          ...userData.retestAttempts,
+          [qid]: {
+            ...(userData.retestAttempts?.[qid] || {}),
+            count: prevCount,
+            isCorrect,
+            lastAttemptDate: new Date().toISOString()
+          }
+        };
+      }
+
+      onUpdateUserData({
+        ...userData,
+        dailyLogs: updatedDailyLogs,
+        questionAttempts: updatedAttempts,
+        ...(updatedRetests ? { retestAttempts: updatedRetests } : {})
+      });
+    },
+    [userAnswers, retestingQuestions, userData, onUpdateUserData]
+  );
 
   // Toggle Bookmark / Mistake Notebook
-  const handleToggleBookmark = (qid, reason = 'General Review') => {
-    const isBookmarked = !!userData.bookmarkedQuestions?.[qid];
-    const updatedBookmarks = { ...userData.bookmarkedQuestions };
+  const handleToggleBookmark = useCallback(
+    (qid, reason = 'General Review') => {
+      const isBookmarked = !!userData.bookmarkedQuestions?.[qid];
+      const updatedBookmarks = { ...userData.bookmarkedQuestions };
 
-    if (isBookmarked) {
-      delete updatedBookmarks[qid];
-    } else {
-      updatedBookmarks[qid] = {
-        date: new Date().toISOString(),
-        reason,
-        notes: ''
-      };
-    }
+      if (isBookmarked) {
+        delete updatedBookmarks[qid];
+      } else {
+        updatedBookmarks[qid] = {
+          date: new Date().toISOString(),
+          reason,
+          notes: ''
+        };
+      }
 
-    onUpdateUserData({
-      ...userData,
-      bookmarkedQuestions: updatedBookmarks
-    });
-  };
+      onUpdateUserData({
+        ...userData,
+        bookmarkedQuestions: updatedBookmarks
+      });
+    },
+    [userData, onUpdateUserData]
+  );
+
+  const handleToggleSolution = useCallback((qid) => {
+    setSolutionOpenMap((prev) => ({
+      ...prev,
+      [qid]: prev[qid] === undefined ? false : !prev[qid]
+    }));
+  }, []);
 
   const handleResetFilters = () => {
     setSelectedSection('all');
@@ -192,27 +222,311 @@ export const QuestionPractice = ({
   };
 
   // Filtering questions
-  const filteredQuestions = allQuestions.filter((q) => {
-    if (q.examId && q.examId !== activeExamId) return false;
-    if (selectedSection !== 'all' && q.sectionId !== selectedSection) return false;
-    if (selectedTopic !== 'all' && q.topicId !== selectedTopic) return false;
-    if (
-      selectedDifficulty !== 'all' &&
-      q.difficulty.toLowerCase() !== selectedDifficulty.toLowerCase()
-    )
-      return false;
-    if (selectedYear !== 'all' && q.year.toString() !== selectedYear) return false;
+  const filteredQuestions = useMemo(() => {
+    return allQuestions.filter((q) => {
+      if (q.examId && q.examId !== activeExamId) return false;
+      if (selectedSection !== 'all' && q.sectionId !== selectedSection) return false;
+      if (selectedTopic !== 'all' && q.topicId !== selectedTopic) return false;
+      if (
+        selectedDifficulty !== 'all' &&
+        q.difficulty.toLowerCase() !== selectedDifficulty.toLowerCase()
+      )
+        return false;
+      if (selectedYear !== 'all' && q.year.toString() !== selectedYear) return false;
 
-    const attempt = userData.questionAttempts?.[q.id];
-    const isBookmarked = !!userData.bookmarkedQuestions?.[q.id];
+      const attempt = userData.questionAttempts?.[q.id];
+      const isBookmarked = !!userData.bookmarkedQuestions?.[q.id];
 
-    if (statusFilter === 'unattempted' && attempt) return false;
-    if (statusFilter === 'correct' && attempt?.isCorrect !== true) return false;
-    if (statusFilter === 'incorrect' && attempt?.isCorrect !== false) return false;
-    if (statusFilter === 'bookmarked' && !isBookmarked) return false;
+      if (statusFilter === 'unattempted' && attempt) return false;
+      if (statusFilter === 'correct' && attempt?.isCorrect !== true) return false;
+      if (statusFilter === 'incorrect' && attempt?.isCorrect !== false) return false;
+      if (statusFilter === 'bookmarked' && !isBookmarked) return false;
 
-    return true;
-  });
+      return true;
+    });
+  }, [
+    allQuestions,
+    activeExamId,
+    selectedSection,
+    selectedTopic,
+    selectedDifficulty,
+    selectedYear,
+    statusFilter,
+    userData.questionAttempts,
+    userData.bookmarkedQuestions
+  ]);
+
+  // Group RC / DILR set questions into split-pane items while keeping single questions standalone
+  const practiceItems = useMemo(() => {
+    const items = [];
+    const seenGroups = new Map();
+
+    for (const q of filteredQuestions) {
+      const group = q.groupId ? questionGroups[q.groupId] : null;
+      if (group) {
+        if (!seenGroups.has(q.groupId)) {
+          const entry = {
+            type: 'set',
+            key: q.groupId,
+            group,
+            questions: [q]
+          };
+          seenGroups.set(q.groupId, entry);
+          items.push(entry);
+        } else {
+          seenGroups.get(q.groupId).questions.push(q);
+        }
+      } else {
+        items.push({
+          type: 'single',
+          key: q.id,
+          question: q
+        });
+      }
+    }
+
+    return items;
+  }, [filteredQuestions]);
+
+  // Visual question sequence for keyboard navigation & active timer
+  const orderedQuestions = useMemo(() => {
+    return practiceItems.flatMap((item) =>
+      item.type === 'set' ? item.questions : [item.question]
+    );
+  }, [practiceItems]);
+
+  // Ensure activeQuestionId points to a visible question
+  const resolvedActiveQuestionId = useMemo(() => {
+    if (orderedQuestions.length === 0) return null;
+    if (activeQuestionId && orderedQuestions.some((q) => q.id === activeQuestionId)) {
+      return activeQuestionId;
+    }
+    const firstUnsubmitted = orderedQuestions.find(
+      (q) => !submittedQuestions[q.id] && !userData.questionAttempts?.[q.id]
+    );
+    return (firstUnsubmitted || orderedQuestions[0]).id;
+  }, [orderedQuestions, activeQuestionId, submittedQuestions, userData.questionAttempts]);
+
+  // Keyboard-first shortcuts (1-5, Enter, B, S, Left/Right Arrows)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (showAddModal || isTimedDrillOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const tag = e.target?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        e.target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (!resolvedActiveQuestionId || orderedQuestions.length === 0) return;
+      const activeIdx = orderedQuestions.findIndex((q) => q.id === resolvedActiveQuestionId);
+      const activeQ = orderedQuestions[activeIdx];
+      if (!activeQ) return;
+
+      const isRetesting = !!retestingQuestions[activeQ.id];
+      const isSubmitted =
+        !isRetesting &&
+        (submittedQuestions[activeQ.id] ||
+          (submittedQuestions[activeQ.id] !== false && !!userData.questionAttempts?.[activeQ.id]));
+
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        const optIndex = parseInt(e.key, 10) - 1;
+        if (activeQ.type === 'MCQ' && !isSubmitted && optIndex < (activeQ.options?.length || 0)) {
+          e.preventDefault();
+          handleSelectOption(activeQ.id, optIndex);
+        }
+        return;
+      }
+
+      if (e.key === 'Enter' && !isSubmitted) {
+        const ans = userAnswers[activeQ.id];
+        if (ans !== undefined && ans !== '') {
+          e.preventDefault();
+          handleSubmitAnswer(activeQ);
+        }
+        return;
+      }
+
+      if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        handleToggleBookmark(activeQ.id);
+        return;
+      }
+
+      if (e.key === 's' || e.key === 'S') {
+        if (isSubmitted) {
+          e.preventDefault();
+          handleToggleSolution(activeQ.id);
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowLeft' && activeIdx > 0) {
+        e.preventDefault();
+        const prevId = orderedQuestions[activeIdx - 1].id;
+        setActiveQuestionId(prevId);
+        document
+          .getElementById(`question-card-${prevId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      if (e.key === 'ArrowRight' && activeIdx < orderedQuestions.length - 1) {
+        e.preventDefault();
+        const nextId = orderedQuestions[activeIdx + 1].id;
+        setActiveQuestionId(nextId);
+        document
+          .getElementById(`question-card-${nextId}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    showAddModal,
+    isTimedDrillOpen,
+    resolvedActiveQuestionId,
+    orderedQuestions,
+    retestingQuestions,
+    submittedQuestions,
+    userData.questionAttempts,
+    userAnswers,
+    handleSelectOption,
+    handleSubmitAnswer,
+    handleToggleBookmark,
+    handleToggleSolution
+  ]);
+
+  const renderQuestionCard = (q, displayIndex) => {
+    const qid = q.id;
+    const isRetesting = !!retestingQuestions[qid];
+    const isSubmitted =
+      !isRetesting &&
+      (submittedQuestions[qid] ||
+        (submittedQuestions[qid] !== false && !!userData.questionAttempts?.[qid]));
+    const previousAttempt = userData.questionAttempts?.[qid];
+    const isBookmarked = !!userData.bookmarkedQuestions?.[qid];
+    const currentAnswer =
+      userAnswers[qid] !== undefined ? userAnswers[qid] : (previousAttempt?.userAnswer ?? '');
+    const isCorrect = isSubmitted
+      ? q.type === 'MCQ'
+        ? parseInt(currentAnswer, 10) === q.correctAnswer
+        : currentAnswer.toString().trim().toLowerCase() ===
+          q.correctAnswer.toString().trim().toLowerCase()
+      : null;
+
+    return (
+      <QuestionCard
+        key={qid}
+        question={q}
+        index={displayIndex}
+        isActive={resolvedActiveQuestionId === qid}
+        isSubmitted={isSubmitted}
+        isCorrect={isCorrect}
+        currentAnswer={currentAnswer}
+        savedTimeSpentSec={previousAttempt?.timeSpentSec || 0}
+        isBookmarked={isBookmarked}
+        isSolutionOpen={solutionOpenMap[qid] !== false}
+        currentSolutionTab={activeSolutionTab[qid] || 'step'}
+        onActivate={setActiveQuestionId}
+        onSelectOption={handleSelectOption}
+        onInputTita={handleSelectOption}
+        onSubmitAnswer={handleSubmitAnswer}
+        onRetestQuestion={handleRetestQuestion}
+        onToggleBookmark={handleToggleBookmark}
+        onToggleSolution={handleToggleSolution}
+        onSelectSolutionTab={(id, tab) =>
+          setActiveSolutionTab((prev) => ({ ...prev, [id]: tab }))
+        }
+      />
+    );
+  };
+
+  const handleCommitDrillResults = useCallback(
+    (drillQuestions = [], answersMap = {}, timingMap = {}) => {
+      const today = new Date().toISOString().split('T')[0];
+      const updatedDailyLogs = { ...userData.dailyLogs };
+      const currentDayLog = updatedDailyLogs[today] || {
+        questionsSolved: 0,
+        correctCount: 0,
+        incorrectCount: 0,
+        minutesSpent: 0
+      };
+      const updatedAttempts = { ...(userData.questionAttempts || {}) };
+      let addedCount = 0;
+      let addedCorrect = 0;
+      let addedIncorrect = 0;
+      let totalSec = 0;
+
+      for (const q of drillQuestions) {
+        const ans = answersMap[q.id];
+        totalSec += timingMap[q.id] || 0;
+        if (ans === undefined || ans === '') continue;
+
+        const isCorrect =
+          q.type === 'MCQ'
+            ? parseInt(ans, 10) === q.correctAnswer
+            : ans.toString().trim().toLowerCase() ===
+              q.correctAnswer.toString().trim().toLowerCase();
+
+        if (!updatedAttempts[q.id]) {
+          addedCount += 1;
+          if (isCorrect) addedCorrect += 1;
+          else addedIncorrect += 1;
+        }
+
+        updatedAttempts[q.id] = {
+          isCorrect,
+          userAnswer: ans,
+          timestamp: new Date().toISOString(),
+          timeSpentSec: timingMap[q.id] || updatedAttempts[q.id]?.timeSpentSec || 0
+        };
+      }
+
+      updatedDailyLogs[today] = {
+        ...currentDayLog,
+        questionsSolved: (currentDayLog.questionsSolved || 0) + addedCount,
+        correctCount: (currentDayLog.correctCount || 0) + addedCorrect,
+        incorrectCount: (currentDayLog.incorrectCount || 0) + addedIncorrect,
+        minutesSpent: (currentDayLog.minutesSpent || 0) + Math.round(totalSec / 60)
+      };
+
+      onUpdateUserData({
+        ...userData,
+        dailyLogs: updatedDailyLogs,
+        questionAttempts: updatedAttempts
+      });
+    },
+    [userData, onUpdateUserData]
+  );
+
+  const handleSendDrillMistakesToNotebook = useCallback(
+    (wrongIds = []) => {
+      const updatedBookmarks = { ...(userData.bookmarkedQuestions || {}) };
+      for (const qid of wrongIds) {
+        if (!updatedBookmarks[qid]) {
+          updatedBookmarks[qid] = {
+            date: new Date().toISOString(),
+            reason: 'Time Pressure / Guess',
+            notes: 'Flagged from Timed Mini-Mock Simulator'
+          };
+        }
+      }
+      onUpdateUserData({
+        ...userData,
+        bookmarkedQuestions: updatedBookmarks
+      });
+    },
+    [userData, onUpdateUserData]
+  );
+
+  let runningStandaloneIndex = 0;
 
   return (
     <div className="space-y-6">
@@ -229,14 +543,44 @@ export const QuestionPractice = ({
         onSelectYear={setSelectedYear}
         onResetFilters={handleResetFilters}
         onOpenAddModal={() => setShowAddModal(true)}
+        isCalculatorOpen={isCalculatorOpen}
+        onToggleCalculator={() => setIsCalculatorOpen((prev) => !prev)}
+        onOpenTimedDrill={() => setIsTimedDrillOpen(true)}
       />
 
-      {/* Questions Count Indicator */}
-      <div className="text-xs font-bold text-slate-500 px-1">
-        Showing {filteredQuestions.length} Questions for {currentExam.name}
+      {/* Questions Count & Keyboard Shortcuts Legend */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <div className="text-xs font-bold text-slate-500">
+          Showing {filteredQuestions.length} Questions ({practiceItems.length} Practice Items) for{' '}
+          {currentExam.name}
+        </div>
+        <div className="hidden sm:flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <Keyboard className="w-3.5 h-3.5 text-indigo-500" />
+          <span>Shortcuts:</span>
+          <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+            1-5
+          </kbd>
+          <span>Pick</span>
+          <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+            Enter
+          </kbd>
+          <span>Submit</span>
+          <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+            B
+          </kbd>
+          <span>Bookmark</span>
+          <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+            S
+          </kbd>
+          <span>Solution</span>
+          <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+            ←/→
+          </kbd>
+          <span>Navigate</span>
+        </div>
       </div>
 
-      {/* Questions List */}
+      {/* Practice Items (Split-Pane Sets + Standalone Cards) */}
       <div className="space-y-6">
         {filteredQuestions.length === 0 ? (
           <EmptyState
@@ -247,49 +591,35 @@ export const QuestionPractice = ({
             onAction={handleResetFilters}
           />
         ) : (
-          filteredQuestions.map((q, index) => {
-            const qid = q.id;
-            const isRetesting = !!retestingQuestions[qid];
-            const isSubmitted =
-              !isRetesting &&
-              (submittedQuestions[qid] ||
-                (submittedQuestions[qid] !== false && !!userData.questionAttempts?.[qid]));
-            const previousAttempt = userData.questionAttempts?.[qid];
-            const isBookmarked = !!userData.bookmarkedQuestions?.[qid];
-            const currentAnswer =
-              userAnswers[qid] !== undefined
-                ? userAnswers[qid]
-                : (previousAttempt?.userAnswer ?? '');
-            const isCorrect = isSubmitted
-              ? q.type === 'MCQ'
-                ? parseInt(currentAnswer, 10) === q.correctAnswer
-                : currentAnswer.toString().trim().toLowerCase() ===
-                  q.correctAnswer.toString().trim().toLowerCase()
-              : null;
+          practiceItems.map((item) => {
+            if (item.type === 'set') {
+              const startIdx = runningStandaloneIndex;
+              runningStandaloneIndex += item.questions.length;
+              return (
+                <SetSplitView
+                  key={item.key}
+                  group={item.group}
+                  questions={item.questions}
+                  activeQuestionId={resolvedActiveQuestionId}
+                  userAttempts={userData.questionAttempts || {}}
+                  onActivateQuestion={setActiveQuestionId}
+                  renderQuestionCard={(q, setIdx) => renderQuestionCard(q, startIdx + setIdx)}
+                />
+              );
+            }
 
-            return (
-              <QuestionCard
-                key={qid}
-                question={q}
-                index={index}
-                isSubmitted={isSubmitted}
-                isCorrect={isCorrect}
-                currentAnswer={currentAnswer}
-                isBookmarked={isBookmarked}
-                currentSolutionTab={activeSolutionTab[qid] || 'step'}
-                onSelectOption={handleSelectOption}
-                onInputTita={handleSelectOption}
-                onSubmitAnswer={handleSubmitAnswer}
-                onRetestQuestion={handleRetestQuestion}
-                onToggleBookmark={handleToggleBookmark}
-                onSelectSolutionTab={(id, tab) =>
-                  setActiveSolutionTab((prev) => ({ ...prev, [id]: tab }))
-                }
-              />
-            );
+            const currentIdx = runningStandaloneIndex;
+            runningStandaloneIndex += 1;
+            return renderQuestionCard(item.question, currentIdx);
           })
         )}
       </div>
+
+      {/* Mouse-Only CAT On-Screen Calculator */}
+      <CatCalculatorModal
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
+      />
 
       {/* Add Custom Question / Screenshot OCR Modal */}
       <AddQuestionModal
@@ -302,6 +632,16 @@ export const QuestionPractice = ({
           onUpdateUserData({ ...userData, customQuestions: updatedCustom });
         }}
         onOpenSettings={onOpenSettings}
+      />
+
+      {/* Timed Mini-Mock / Sectional Simulator */}
+      <TimedDrillMode
+        isOpen={isTimedDrillOpen}
+        onClose={() => setIsTimedDrillOpen(false)}
+        currentExam={currentExam}
+        allQuestions={allQuestions}
+        onCommitDrillResults={handleCommitDrillResults}
+        onSendMistakesToNotebook={handleSendDrillMistakesToNotebook}
       />
     </div>
   );

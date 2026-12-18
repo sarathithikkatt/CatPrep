@@ -25,8 +25,8 @@ export const QuickStatsBar = ({ questionsSolved = 0, targetQuestions = 25, strea
         </div>
       </div>
 
-      {/* Streak Counter */}
-      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900/50 text-orange-600 dark:text-orange-400 font-bold text-xs">
+      {/* Streak Counter (hidden on narrow mobile to prevent top bar clipping; shown in hero banner) */}
+      <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900/50 text-orange-600 dark:text-orange-400 font-bold text-xs">
         <Flame className="w-4 h-4 fill-orange-500" />
         <span>{streakCount}d Streak</span>
       </div>

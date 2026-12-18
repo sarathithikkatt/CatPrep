@@ -1,14 +1,16 @@
 # 🎯 CatPrep (AptiPrep Elite Hub)
 
-> **A local-first, offline-capable preparation workstation, multimodal AI question digitizer, and multi-exam study hub built for CAT, XAT, and GMAT Focus Edition aspirants.**
+> **A local-first, offline-installable PWA preparation workstation, multimodal AI question digitizer, timed exam simulator, and multi-exam study hub built for CAT, XAT, and GMAT Focus Edition aspirants.**
 
 [![React](https://img.shields.io/badge/React-19.3-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?style=flat&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Dexie IndexedDB](https://img.shields.io/badge/IndexedDB-Dexie_4.4-00897B?style=flat)](https://dexie.org/)
+[![Offline PWA](https://img.shields.io/badge/PWA-Offline_Workbox-5A0FC8?style=flat&logo=pwa&logoColor=white)](https://vite-pwa-org.netlify.app/)
 [![KaTeX](https://img.shields.io/badge/KaTeX-LaTeX_Math-005E5D?style=flat&logo=latex&logoColor=white)](https://katex.org/)
 [![Firebase](https://img.shields.io/badge/Firebase-v13.4_Spark-FFCA28?style=flat&logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![Gemini](https://img.shields.io/badge/Gemini_AI-2.5_Flash-4285F4?style=flat&logo=google&logoColor=white)](https://ai.google.dev/)
-[![Storage](https://img.shields.io/badge/Storage-LocalFirst_Offline-22c55e?style=flat)](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+[![Vitest](https://img.shields.io/badge/Vitest-4.1_Tested-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev/)
 
 ---
 
@@ -18,17 +20,17 @@
 - [Core Philosophy: Why This App Exists](#-core-philosophy-why-this-app-exists)
 - [Feature-to-Purpose Matrix](#-feature-to-purpose-matrix)
 - [Features & Why Each Feature Is There](#-features--why-each-feature-is-there)
-  - [1. Daily Tracker & Velocity Dashboard](#1-daily-tracker--velocity-dashboard)
+  - [1. Daily Tracker, Configurable Countdowns & Pacing Telemetry](#1-daily-tracker-configurable-countdowns--pacing-telemetry)
   - [2. Unified Multi-Track Study Planner & R-E-S-T Weekly Engine](#2-unified-multi-track-study-planner--r-e-s-t-weekly-engine)
   - [3. Countdown Sprint Roadmaps & D-Day Protocols (3M • 1M • 1W)](#3-countdown-sprint-roadmaps--d-day-protocols-3m--1m--1w)
-  - [4. Interactive Multi-Exam Syllabus, Cheatsheets & Curated Lectures](#4-interactive-multi-exam-syllabus-cheatsheets--curated-lectures)
-  - [5. Question Practice Arena & 4-Tier Solutions](#5-question-practice-arena--4-tier-solutions)
-  - [6. Multimodal AI Question Importer & Solver (Gemini 2.5 Flash)](#6-multimodal-ai-question-importer--solver-gemini-25-flash)
-  - [7. Mistake & Revision Notebook with Blind Re-Test Engine](#7-mistake--revision-notebook-with-blind-re-test-engine)
-  - [8. Mock Test Scorecards & "Panic Delta" Diagnostics](#8-mock-test-scorecards--panic-delta-diagnostics)
+  - [4. Interactive Multi-Exam Syllabus, Cheatsheets, Lectures & 5-Min Flashcards](#4-interactive-multi-exam-syllabus-cheatsheets-lectures--5-min-flashcards)
+  - [5. Question Practice Arena, Split-Pane Sets, Timed Simulator & CAT Calculator](#5-question-practice-arena-split-pane-sets-timed-simulator--cat-calculator)
+  - [6. Multimodal AI Question Importer & Canvas Diagram Cropper (Gemini 2.5 Flash)](#6-multimodal-ai-question-importer--canvas-diagram-cropper-gemini-25-flash)
+  - [7. Mistake & Revision Notebook with SRS Scheduler, Root-Cause Chart & AI Coach](#7-mistake--revision-notebook-with-srs-scheduler-root-cause-chart--ai-coach)
+  - [8. Schema-Driven Multi-Exam Mock Scorecards, Trendlines & Panic Delta](#8-schema-driven-multi-exam-mock-scorecards-trendlines--panic-delta)
   - [9. Benchmark Cutoffs, Past Paper Repositories & Multi-Exam Switching](#9-benchmark-cutoffs-past-paper-repositories--multi-exam-switching)
-  - [10. Local-First Sovereignty, JSON Portability & Optional Cloud Sync](#10-local-first-sovereignty-json-portability--optional-cloud-sync)
-  - [11. Automated Visual Audit & Responsive Verification](#11-automated-visual-audit--responsive-verification)
+  - [10. Hybrid IndexedDB Sovereignty, v2 Backups, Offline PWA & Domain Cloud Sync](#10-hybrid-indexeddb-sovereignty-v2-backups-offline-pwa--domain-cloud-sync)
+  - [11. Automated Testing, Full E2E Suite & Visual Audit Passes](#11-automated-testing-full-e2e-suite--visual-audit-passes)
 - [Exam Blueprints & Built-In Curriculum Coverage](#-exam-blueprints--built-in-curriculum-coverage)
 - [Tech Stack & Architecture](#-tech-stack--architecture)
 - [Project Directory Structure](#-project-directory-structure)
@@ -40,22 +42,22 @@
 
 ## 🌟 What Is CatPrep?
 
-**CatPrep** (branded in the UI as **AptiPrep 99%ile / AptiPrep Elite Hub**) is a unified web workspace for competitive MBA entrance preparation—centered on India's **Common Admission Test (CAT)** and extensible across **XAT** and the **GMAT Focus Edition**.
+**CatPrep** (branded in the UI as **AptiPrep 99%ile / AptiPrep Elite Hub**) is a unified, offline-installable Progressive Web App for competitive MBA entrance preparation—centered on India's **Common Admission Test (CAT)** and extensible across **XAT** and the **GMAT Focus Edition**.
 
 Normally, a self-preparing aspirant's daily workflow fractures across 5–10 disconnected tools: YouTube playlists for lectures, spreadsheets for topic tracking, coaching portals for mocks, PDF archives for previous year questions (PYQs), WhatsApp/desktop folders for tricky mock screenshots, and paper notebooks for errors.
 
 CatPrep consolidates all **8 core workflows** into one closed-loop browser application:
 
-1. **Daily Tracker** — Daily question/time quotas, streak tracking, syllabus burndown, and exam countdown.
+1. **Daily Tracker** — Daily question/time quotas, streak tracking, configurable per-exam countdowns, SRS due mistake alerts, section-wise ABC pacing telemetry, and syllabus burndown.
 2. **Study Planner** — Structured 3-Month, 1-Month, and 1-Week execution tracks with deep-links plus a 7-day cyclical **R-E-S-T** schedule.
 3. **Sprint Plans** — Tactical countdown blueprints (`3M • 1M • 1W`), interactive milestone checklists, and curated free portals.
-4. **Syllabus & Weightage** — Hierarchical `Section → Module → Topic` progress tracker with cheatsheets, video masterclasses, and PYQ launchers.
-5. **PYQs & Solutions** — Active practice workspace with authentic `+3 / -1 / 0` scoring, KaTeX math, 4-tier explanations, and Gemini screenshot OCR.
-6. **Mistake Notebook** — Automatic error capture with root-cause tags, reflection notes, shortcut reminders, and hidden-answer re-testing.
-7. **Mock Scorecards** — Multi-platform mock logger (`IMS SimCAT`, `TIME AIMCAT`, `CL PRIME`, `Cracku`) measuring **Capability Score** and **Panic Delta**.
+4. **Syllabus & Weightage** — Hierarchical `Section → Module → Topic` progress tracker with cheatsheets, video masterclasses, PYQ launchers, and **5-Min Formula Flashcards**.
+5. **PYQs & Solutions** — Active practice workspace featuring **split-pane RC/DILR sets**, per-question **ABC triage stopwatch**, **mouse-only CAT calculator**, **Timed Mini-Mock Simulator** (TCS iON palette), keyboard shortcuts, KaTeX math, 4-tier explanations, and Gemini screenshot OCR with **WebP diagram cropping**.
+6. **Mistake Notebook** — Automatic error capture with root-cause distribution chart, **3d → 7d → 21d Spaced Repetition (SRS)** blind re-tests, reflection notes, and **AI Mistake Pattern Coach**.
+7. **Mock Scorecards** — Schema-driven multi-exam mock logger (**CAT** `/198`, **XAT** `/75` with skip penalty, **GMAT Focus** `205–805`) with **Capability Score**, **Panic Delta**, and SVG trendline charts.
 8. **Resources** — Historical CAT score-vs-percentile reality checks, official past paper archives, educator guides, and exam schemas.
 
-Everything runs **100% locally in your browser out of the box** (zero sign-up required, zero ads, zero paywalls). Optional integrations let you bring your own **Google Gemini API key** for screenshot OCR/solving and your own **Firebase Spark (free tier)** credentials for Google Sign-In and multi-device Cloud Firestore sync.
+Everything runs **100% locally in your browser out of the box** via hybrid `localStorage` + **IndexedDB (`CatPrepDB` via Dexie)** and an offline **Workbox PWA service worker** (zero sign-up required, zero ads, zero paywalls). Optional integrations let you bring your own **Google Gemini API key** for screenshot OCR/solving and mistake coaching, and your own **Firebase Spark (free tier)** credentials for Google Sign-In and domain-safe multi-device Cloud Firestore sync.
 
 ---
 
@@ -67,15 +69,15 @@ Every design decision in CatPrep is grounded in three realities of aptitude exam
 
 1. **The 43–50% Raw Score Reality**: Unlike university exams where scoring well requires attempting 90%+ of the paper, a **99th percentile in CAT** historically requires roughly **82–95 net marks out of 198** (~28–34 net correct out of 66 questions). Over-attempting causes negative marking cascades.
 2. **The Pareto 70/30 Distribution**: Roughly **70% of CAT Quantitative Aptitude questions** consistently come from **Arithmetic (~40%)** and **Algebra (~30%)**. Spending equal time on low-yield edge topics destroys return on study time.
-3. **The Closed-Loop Feedback Cycle**: Watching a lecture is passive; solving a question without analyzing why you missed it repeats the same mistake on D-Day; taking timed mocks without separating *concept gaps* from *time pressure* leads to studying the wrong things.
+3. **The Closed-Loop Feedback Cycle**: Watching a lecture is passive; solving a question without tracking time-per-question misses ABC triage discipline; analyzing mistakes once without spaced re-testing lets traps return on D-Day; and taking timed mocks without separating *concept gaps* from *time pressure* leads to studying the wrong things.
 
 ```mermaid
 flowchart LR
-    A["1. Learn with ROI Priority\n(Syllabus Weightage, Cheatsheets & Lectures)"] --> B["2. Execute Daily Plan\n(Multi-Track / R-E-S-T Deep-Links)"]
-    B --> C["3. Active Practice\n(PYQs, +3/-1/0 Scoring & 4-Tier Solutions)"]
-    C --> D["4. Capture & Diagnose\n(Screenshot OCR & Root-Cause Tagging)"]
-    D --> E["5. Prove Mastery\n(Blind Re-Test Mode in Mistake Notebook)"]
-    E --> F["6. Audit Exam Temperament\n(Timed Mock vs. Capability Panic Delta)"]
+    A["1. Learn with ROI Priority\n(Syllabus Weightage, Flashcards & Lectures)"] --> B["2. Execute Daily Plan\n(Multi-Track / R-E-S-T Deep-Links)"]
+    B --> C["3. Active & Timed Practice\n(Split-Pane Sets, ABC Timer & TCS iON Simulator)"]
+    C --> D["4. Capture & Diagnose\n(OCR + WebP Diagram Crop, Root-Cause Chart & AI Coach)"]
+    D --> E["5. Prove Mastery via SRS\n(3d → 7d → 21d Blind Re-Tests in Mistake Notebook)"]
+    E --> F["6. Audit Exam Temperament\n(Multi-Exam Mocks, Trendlines & Panic Delta)"]
     F --> A
 ```
 
@@ -85,31 +87,32 @@ flowchart LR
 
 | Feature | What It Does | Why It Exists (Problem Solved) |
 | :--- | :--- | :--- |
-| **Daily Tracker & Velocity** | Tracks daily Qs, study minutes (`+15m/+30m/+1h`), accuracy, streak, countdown & burndown forecast | Prevents false confidence from passive study and breaks intimidating months into daily habits |
+| **Daily Tracker & Pacing Telemetry** | Tracks daily Qs, study minutes (`+15m/+30m/+1h`), accuracy, streak, custom exam countdowns, SRS due alerts & section ABC timing | Prevents false confidence from passive study and flags sections where slow guesses burn clock time |
 | **Multi-Track & R-E-S-T Planner** | Switches between 90d / 30d / 7d horizon tracks (with task deep-links) and a 7-day R-E-S-T weekly schedule | Aligns daily effort with remaining runway and eliminates "where do I practice this?" friction |
 | **Sprint Roadmaps (`3M/1M/1W`)** | Codifies exam strategies (ABC triage, 5-min DILR rule, mock freeze, D-1 rest) + milestone checklists | Stops late-stage panic, cramming new theory in the final month, and exam-hall ego traps |
-| **Syllabus & Weightage Manager** | Organizes topics with weightage, difficulty, 1–5★ confidence, cheatsheets, YouTube links & PYQ badges | Forces Pareto prioritization and separates "watched video" from genuine topic mastery |
-| **Practice & 4-Tier Solutions** | Interactive MCQ/TITA drills with KaTeX math and 4 solution tabs (Step, Shortcut, Concept, Traps) | Trains both conceptual derivation and sub-90-second exam shortcuts while exposing distractor lures |
-| **Gemini 2.5 Flash Screenshot OCR** | Turns pasted mock screenshots (`Ctrl+V`) into structured KaTeX questions + 4-tier solutions | Saves hours of manual typing so tricky coaching mock questions don't rot in screenshot folders |
-| **Mistake Notebook & Blind Re-Test** | Auto-collects wrong/bookmarked Qs, tags 5 root causes, saves notes & runs hidden-answer re-tests | Exposes systemic error patterns and replaces passive reading with active recall re-verification |
-| **Mock Scorecards & Panic Delta** | Logs sectional marks across test series and computes `Capability Score − Timed Score` | Separates lack of knowledge from exam-hall time pressure and poor question selection |
-| **Resources & Exam Switcher** | Displays score-vs-percentile cutoffs, past paper links, and switches CAT / XAT / GMAT Focus | Grounds attempt targets in real cutoffs and lets multi-exam candidates share one habit system |
-| **Local-First + JSON + Firebase Sync** | Saves offline in `localStorage`, exports/imports JSON backups, and optionally syncs via Firebase | Guarantees zero vendor lock-in and offline reliability while supporting multi-device continuity |
+| **Syllabus & 5-Min Flashcards** | Organizes topics with weightage, difficulty, 1–5★ confidence, cheatsheets, lectures & flip-card recall deck | Forces Pareto prioritization and enables rapid 5-minute formula recall before drills |
+| **Split-Pane Practice, Calc & Simulator** | Interactive MCQ/TITA drills, sticky RC/DILR set panes, ABC stopwatch, mouse-only CAT calc & TCS iON mini-mocks | Replicates real exam-day split layouts, on-screen calculator friction, and timed set selection |
+| **Gemini OCR & Diagram Cropper** | Pastes screenshots (`Ctrl+V`), crops Geometry/DILR figures to `<100KB` WebP in IndexedDB & auto-solves in KaTeX | Saves hours of typing and preserves crisp figures so mock errors don't rot in download folders |
+| **Mistake Notebook, SRS & AI Coach** | Schedules `3d → 7d → 21d` blind re-tests, plots root-cause breakdown & generates a 3-point AI weekly plan | Surfaces systemic error habits and verifies long-term retention under blind active recall |
+| **Multi-Exam Scorecards & Trendlines** | Schema-driven CAT/XAT/GMAT Focus scorer + SVG Timed vs. Capability trendline chart | Separates knowledge deficits from time panic across all target management tests |
+| **Hybrid IndexedDB + PWA + Cloud Sync** | Migrates heavy records/diagrams to Dexie IndexedDB, exports v2 JSON, installs as offline PWA & syncs per domain | Guarantees offline resilience without `localStorage` 5MB limits or cross-device sync conflicts |
 
 ---
 
 ## 🚀 Features & Why Each Feature Is There
 
-### 1. Daily Tracker & Velocity Dashboard
+### 1. Daily Tracker, Configurable Countdowns & Pacing Telemetry
 
 **What it is:**
-- **Exam Hero Banner & Live Countdown**: Displays active exam metadata (duration, total questions, 99%ile target score), consecutive-day study streak, and a live countdown to CAT 2026 (`Sun, Nov 29, 2026`).
+- **Exam Hero Banner & Configurable Countdown (`ExamHeroBanner.jsx`)**: Displays active exam metadata (duration, total questions, 99%ile target score), consecutive-day study streak, and a live countdown (`Days` & `Hrs`) with an inline pencil editor to customize your target exam date per exam (`CAT` default `2027-11-28`, `XAT` default `2027-01-03`, `GMAT` default `2027-06-15`).
+- **SRS Blind Re-Test Quick-Launch Alert**: Whenever mistakes are due under the `3d → 7d → 21d` spaced repetition scheduler, surfaces an amber alert banner (`N Mistakes Due for Blind Re-Test`) with a 1-click **`Review Due Mistakes →`** button deep-linking straight to the `Due Today` filter in `Mistake Notebook`.
 - **Daily Metrics Grid**: Tracks **Questions Solved** against a customizable daily goal, **Study Time Invested** with 1-click quick-log buttons (`+15m`, `+30m`, `+1h`), and **Today's Accuracy %**, alongside an inline **Daily Target Editor**.
 - **Active Plan Priority Widget**: Surfaces your current track (`Day X of Y`, completion %) and the **next uncompleted priority task** with a 1-click deep-link button directly on the dashboard.
+- **Section Pacing & ABC Triage Telemetry (`SectionTimingCard.jsx`)**: Computes average time spent per question per section—split into **Correct** vs. **Incorrect** averages—and badges them with **ABC Triage** indicators (`<90s` A-List Pace, `90–150s` B-List Caution, `>150s` Skip Alert).
 - **Syllabus Burndown & Completion Forecast**: Shows overall and section-wise topic mastery progress bars alongside estimated remaining curriculum hours and days to completion at your current daily study pace.
 
 **Why it is there:**
-Working professionals and final-year students often abandon CAT prep mid-way because a 150+ hour syllabus feels amorphous and overwhelming. Converting long-term prep into concrete daily quotas, frictionless `+15m/+30m/+1h` time logging, and an explicit "next priority task" creates immediate daily accountability—while pairing **Questions Solved** with **Accuracy %** exposes mindless speed-solving early.
+Working professionals and final-year students often abandon CAT prep mid-way because a 150+ hour syllabus feels amorphous and overwhelming. Pairing daily quotas and an explicit next priority task with **Section Pacing Telemetry** ensures you catch behavioral leaks early—such as spending 3+ minutes on incorrect QA problems instead of triaging and skipping.
 
 ---
 
@@ -127,7 +130,7 @@ Working professionals and final-year students often abandon CAT prep mid-way bec
      - Supports filtering by Day, Pillar, or Section (`QA`, `DILR`, `VARC`, `Mock Test`, `Strategy / Review`), adding custom tasks with estimated minutes (`AddTaskModal`), marking entire days complete, clearing completed flags, or resetting to the default R-E-S-T blueprint.
 
 **Why it is there:**
-Preparation strategy must change dramatically depending on how much runway remains. Starting untouched syllabus chapters 25 days before CAT creates panic and displaces revision; taking full mocks 2 days before the exam risks shaking confidence right before D-Day. Meanwhile, static PDF timetables fail because learners spend mental energy deciding *where* to execute each item. Deep-linked tasks remove the gap between planning a drill and starting it.
+Preparation strategy must change dramatically depending on how much runway remains. Starting untouched syllabus chapters 25 days before CAT creates panic and displaces revision; taking full mocks 2 days before the exam risks shaking confidence right before D-Day. Deep-linked tasks remove the friction between planning a drill and starting it.
 
 ---
 
@@ -143,11 +146,11 @@ Preparation strategy must change dramatically depending on how much runway remai
 - Includes an **Internet Resources** sub-tab (`InternetResourcesView`) linking directly to curated free portals (`Rodha`, `Cracku`, `2IIM`, `Elites Grid`, `Takshzila`, `Bodhee Prep / Gejo Speaks`, `IIM Official Portal`, `Aeon Essays`).
 
 **Why it is there:**
-Most score collapses happen not because an aspirant lacked formulas, but because of **operational mistakes**: getting stuck for 7 minutes on one stubborn Quant problem ("ego trap"), picking the hardest DILR set first, burning out from late-night cramming on `D-1`, or letting a tough VARC block ruin focus during DILR. Turning these battle-tested exam heuristics into explicit, checkable protocols keeps execution disciplined under pressure.
+Most score collapses happen not because an aspirant lacked formulas, but because of **operational mistakes**: getting stuck for 7 minutes on one stubborn Quant problem ("ego trap"), picking the hardest DILR set first, burning out from late-night cramming on `D-1`, or letting a tough VARC block ruin focus during DILR.
 
 ---
 
-### 4. Interactive Multi-Exam Syllabus, Cheatsheets & Curated Lectures
+### 4. Interactive Multi-Exam Syllabus, Cheatsheets, Lectures & 5-Min Flashcards
 
 **What it is:**
 - Structured 4-level hierarchy (`Section → Module → Topic → Subtopics`) searchable by topic title, formula concept, or subtopic, and filterable by section and completion status (`All`, `Mastered`, `In Progress`, `Not Started`).
@@ -156,110 +159,141 @@ Most score collapses happen not because an aspirant lacked formulas, but because
   - **1–5 Star Confidence Rating** and **4-State Status Selector** (`Not Started`, `In Progress`, `Mastered`, `Revision Due`).
   - **Live PYQ Count Badge** and 1-click **`Practice →`** button that jumps straight to `PYQs & Solutions` pre-filtered to that topic.
   - **Expandable Topic Details Drawer** containing a monospace **High-Yield Cheatsheet**, **Sub-modules checklist**, **Study Effort Hour Logger** (`+1 Hour` / `+2 Hours` vs. estimated hours), and **Curated Free YouTube Masterclasses** (with direct links to lectures by Ravi Prakash / Rodha, Raman Tiwari, Anastasis Shankar, Elites Grid, Gejo Speaks, and domain specialists).
+- **5-Min Formula & Cheatsheet Flashcards (`FlashcardModal.jsx`)**:
+  - Launched directly from the Syllabus header (`5-Min Flashcards`).
+  - Builds an active-recall deck from topic `keyConcepts` and `subtopics`, filterable by exam section and **`Revision / In-Progress Only`**.
+  - Tap cards to flip between the topic prompt and the formula/shortcut cheatsheet, then self-grade with **`Needs Revision`** (tags topic as `revision`) or **`Got It`** (marks topic `completed`).
 
 **Why it is there:**
-Generic syllabi list every topic equally, tempting learners to spend weeks on low-frequency topics while under-practicing core Arithmetic or Algebra. Embedding historical weightage and estimated hours enforces ROI discipline; pairing **1–5★ confidence** with **Revision Due** prevents the illusion of mastery after watching a single video; and co-locating formulas, lectures, and PYQ launchers inside one card stops endless browser-tab switching.
+Generic syllabi list every topic equally, tempting learners to spend weeks on low-frequency topics while under-practicing core Arithmetic or Algebra. Embedding historical weightage enforces ROI discipline; pairing **1–5★ confidence** with **Revision Due** and **5-Min Flashcards** turns passive formula reading into active recall during 5-minute study breaks.
 
 ---
 
-### 5. Question Practice Arena & 4-Tier Solutions
+### 5. Question Practice Arena, Split-Pane Sets, Timed Simulator & CAT Calculator
 
 **What it is:**
-- Built-in bank of **61 authentic-style questions** (40 CAT spanning 100% of CAT's 40 syllabus topics, 11 XAT, and 10 GMAT Focus) plus any custom or AI-transcribed questions you add.
-- **5-Way Filtering**: Filter by Section, Difficulty (`Easy`, `Moderate`, `Challenging`), Attempt Status (`All`, `Unattempted`, `Solved Correct`, `Solved Incorrect`, `Bookmarked`), Year (`2020–2024`), and Topic (via Syllabus/Planner links).
-- **Blind Active Mode & Authentic Scoring**: Answers stay hidden until submission. Supports both **MCQ** (4 options for CAT / 5 options for XAT) and **TITA (Type In The Answer)** inputs, grading with authentic CAT scoring indicators:
-  - Correct: **`+3 Marks`** (triggers `canvas-confetti` celebration and updates daily accuracy/count)
-  - Incorrect MCQ: **`-1 Mark Penalty`**
-  - Incorrect TITA: **`0 Penalty — TITA Exempt`**
-- **KaTeX Mathematical Typesetting** (`MathText`): Renders inline (`$...$`) and block (`$$...$$`) equations cleanly across prompts, options, and explanations.
-- **4-Tier Solution Drawer** (`SolutionDrawer`): Every question unpacks into four structured tabs:
-  1. **Step-by-Step Solution** — Full algebraic or logical derivation.
-  2. **Exam Pro Shortcut** — Option elimination, boundary-value substitution (`x=0, 1`), parity/divisibility checks, or symmetry tricks.
-  3. **Core Concept** — Fundamental theorem, identity, or axiom behind the problem.
-  4. **Trap Alerts** — Exact reasons why common distractor options lure test-takers (unit switches, misread constraints, sign flips).
-- Includes 1-click **Re-attempt Question** and **Bookmark to Mistake Notebook**.
+- **Expanded Built-In Bank of 73 Questions**: 52 CAT (covering 100% of CAT's 40 syllabus topics), 11 XAT, and 10 GMAT Focus—plus unlimited custom or AI-transcribed questions.
+- **Split-Pane Set Workspace (`SetSplitView.jsx`)**:
+  - Groups multi-question RC passages and DILR sets (`questionGroups` — 4 built-in 4-question sets: 2 DILR puzzles/matrices and 2 VARC RC passages) into a side-by-side workspace on desktop: a sticky scrollable left pane (passage markdown, formatted data tables, or WebP diagrams) paired with a `Q1..Q4` status stepper and active `QuestionCard` on the right.
+  - On mobile (`< md`), collapses cleanly into an expandable **`View Passage / Data`** drawer at the top of the set.
+- **Per-Question Live ABC Triage Stopwatch (`useQuestionTimer.js`)**:
+  - Auto-starts on the active unsubmitted question, pauses automatically when the browser tab becomes hidden (`visibilitychange`), stops upon submission, and persists `timeSpentSec` into attempt telemetry.
+  - Displays live color-coded triage pills (`<90s` Green A-List, `90–150s` Amber B-List, `>150s` Red Skip Alert).
+- **Mouse-Only TCS iON CAT On-Screen Calculator (`CatCalculatorModal.jsx`)**:
+  - Draggable floating calculator toggled from Practice or inside the Timed Mini-Mock Simulator.
+  - Intentionally blocks keyboard digit/operator entry (`onKeyDown` suppresses keys except `Escape` to close) so you build real exam-day mouse-click speed across `MC/MR/MS/M+/M-`, `←`, `CE`, `C`, `+/-`, `√`, `%`, and `1/x`.
+- **Timed Mini-Mock & Sectional Simulator (`TimedDrillMode.jsx`)**:
+  - Full-screen simulator with 3 presets: **`10 QA Qs / 20 mins`**, **`2 DILR Sets / 20 mins`**, and **`40-min Sectional Simulator`** (with section picker).
+  - Features a live countdown header, split-pane set passages, integrated CAT Calculator, and a **TCS iON 5-State Question Palette** (`Answered`, `Not Answered`, `Marked`, `Ans & Marked`, `Not Visited`) with `Mark for Review & Next`, `Clear Response`, and `Save & Next`.
+  - Computes net score, accuracy, and per-question time in the post-drill scorecard, syncs results directly into `dailyLogs` and `questionAttempts`, and provides 1-click **`Bookmark N Mistakes to Notebook`**.
+- **5-Way Filtering, Keyboard Shortcuts & 4-Tier Solutions**:
+  - Filter by Section, Difficulty (`Easy`, `Moderate`, `Challenging`), Attempt Status (`All`, `Unattempted`, `Solved Correct`, `Solved Incorrect`, `Bookmarked`), Year (`2020–2024`), and Topic.
+  - Keyboard shortcuts: `1–5` (pick MCQ option), `Enter` (submit), `B` (bookmark), `S` (show/hide 4-tier solution drawer), and `← / →` (navigate questions).
+  - Blind submission grades with authentic `+3 Marks` (with `canvas-confetti`), `-1 Mark Penalty` (MCQ), or `0 Penalty — TITA Exempt`, and unpacks KaTeX-formatted **Step-by-Step**, **Exam Pro Shortcut**, **Core Concept**, and **Trap Alerts**.
 
 **Why it is there:**
-Passive solution reading teaches you how an author solved a problem in 4 minutes, not how to crack it yourself in 90 seconds—or when to spot a trap option and skip. Forcing blind submission before revealing the solution prevents hindsight bias ("I would have gotten that"), `+3 / -1 / 0` feedback trains risk calibration (aggressive attempts on penalty-free TITA, selective discipline on MCQs), and the 4-tier drawer systematically converts textbook knowledge into exam speed.
+Real CAT DILR and RC questions require reading a passage or data table continuously while stepping across 4 linked questions—scrolling up and down on a single card breaks concentration. Similarly, standard OS calculators let you type with a numpad, giving false speed confidence for CAT's mouse-only TCS iON interface. Bringing split-pane layouts, the mouse-only calculator, ABC triage stopwatches, and the TCS iON palette into daily drills closes the gap between practice and D-Day execution.
 
 ---
 
-### 6. Multimodal AI Question Importer & Solver (Gemini 2.5 Flash)
+### 6. Multimodal AI Question Importer & Canvas Diagram Cropper (Gemini 2.5 Flash)
 
 **What it is:**
 - Accessible via **`Add Custom / Screenshot`** inside `PYQs & Solutions`, `AddQuestionModal` lets you enter questions manually or import any question screenshot via **clipboard paste (`Ctrl+V`)**, **drag-and-drop**, or **file picker** (`PNG`, `JPEG`, `WebP`).
+- **Interactive HTML5 Canvas Diagram Cropper (`ScreenshotDropzone.jsx`)**:
+  - Click **`Crop Diagram`** on any pasted screenshot to drag a selection box over Geometry figures, Venn diagrams, or DILR charts.
+  - Automatically crops and compresses the figure to a **`<100KB` WebP `Blob`** (`exportCroppedWebP`) stored in IndexedDB (`mediaBlobs`) and rendered lazily via Object URLs (`useMediaBlobUrl`) across Practice, Split-Pane sets, and Mistake Notebook cards.
 - Powered by Google's **`gemini-2.5-flash`** API (`src/utils/gemini.js`) using a **Bring-Your-Own-Key (BYOK)** model configured in **AI & Gemini OCR Settings** (Sparkles icon in header, stored strictly in `localStorage` under `CATPREP_GEMINI_API_KEY`, with built-in connection testing).
 - Automatically transcribes image text and math symbols into KaTeX LaTeX, classifies `sectionId`, `topicId`, `topicName`, `difficulty`, and `type` (`MCQ` / `TITA`), extracts options and the answer key, and generates a complete **4-Tier Solution** (`coreConcept`, `stepByStep`, `shortcut`, `pitfalls`).
 
 **Why it is there:**
-Every serious aspirant takes dozens of coaching mocks (`IMS`, `TIME`, `CL`, `Cracku`) and captures screenshots of tough questions—which promptly disappear into `Downloads/` or messaging chats and are never re-tested. Re-typing geometry problems or complex algebraic fractions into LaTeX by hand creates too much friction. One-paste Vision OCR turns any external mock screenshot into a fully formatted, searchable, re-testable CatPrep card in seconds—with zero backend proxy or subscription cost.
+Every serious aspirant takes dozens of coaching mocks (`IMS`, `TIME`, `CL`, `Cracku`) and captures screenshots of tough Geometry or DILR questions. Plain OCR loses visual Geometry diagrams, while storing raw multi-megabyte PNG data URLs blows past `localStorage`'s 5MB quota. Cropping diagrams to `<100KB` WebP blobs inside IndexedDB alongside Gemini KaTeX transcription preserves both crisp figures and snappy performance.
 
 ---
 
-### 7. Mistake & Revision Notebook with Blind Re-Test Engine
+### 7. Mistake & Revision Notebook with SRS Scheduler, Root-Cause Chart & AI Coach
 
 **What it is:**
 - Automatically indexes the union of **incorrectly answered questions** and **bookmarked questions** into a dedicated revision workspace (`MistakeNotebook`).
-- **5-Category Root-Cause Tagging** (`MISTAKE_REASONS`) plus `General Review`:
-  - `Missing / Weak Concept`
-  - `Calculation Slip`
-  - `Misread Question Statement`
-  - `Formula Forgotten`
-  - `Time Pressure / Guess`
-- Filter mistakes by root cause, write persistent **Personal Reflection Notes**, inspect **Pro Shortcut Reminders**, and launch **Active Inline Re-Test Mode** (which hides answers and solutions again, grades MCQ/TITA fresh, celebrates mastery with confetti, tracks `retestAttempts` count/status, and offers `Mark Mastered & Remove` or `Try Again`), or open the question directly in the Practice workspace.
+- **4-Stage Spaced Repetition Scheduler (`srsScheduler.js`)**:
+  - Blind re-tests advance mistakes along a structured **`3d → 7d → 21d → Mastered`** ladder:
+    - `Stage 0` → Correct → `Stage 1` (`+3 days`)
+    - `Stage 1` → Correct → `Stage 2` (`+7 days`)
+    - `Stage 2` → Correct → `Stage 3` (`+21 days`)
+    - `Stage 3` → Correct → **`Mastered`** (`Stage 4`, removed from due queue)
+    - **Any Incorrect Re-Test** → Resets to `Stage 0` (`+1 day`)
+  - Displays live SRS status badges (`Due Today • Stage X/3`, `Reset Stage 0 • Due Today`, `Stage X/3 • Next YYYY-MM-DD`, `Mastered (Nx)`) and adds a **`Due Today (N)`** filter chip.
+- **Interactive Root-Cause Distribution Chart (`RootCauseChart.jsx`)**:
+  - Horizontal stacked bar + clickable legend chips visualizing errors across the 5 root causes (`Missing / Weak Concept`, `Calculation Slip`, `Misread Question Statement`, `Formula Forgotten`, `Time Pressure / Guess`) plus `General Review`. Clicking any bar segment or chip toggles the mistake filter.
+- **AI Mistake Pattern Coach (`diagnoseMistakePatterns` in `gemini.js`)**:
+  - Click **`Diagnose My Weaknesses`** to batch up to 20 recent mistakes (topic, section, difficulty, root cause, `timeSpentSec`, reflection notes) to `gemini-2.5-flash` and generate an **Executive Diagnosis**, recurring **Blind Spots**, and a **3-Point Weekly Corrective Plan** with measurable target benchmarks.
+- Also includes persistent **Personal Reflection Notes**, **Pro Shortcut Reminders**, **Active Inline Blind Re-Test Mode**, and 1-click **Open in Practice Workspace**.
 
 **Why it is there:**
-Most students keep an error log they never open again, or merely re-read old solutions. Simply knowing you got a question wrong doesn't tell you *what intervention* fixes it: losing marks to `Calculation Slip` or `Misread Question Statement` cannot be fixed by watching another 2-hour theory lecture. Root-cause tagging surfaces behavioral leaks, while **blind re-testing** forces genuine recall so you verify a mistake is truly eliminated before exam day.
+Most students keep an error log they never revisit at the right forgetting curve interval, or merely re-read old solutions. Combining **root-cause visualization**, **3d → 7d → 21d spaced blind re-testing**, and an **AI pattern coach** turns isolated mock errors into a closed-loop behavioral remediation engine.
 
 ---
 
-### 8. Mock Test Scorecards & "Panic Delta" Diagnostics
+### 8. Schema-Driven Multi-Exam Mock Scorecards, Trendlines & Panic Delta
 
 **What it is:**
-- Log full-length or sectional mocks across major coaching platforms (`IMS SimCAT`, `TIME AIMCAT`, `CL PRIME`, `Cracku Daily/Mock`, `Sectional Test`, `Other`).
-- Section-wise entry for **VARC**, **DILR**, and **QA** capturing Attempted, Correct (`+3`), MCQ Wrong (`-1`), TITA Wrong (`0`), and **Untimed Capability Marks**, with live preview of net sectional scores, overall score (`/198`), overall accuracy %, and estimated CAT percentile tier (`99.5+ %ile` down to `< 80.0 %ile`).
+- **Schema-Driven Multi-Exam Mock Logger (`LogMockModal.jsx` + `mocksHelper.js`)**: Adapts automatically to the active exam's `scoringModel` in `src/data/examsData.js`:
+  - **CAT (`/198`)**: `+3` correct, `-1` MCQ wrong, `0` TITA wrong across `VARC`, `DILR`, `QA` (`IMS SimCAT`, `TIME AIMCAT`, `CL PRIME`, `Cracku Mocks`, `Sectional Test`).
+  - **XAT (`/75`)**: `+1` correct, `-0.25` wrong across `VALR`, `DM`, `QADI`, plus automatic **`-0.1` unattempted penalty for every skipped question beyond the 8 free skips** (`calcUnattemptedPenalty`).
+  - **GMAT Focus (`205–805`)**: Sectional scaled score entry (`60–90`) across `QR`, `VR`, `DI`, mapped to the official **`205–805` composite scale** in steps of 10 (`calcGmatCompositeScore`).
+- **Responsive SVG Trendline Chart (`MockTrendChart.jsx`)**:
+  - Plots chronological **Timed Score** (solid indigo line) vs. **Untimed Capability Score** (dashed emerald line) with a **shaded Panic Delta gap** and interactive hover readout across mocks.
 - Computes **Panic Delta**:
 
 $$\text{Panic Delta} = \max(0,\ \text{Total Untimed Capability Score} - \text{Total Timed Score})$$
 
 **Why it is there:**
-A raw mock score alone is dangerously misleading. Scoring `54/198` under a 120-minute clock feels like a knowledge crisis—until you re-solve skipped questions untimed and discover your **Capability Score** is `88/198`. That `34`-mark **Panic Delta** proves you already possess ~99th-percentile conceptual ability, and that your score is being eaten by time panic, poor set selection, or stubbornly fighting trap questions. Separating capability from composure prevents wasted panic-studying and targets the true bottleneck.
+A raw mock score alone is dangerously misleading. Scoring `54/198` under a 120-minute clock feels like a knowledge crisis—until you re-solve skipped questions untimed and discover your **Capability Score** is `88/198`. Visualizing that **Panic Delta** shrinking over time across CAT, XAT, and GMAT Focus mocks proves whether your bottleneck is knowledge or exam-hall composure.
 
 ---
 
 ### 9. Benchmark Cutoffs, Past Paper Repositories & Multi-Exam Switching
 
 **What it is:**
-- **Exam Selector (`Header`)**: Switch target exams in one click (`CAT`, `XAT`, `GMAT Focus Edition`), immediately updating dashboard targets, syllabus schemas, and practice filters.
+- **Exam Selector (`Header`)**: Switch target exams in one click (`CAT`, `XAT`, `GMAT Focus Edition`), immediately updating dashboard targets, countdowns, syllabus schemas, practice filters, and mock scorecard scoring models.
 - **Resources Hub (`Resources`)**:
   - **Historical Score vs Percentile Reality Check (CAT 2020–2024)**: Exact raw score bands, net correct question targets, and section benchmarks for `99.5%`, `99.0%`, `95.0%`, and `90.0%` percentiles.
   - **Official Past Papers & Mentor Directory**: Direct links to `2IIM Question Bank`, `IIM Official CAT Portal`, `Cracku CAT Past Papers`, and curated guidance on `Elites Grid`, `Rodha`, `Bodhee Prep & Gejo Speaks`, and `Aeon Essays`.
   - **Multi-Exam Extensibility Blueprint**: Documents how `src/data/examsData.js` reuses shared Quant/Verbal foundations while plugging in exam-specific modules like XAT **Decision Making** and GMAT **Data Insights**.
 
 **Why it is there:**
-Because school and college exams condition students to chase 85–95% attempt rates, newcomers frequently blow up CAT mocks by guessing recklessly to "finish the paper." Seeing hard cutoff numbers (`~82–88 / 198` for 99%ile) calibrates realistic section targets. Meanwhile, most CAT aspirants also take XAT and GMAT in the same admission cycle; sharing one unified preparation system prevents splitting focus across separate apps.
+Because school and college exams condition students to chase 85–95% attempt rates, newcomers frequently blow up CAT mocks by guessing recklessly to "finish the paper." Seeing hard cutoff numbers (`~82–88 / 198` for 99%ile) calibrates realistic section targets, while multi-exam switching lets CAT/XAT/GMAT aspirants share one preparation system.
 
 ---
 
-### 10. Local-First Sovereignty, JSON Portability & Optional Cloud Sync
+### 10. Hybrid IndexedDB Sovereignty, v2 Backups, Offline PWA & Domain Cloud Sync
 
 **What it is:**
-- **Zero-Auth Guest Mode**: Persists all study logs, syllabus progress, question attempts, bookmarks, re-test history, custom/OCR questions, mock scorecards, sprint checklists, and study plans in browser `localStorage` (`CATPREP_USER_DATA_V1`, `catprep_study_plans_v1`, `CATPREP_GEMINI_API_KEY`).
-- **1-Click JSON Export & Restore**: Download your entire profile as `catprep_backup_YYYY-MM-DD.json` or restore from a backup file on any browser.
-- **Optional Firebase Spark Cloud Sync**: When `VITE_FIREBASE_*` environment variables are configured, enables **Google Sign-In** (`signInWithPopup`) and debounced (`1500ms`) bi-directional **Cloud Firestore** sync (`users/{uid}`)—automatically migrating local guest progress to Firestore on first login and displaying live sync status (`guest`, `saving`, `synced`, `error`) in the header. If Firebase isn't configured, clicking Sign In opens an interactive **Firebase Setup Guide Modal** with a copyable `.env.local` template.
+- **Hybrid `localStorage` + Dexie IndexedDB Storage (`db.js` + `storageService.js`)**:
+  - Lightweight preferences, daily logs, topic progress, bookmarks, and sprint checklists stay in `localStorage` (`CATPREP_USER_DATA_V1`, `catprep_study_plans_v1`, `CATPREP_GEMINI_API_KEY`, `CATPREP_MIGRATED_IDB_V1`).
+  - Automatically runs an idempotent boot migration (`migrateLocalStorageToIndexedDB`) moving heavy collections (`customQuestions`, `attempts`, `mocks`) and cropped WebP `mediaBlobs` into **IndexedDB (`CatPrepDB`)** so `localStorage`'s 5MB limit never overflows.
+- **v2 Full JSON Backup & Restore (`buildFullBackupPayload` / `importUserDataJSON`)**:
+  - Downloads `catprep_backup_YYYY-MM-DD.json` containing `userData`, `studyPlans`, and all IndexedDB tables (`customQuestions`, `attempts`, `mocks`, and base64-serialized `mediaBlobs`), while staying backwards-compatible with legacy v1 flat backups.
+- **Installable Offline-First PWA (`vite.config.js`)**:
+  - Powered by `vite-plugin-pwa` (`registerType: 'autoUpdate'`) with Workbox precaching across JS, CSS, HTML, icons (`pwa-192x192.png`, `pwa-512x512.png`), and KaTeX `woff2` fonts (32 precache entries) for full offline study and home-screen/desktop installation.
+- **Domain-Safe Optional Firebase Cloud Sync (`cloudSync.js`)**:
+  - When `VITE_FIREBASE_*` variables are configured, enables **Google Sign-In** (`signInWithPopup`) and debounced (`1500ms`) bi-directional **Cloud Firestore** sync (`users/{uid}`).
+  - Tracks per-domain `domainUpdatedAt` epoch timestamps independently across 6 domains (`syllabus`, `mocks`, `mistakes`, `plans`, `daily`, `settings`), merging offline local edits and newer cloud updates per domain (`mergeCloudAndLocalData`) without clobbering either side.
 
 **Why it is there:**
-Cloud-only prep platforms lock your personal error logs behind logins or subscriptions and fail on flaky commutes; purely local apps risk losing months of progress if a browser cache is cleared or when switching between an office laptop and a home PC. Local-first storage + JSON portability + optional free-tier Firebase sync gives both instant offline privacy and seamless multi-device continuity.
+Cloud-only prep platforms lock your personal error logs behind logins or fail on commutes; purely `localStorage`-based apps risk hitting 5MB limits as soon as you attach diagrams or log dozens of mocks. Hybrid IndexedDB + Workbox PWA + v2 JSON export + domain-guarded Firestore sync delivers instant offline reliability without data loss or sync conflicts.
 
 ---
 
-### 11. Automated Visual Audit & Responsive Verification
+### 11. Automated Testing, Full E2E Suite & Visual Audit Passes
 
 **What it is:**
-- Built-in headless browser visual audit script (`scripts/capture-audit-screenshots.js`) using `puppeteer-core` against local Edge/Chrome to capture all 8 views and planner tracks across **Desktop (`1440 × 900`)** and **Mobile (`390 × 844`)** into `./audit/pass-1/` and `./audit/pass-2/`, paired with a documented UX audit (`audit/ux-improvements.md`).
+- **Unit & Component Test Suite (`src/__tests__/`)**: 6 Vitest suites (**17 passing tests**) verifying `planCalculator`, `srsScheduler`, `mocksHelper` (CAT/XAT/GMAT scoring & Panic Delta), `cloudSync` (per-domain conflict guardrails), `MathText` (KaTeX rendering & fallback), and `practiceArena` (`CatCalculatorModal` mouse-only enforcement & `SetSplitView` stepper).
+- **Full End-to-End Headless Suite (`scripts/e2e-full-suite.js`)**: Uses `puppeteer-core` against local Edge/Chrome to verify **48 functional & layout assertions** across all 10 screens on Desktop (`1440 × 900`) and Mobile (`390 × 844`), dark mode, zero horizontal overflow/header clipping, zero console/page errors, and **offline PWA Service Worker reload**—writing `screenshots/e2e_results.json` and 44 screenshots under `screenshots/`.
+- **Multi-Pass Visual Audit (`scripts/capture-audit-screenshots.js`)**: Captures baseline Pass 1 (`18` screenshots), post-fix Pass 2 (`18` screenshots), and feature-complete Pass 3 (`21` screenshots in `./audit/pass-3/` including Flashcards, Split-Pane + Calculator, Timed Mini-Mock, and offline PWA verification).
 
 **Why it is there:**
-Aspirants switch constantly between laptop study sessions and mobile revision during commutes. Automated dual-viewport screenshot verification ensures mobile tab bars, KaTeX math blocks, deep-link buttons, and dark-mode contrast badges remain clean and usable without horizontal overflow after every refactor.
+Aspirants switch constantly between laptop study sessions and mobile revision during commutes. Automated unit, E2E, and multi-viewport visual regression checks catch layout clipping, scoring bugs, or broken offline caching before every push and deploy.
 
 ---
 
@@ -269,13 +303,13 @@ Verified directly from `src/data/examsData.js` and `src/data/questionsData.js`:
 
 | Exam | Sections | Modules | Syllabus Topics | Curated Lectures | Built-in Question Bank | Target / Duration |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **CAT** (Common Admission Test) | 3 (`QA`, `DILR`, `VARC`) | 10 | 40 | 80 (40/40 topics covered) | 40 (`30 MCQ`, `10 TITA`: 21 QA, 11 DILR, 8 VARC) | 66 Qs • 120 mins • ~88+ target (99%ile) |
-| **XAT** (Xavier Aptitude Test) | 4 (`DM`, `VAL`, `QADI`, `GK`) | 12 | 21 | 18 (17/21 topics covered) | 11 (`11 MCQ`: 3 DM, 2 VAL, 3 QADI, 3 GK) | 95 Qs • 210 mins • ~45+ target (99%ile) |
-| **GMAT** (Focus Edition) | 3 (`QR`, `VR`, `DI`) | 9 | 17 | 17 (17/17 topics covered) | 10 (`10 MCQ`: 2 QR, 3 VR, 5 DI) | 64 Qs • 135 mins • ~705+ target (99%ile) |
-| **Total Built-In** | **10** | **31** | **78** | **115** | **61** (+ unlimited custom/AI OCR Qs) | — |
+| **CAT** (Common Admission Test) | 3 (`QA`, `DILR`, `VARC`) | 10 | 40 | 80 (`40/40` topics covered) | 52 (`41 MCQ`, `11 TITA`: 21 QA, 17 DILR, 14 VARC; includes 4 linked 4-Q sets = 16 grouped Qs) | 66 Qs • 120 mins • ~88+ target (99%ile) |
+| **XAT** (Xavier Aptitude Test) | 4 (`DM`, `VAL`, `QADI`, `GK`) | 12 | 21 | 18 (`17/21` topics covered) | 11 (`11 MCQ`: 3 DM, 2 VAL, 3 QADI, 3 GK) | 95 Qs • 210 mins • ~45+ target (99%ile) |
+| **GMAT** (Focus Edition) | 3 (`QR`, `VR`, `DI`) | 9 | 17 | 17 (`17/17` topics covered) | 10 (`10 MCQ`: 2 QR, 3 VR, 5 DI) | 64 Qs • 135 mins • ~705+ target (99%ile) |
+| **Total Built-In** | **10** | **31** | **78** | **115** | **73** (+ unlimited custom / AI OCR Qs & WebP diagrams) | — |
 
 > [!NOTE]
-> The **Mock Scorecards** calculator (`src/components/mocks/LogMockModal.jsx` and `mocksHelper.js`) is specifically modeled on the CAT marking scheme (`+3` correct, `-1` MCQ wrong, `0` TITA wrong, `/198` total) and CAT raw score-to-percentile bands.
+> The **Mock Scorecards** engine (`src/components/mocks/LogMockModal.jsx` and `mocksHelper.js`) dynamically adapts to the active exam's `scoringModel`: **CAT** (`+3 / -1 / 0 TITA`, `/198`), **XAT** (`+1 / -0.25` across `VALR`/`DM`/`QADI` `/75` with `-0.1` skip penalty beyond 8 free unattempted Qs), and **GMAT Focus** (`60–90` sectional scaled scores mapped to `205–805`).
 
 ---
 
@@ -283,11 +317,13 @@ Verified directly from `src/data/examsData.js` and `src/data/questionsData.js`:
 
 - **Frontend Framework**: React `19.3` + Vite `8.3` (`base: './'` for root or subpath static hosting)
 - **Styling**: Tailwind CSS `v4.3` (`@tailwindcss/vite`, light/dark mode styling)
+- **Local-First Database**: Dexie `4.4` + `dexie-react-hooks` `4.4` (IndexedDB `CatPrepDB` with `customQuestions`, `mediaBlobs`, `attempts`, `mocks`)
+- **Offline PWA**: `vite-plugin-pwa` `2.0` (Workbox service worker precache & installable manifest)
 - **Mathematical Typography**: KaTeX `0.19` (`katex/dist/katex.min.css` + custom `MathText` tokenizer for `$...$` and `$$...$$`)
 - **Icons & Feedback**: Lucide React `1.75` + `canvas-confetti` `1.9`
-- **Optional Cloud Auth & Sync**: Firebase `13.4` (Google Auth + Cloud Firestore)
-- **Optional Multimodal AI**: Google Gemini REST API (`gemini-2.5-flash`)
-- **Tooling & QA**: Oxlint `1.90` (`oxlint`), Prettier `3.10`, Puppeteer-Core `25.18`
+- **Optional Cloud Auth & Sync**: Firebase `13.4` (Google Auth + Cloud Firestore with per-domain `domainUpdatedAt` merge guardrails)
+- **Optional Multimodal AI**: Google Gemini REST API (`gemini-2.5-flash`) for Vision OCR, 4-tier solutions, and Mistake Pattern Coaching
+- **Testing & QA Tooling**: Vitest `4.1`, `@testing-library/react` `16.3`, `jsdom` `25.0`, Oxlint `1.90`, Prettier `3.10`, Puppeteer-Core `25.18`
 
 ---
 
@@ -296,60 +332,68 @@ Verified directly from `src/data/examsData.js` and `src/data/questionsData.js`:
 ```text
 CatPrep/
 ├── .github/workflows/
-│   └── deploy.yml                  # Automated GitHub Pages CI/CD build & deploy
+│   └── deploy.yml                  # Automated GitHub Pages CI/CD (runs npm test + npm run build)
 ├── audit/
 │   ├── ux-improvements.md          # Pass 1 visual/UX audit findings & fixes
 │   ├── pass-1/                     # 18 baseline screenshots (Desktop 1440×900 & Mobile 390×844)
-│   └── pass-2/                     # 18 post-fix verified screenshots
-├── public/                         # Favicon & static SVG icons
+│   ├── pass-2/                     # 18 post-fix verified screenshots
+│   └── pass-3/                     # 21 feature-complete Pass 3 screenshots (Flashcards, Split-Pane, Timed Drill)
+├── public/                         # Favicon, SVG icons & PWA icons (pwa-192x192.png, pwa-512x512.png)
+├── screenshots/                    # Full E2E verification suite outputs (44 PNGs across 10 folders + e2e_results.json)
 ├── scripts/
-│   └── capture-audit-screenshots.js# Puppeteer-Core dual-viewport audit script
+│   ├── capture-audit-screenshots.js# Puppeteer-Core multi-viewport audit & offline PWA check
+│   └── e2e-full-suite.js           # 48-assertion full E2E functional, layout & offline PWA suite
 ├── src/
+│   ├── __tests__/                  # Vitest unit & component tests (6 files, 17 passing tests)
 │   ├── assets/                     # Static template assets
 │   ├── components/
 │   │   ├── common/                 # Reusable UI primitives (Badge, Button, Card, EmptyState, Modal, ProgressBar)
-│   │   ├── dashboard/              # Daily metrics cards, target editor, hero countdown, burndown & velocity
+│   │   ├── dashboard/              # Daily metrics cards, target editor, configurable hero countdown, SectionTimingCard, burndown & velocity
 │   │   ├── features/
 │   │   │   ├── dashboard/          # ActivePlanWidget (live plan summary & next priority task)
 │   │   │   └── planner/            # Unified StudyPlanner, TrackSelector, ProgressBanner, PhaseCard, TaskRow, RestWeeklyView
 │   │   ├── firebase/               # EnvTemplateBlock & SetupStepItem for Firebase onboarding
 │   │   ├── header/                 # BrandLogo, ExamSelector, QuickStatsBar, DataActions, GoogleSignInButton, UserProfileDropdown, NavigationTabs
-│   │   ├── mocks/                  # MockScorecardHeader, PanicDeltaInsightCard, SectionScoreCard, MockReportCard, LogMockModal, mocksHelper
-│   │   ├── notebook/               # NotebookHeader, NotebookQuestionCard/Header, InlineRetestArea, MistakeReflectionNotes, NotebookSolutionViewer, notebookConstants
+│   │   ├── mocks/                  # MockScorecardHeader, PanicDeltaInsightCard, MockTrendChart, SectionScoreCard, MockReportCard, LogMockModal, mocksHelper
+│   │   ├── notebook/               # NotebookHeader, RootCauseChart, NotebookQuestionCard/Header, InlineRetestArea, MistakeReflectionNotes, NotebookSolutionViewer, notebookConstants
 │   │   ├── planner/                # R-E-S-T weekly subcomponents (DayScheduleCard, PillarFilterCards, PlannerControls, PlannerHeaderBanner, PlannerTaskItem, AddTaskModal, plannerConstants)
-│   │   ├── practice/               # PracticeFiltersHeader, QuestionCard, QuestionOptions, QuestionTitaInput, QuestionActionFooter, SolutionDrawer, AddQuestionModal, ScreenshotDropzone, GeminiAutoSolveSection
+│   │   ├── practice/               # PracticeFiltersHeader, SetSplitView, QuestionCard, QuestionOptions, QuestionTitaInput, QuestionActionFooter, SolutionDrawer, CatCalculatorModal, TimedDrillMode, AddQuestionModal, ScreenshotDropzone, GeminiAutoSolveSection
 │   │   ├── resources/              # ResourcesHeader, ScorePercentileTable, PastPapersRepository, VideoMasterclassesList, ExamExtensibilityCards
 │   │   ├── roadmaps/               # SprintPlansView, ThreeMonthPlanView, OneMonthPlanView, OneWeekPlanView, InternetResourcesView, SprintMilestoneChecklist, sprintPlansData
 │   │   ├── settings/               # ApiKeyForm & FeatureExplainer for Gemini BYOK settings
-│   │   ├── syllabus/               # SyllabusHeader, SectionTabs, StatusFilterPills, ModuleCard, TopicRow, TopicDetailsDrawer, CuratedVideoItem, syllabusHelpers
+│   │   ├── syllabus/               # SyllabusHeader, FlashcardModal, SectionTabs, StatusFilterPills, ModuleCard, TopicRow, TopicDetailsDrawer, CuratedVideoItem, syllabusHelpers
 │   │   ├── DashboardTracker.jsx    # Daily Tracker coordinator view
 │   │   ├── FirebaseSetupModal.jsx  # Firebase Spark setup walkthrough modal
 │   │   ├── Header.jsx              # Sticky navigation shell coordinator
 │   │   ├── MathText.jsx            # KaTeX inline & block LaTeX parser
-│   │   ├── MistakeNotebook.jsx     # Mistake Notebook & Re-Test coordinator view
-│   │   ├── MockScorecard.jsx       # Mock Scorecards coordinator view
-│   │   ├── QuestionPractice.jsx    # Practice & Solutions coordinator view
+│   │   ├── MistakeNotebook.jsx     # Mistake Notebook, SRS Re-Test & AI Coach coordinator view
+│   │   ├── MockScorecard.jsx       # Mock Scorecards & Trendlines coordinator view
+│   │   ├── QuestionPractice.jsx    # Practice, Split-Pane Sets, Calculator & Simulator coordinator view
 │   │   ├── ResourcesGuide.jsx      # Resources coordinator view
 │   │   ├── SettingsModal.jsx       # Gemini AI settings modal
 │   │   ├── StudyPlanner.jsx        # Compatibility wrapper re-exporting features/planner/StudyPlanner
-│   │   └── SyllabusManager.jsx     # Syllabus & Weightage coordinator view
+│   │   └── SyllabusManager.jsx     # Syllabus, Weightage & Flashcards coordinator view
 │   ├── context/
 │   │   └── AuthContext.jsx         # Firebase Google OAuth state & sync status
 │   ├── data/
-│   │   ├── examsData.js            # CAT, XAT & GMAT Focus syllabi, cheatsheets & lecture links
-│   │   ├── questionsData.js        # 61 built-in questions with 4-tier KaTeX solutions
+│   │   ├── examsData.js            # CAT, XAT & GMAT Focus schemas, scoringModel, syllabi, cheatsheets & lectures
+│   │   ├── questionsData.js        # 73 built-in questions + 4 linked RC/DILR questionGroups with 4-tier KaTeX solutions
 │   │   └── studyPlansData.js       # 3-Month, 1-Month & 1-Week track schemas with deep-links
 │   ├── hooks/
+│   │   ├── useMediaBlobUrl.js      # Object URL resolver & cleanup for IndexedDB WebP diagrams
+│   │   ├── useQuestionTimer.js     # Per-question ABC triage stopwatch with tab-visibility auto-pause
 │   │   └── useStudyPlans.js        # Study plan state hook (catprep_study_plans_v1)
 │   ├── services/
+│   │   ├── db.js                   # Dexie IndexedDB schema (CatPrepDB) & WebP Blob helpers
 │   │   ├── planCalculator.js       # Pure day-index, phase & completion % calculations
-│   │   └── storageService.js       # LocalStorage persistence & JSON backup/restore engine
+│   │   ├── srsScheduler.js         # 4-stage spaced repetition scheduler (3d → 7d → 21d → Mastered)
+│   │   └── storageService.js       # Hybrid localStorage + IndexedDB persistence & v2 JSON backup/restore
 │   ├── utils/
-│   │   ├── cloudSync.js            # Immediate & debounced Cloud Firestore sync
+│   │   ├── cloudSync.js            # Per-domain updatedAt conflict guardrails & Cloud Firestore sync
 │   │   ├── firebase.js             # Conditional Firebase app, Auth & Firestore setup
-│   │   ├── gemini.js               # Gemini 2.5 Flash Vision OCR & 4-tier solution generator
+│   │   ├── gemini.js               # Gemini 2.5 Flash Vision OCR, 4-tier solver & Mistake Pattern Coach
 │   │   └── storage.js              # Re-export of services/storageService.js
-│   ├── App.jsx                     # Root state, 8-tab routing, deep-link & sync orchestration
+│   ├── App.jsx                     # Root state, IDB hydration, 8-tab routing, deep-link & sync orchestration
 │   ├── index.css                   # Tailwind CSS v4 entry & scrollbar styling
 │   └── main.jsx                    # React root with KaTeX CSS & AuthProvider
 ├── .env.example                    # Optional Firebase environment template
@@ -359,7 +403,7 @@ CatPrep/
 ├── Requirement.md                  # Product requirements specification
 ├── netlify.toml                    # Netlify SPA build & redirect config
 ├── vercel.json                     # Vercel build config
-├── vite.config.js                  # Vite + React + Tailwind v4 config
+├── vite.config.js                  # Vite + React + Tailwind v4 + VitePWA + Vitest config
 └── package.json                    # Dependencies and scripts
 ```
 
@@ -369,7 +413,7 @@ CatPrep/
 
 ### Prerequisites
 
-- **Node.js** `20.19+` or `22.12+` recommended (verified with Node `v20.x`)
+- **Node.js** `20.19+` or `22.12+` recommended (verified with Node `v20.x` / `v22`)
 - `npm` (included with Node.js)
 
 ### Installation & Local Development
@@ -385,7 +429,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser. CatPrep wor
 
 ### Optional Configuration
 
-#### 1. Google Gemini AI (Screenshot OCR & 4-Tier Auto-Solver)
+#### 1. Google Gemini AI (Screenshot OCR, 4-Tier Auto-Solver & Mistake Coach)
 1. Generate a free API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
 2. Click the **Sparkles (`✨`)** icon in CatPrep's top header.
 3. Paste your key, click **Test Key** to verify connectivity against `gemini-2.5-flash`, and click **Save Settings**. Your key stays strictly in your browser's `localStorage`.
@@ -414,17 +458,20 @@ Open [http://localhost:5173](http://localhost:5173) in your browser. CatPrep wor
 | Command | Purpose |
 | :--- | :--- |
 | `npm run dev` | Start Vite development server with HMR. |
-| `npm run build` | Bundle production assets into `dist/`. |
+| `npm test` | Run all Vitest unit & component tests (`vitest run`). |
+| `npm run test:watch` | Run Vitest in interactive watch mode. |
+| `npm run build` | Bundle production assets & generate PWA Service Worker into `dist/`. |
 | `npm run preview` | Serve the `dist/` production build locally (port `4173` by default). |
 | `npm run lint` | Run Oxlint across the codebase. |
 | `npm run format` | Format `src/**/*.{js,jsx,css,json}` with Prettier. |
 | `npm run format:check` | Check Prettier formatting without modifying files. |
 | `npm run audit:screenshots` | Run `scripts/capture-audit-screenshots.js` (requires built `dist/` and local Chrome or Edge on Windows paths configured in the script). |
+| `node scripts/e2e-full-suite.js` | Run the 48-assertion headless E2E & PWA offline verification suite into `screenshots/`. |
 
 ### Deployment Targets
 
 Deployment configurations are already included for static hosting:
-- **GitHub Pages**: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds with Node 22 and deploys `./dist` on pushes to `main`.
+- **GitHub Pages**: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `npm ci`, `npm test`, and `npm run build` with Node 22, then deploys `./dist` on pushes to `main`.
 - **Vercel**: [`vercel.json`](vercel.json) runs `npm run build` and serves `dist`.
 - **Netlify**: [`netlify.toml`](netlify.toml) runs `npm run build`, publishes `dist`, and rewrites `/*` to `/index.html`.
 
@@ -435,7 +482,7 @@ Deployment configurations are already included for static hosting:
 - **[CAT Master Preparation Blueprint (`CAT_PREP_GUIDE.md`)](CAT_PREP_GUIDE.md)** — Exam structure, QA Pareto breakdown, DILR/VARC taxonomy, 3-tier problem-solving model, and multi-exam schema design.
 - **[CAT Sprint Plans (`CAT_SPRINT_PLANS.md`)](CAT_SPRINT_PLANS.md)** — Full 3-Month (400h), 1-Month Lockdown, and D-7 to D-Day operational playbooks.
 - **[Requirements Specification (`Requirement.md`)](Requirement.md)** — Functional and non-functional requirements matrix.
-- **[Master Execution Plan (`Plan.md`)](Plan.md)** — Multi-track planner spec, refactoring blueprint, and visual audit workflow.
+- **[Master Execution Plan (`Plan.md`)](Plan.md)** — Multi-track planner spec, refactoring blueprint, and visual audit plan.
 
 ---
 

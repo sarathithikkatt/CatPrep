@@ -4,6 +4,101 @@ import { getDefaultUserData } from './storage';
 
 let debounceTimeout = null;
 
+export const DOMAIN_FIELD_GROUPS = {
+  syllabus: ['topicProgress'],
+  mocks: ['mockReports'],
+  mistakes: ['bookmarkedQuestions', 'questionAttempts', 'retestAttempts', 'customQuestions'],
+  plans: ['weeklyPlanner', 'sprintChecklist'],
+  daily: ['dailyLogs', 'dailyTarget', 'streak'],
+  settings: ['activeExamId', 'examTargetDates']
+};
+
+/**
+ * Stamps epoch updatedAt timestamps for any domain whose references changed.
+ */
+export const stampChangedDomains = (prevData, nextData, now = Date.now()) => {
+  const prevTs = prevData?.domainUpdatedAt || {};
+  const nextTs = {
+    syllabus: prevTs.syllabus || 0,
+    mocks: prevTs.mocks || 0,
+    mistakes: prevTs.mistakes || 0,
+    plans: prevTs.plans || 0,
+    daily: prevTs.daily || 0,
+    settings: prevTs.settings || 0,
+    ...(nextData?.domainUpdatedAt || {})
+  };
+
+  for (const [domain, fields] of Object.entries(DOMAIN_FIELD_GROUPS)) {
+    const changed = fields.some((field) => prevData?.[field] !== nextData?.[field]);
+    if (changed) {
+      nextTs[domain] = now;
+    }
+  }
+
+  return nextTs;
+};
+
+/**
+ * Merges local and remote user data per domain using each domain's updatedAt epoch timestamp,
+ * preventing stale overwrites of offline edits or newer cloud changes.
+ */
+export const mergeCloudAndLocalData = (localData, remoteData) => {
+  const defaults = getDefaultUserData();
+  const safeLocal = localData || defaults;
+  const safeRemote = remoteData || {};
+
+  const merged = {
+    ...defaults,
+    ...safeRemote,
+    ...safeLocal,
+    domainUpdatedAt: {
+      ...defaults.domainUpdatedAt,
+      ...(safeRemote.domainUpdatedAt || {}),
+      ...(safeLocal.domainUpdatedAt || {})
+    }
+  };
+
+  for (const [domain, fields] of Object.entries(DOMAIN_FIELD_GROUPS)) {
+    const localTs = safeLocal.domainUpdatedAt?.[domain] ?? 0;
+    const remoteTs = safeRemote.domainUpdatedAt?.[domain] ?? 0;
+
+    let winner = safeLocal;
+    if (remoteTs > localTs) {
+      winner = safeRemote;
+    } else if (localTs === 0 && remoteTs === 0 && remoteData) {
+      // Legacy cloud document without domainUpdatedAt: prefer remote if present
+      winner = safeRemote;
+    }
+
+    for (const field of fields) {
+      if (winner[field] !== undefined) {
+        merged[field] = winner[field];
+      } else if (safeLocal[field] !== undefined) {
+        merged[field] = safeLocal[field];
+      } else {
+        merged[field] = defaults[field];
+      }
+    }
+
+    merged.domainUpdatedAt[domain] = Math.max(localTs, remoteTs);
+  }
+
+  // Ensure nested defaults remain intact
+  merged.dailyTarget = { ...defaults.dailyTarget, ...(merged.dailyTarget || {}) };
+  merged.dailyLogs = { ...defaults.dailyLogs, ...(merged.dailyLogs || {}) };
+  merged.topicProgress = { ...defaults.topicProgress, ...(merged.topicProgress || {}) };
+  merged.streak = { ...defaults.streak, ...(merged.streak || {}) };
+  merged.examTargetDates = { ...defaults.examTargetDates, ...(merged.examTargetDates || {}) };
+  merged.mockReports = merged.mockReports || [];
+  merged.customQuestions = merged.customQuestions || [];
+  merged.questionAttempts = merged.questionAttempts || {};
+  merged.bookmarkedQuestions = merged.bookmarkedQuestions || {};
+  merged.retestAttempts = merged.retestAttempts || {};
+  merged.sprintChecklist = merged.sprintChecklist || {};
+
+  return merged;
+};
+
 /**
  * Loads user data from Firestore for the given user ID.
  * Returns null if no cloud document exists yet or if Firebase is unconfigured.
@@ -17,34 +112,7 @@ export const loadUserCloudData = async (uid) => {
 
     if (snap.exists()) {
       const cloudData = snap.data();
-      const defaultData = getDefaultUserData();
-
-      // Deep/clean merge to preserve any newer schema fields
-      return {
-        ...defaultData,
-        ...cloudData,
-        dailyTarget: {
-          ...defaultData.dailyTarget,
-          ...(cloudData.dailyTarget || {})
-        },
-        topicProgress: {
-          ...defaultData.topicProgress,
-          ...(cloudData.topicProgress || {})
-        },
-        dailyLogs: {
-          ...defaultData.dailyLogs,
-          ...(cloudData.dailyLogs || {})
-        },
-        streak: {
-          ...defaultData.streak,
-          ...(cloudData.streak || {})
-        },
-        mockReports: cloudData.mockReports || [],
-        questionAttempts: cloudData.questionAttempts || {},
-        bookmarkedQuestions: cloudData.bookmarkedQuestions || {},
-        retestAttempts: cloudData.retestAttempts || {},
-        weeklyPlanner: cloudData.weeklyPlanner || null
-      };
+      return mergeCloudAndLocalData(null, cloudData);
     }
     return null;
   } catch (error) {
@@ -54,19 +122,22 @@ export const loadUserCloudData = async (uid) => {
 };
 
 /**
- * Saves user data to Firestore immediately.
+ * Saves user data to Firestore immediately with per-domain updatedAt conflict guardrails.
  */
 export const saveUserCloudDataImmediate = async (uid, userData) => {
-  if (!isFirebaseConfigured || !db || !uid || !userData) return;
+  if (!isFirebaseConfigured || !db || !uid || !userData) return userData;
 
   try {
     const docRef = doc(db, 'users', uid);
-    // Exclude any non-serializable properties
+    const snap = await getDoc(docRef);
+    const merged = snap.exists() ? mergeCloudAndLocalData(userData, snap.data()) : userData;
+
     const payload = {
-      ...userData,
+      ...merged,
       _updatedAt: new Date().toISOString()
     };
     await setDoc(docRef, payload, { merge: true });
+    return merged;
   } catch (error) {
     console.error('Failed to save user data to Firestore:', error);
     throw error;
@@ -74,8 +145,7 @@ export const saveUserCloudDataImmediate = async (uid, userData) => {
 };
 
 /**
- * Debounced Firestore saver. Ensures rapid changes (e.g., ticking checkboxes or typing notes)
- * are batched into a single write call, protecting the daily free write quota.
+ * Debounced Firestore saver. Ensures rapid changes are batched into a single guarded write.
  */
 export const saveUserCloudDataDebounced = (uid, userData, delayMs = 1500, onStatusChange) => {
   if (!isFirebaseConfigured || !db || !uid || !userData) return;

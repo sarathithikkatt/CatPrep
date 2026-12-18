@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { ScreenshotDropzone } from './ScreenshotDropzone';
 import { GeminiAutoSolveSection } from './GeminiAutoSolveSection';
 import { analyzeQuestionScreenshot, getGeminiApiKey } from '../../utils/gemini';
+import { saveMediaBlob } from '../../services/db';
 
 /**
- * Modal to add a custom question or transcribe a mock test screenshot using Gemini AI.
+ * Modal to add a custom question, crop Geometry/DILR diagrams to WebP in IndexedDB,
+ * or transcribe a mock test screenshot using Gemini AI.
  */
 export const AddQuestionModal = ({
   isOpen,
@@ -17,6 +19,7 @@ export const AddQuestionModal = ({
 }) => {
   const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
   const [aiError, setAiError] = useState(null);
+  const [croppedDiagram, setCroppedDiagram] = useState(null);
 
   const [newQuestion, setNewQuestion] = useState({
     sectionId: currentExam.sections[0]?.id || 'qa',
@@ -39,6 +42,14 @@ export const AddQuestionModal = ({
     }
   });
 
+  useEffect(() => {
+    return () => {
+      if (croppedDiagram?.previewUrl) {
+        URL.revokeObjectURL(croppedDiagram.previewUrl);
+      }
+    };
+  }, [croppedDiagram]);
+
   if (!isOpen) return null;
 
   const handleImageFile = (file) => {
@@ -50,6 +61,7 @@ export const AddQuestionModal = ({
         imageBase64: e.target.result,
         imageMime: file.type
       }));
+      setCroppedDiagram(null);
       setAiError(null);
     };
     reader.readAsDataURL(file);
@@ -101,7 +113,12 @@ export const AddQuestionModal = ({
         type: result.type || prev.type,
         question: result.question || prev.question,
         options: result.options && result.options.length > 0 ? result.options : prev.options,
-        correctAnswer: typeof result.correctAnswer === 'number' ? result.correctAnswer : 0,
+        correctAnswer:
+          result.type === 'TITA'
+            ? (result.correctAnswer ?? '')
+            : typeof result.correctAnswer === 'number'
+              ? result.correctAnswer
+              : 0,
         solution: {
           coreConcept: result.solution?.coreConcept || '',
           stepByStep: result.solution?.stepByStep || '',
@@ -116,19 +133,35 @@ export const AddQuestionModal = ({
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!newQuestion.question.trim()) {
       alert('Please enter a question statement or upload a screenshot.');
       return;
     }
+
+    const questionId = `custom-${Date.now()}`;
+    let mediaBlobId = null;
+
+    if (croppedDiagram?.blob) {
+      const savedBlob = await saveMediaBlob({
+        questionId,
+        blob: croppedDiagram.blob,
+        mimeType: 'image/webp'
+      });
+      mediaBlobId = savedBlob.id;
+    }
+
     const custom = {
       ...newQuestion,
-      id: `custom-${Date.now()}`,
+      id: questionId,
       examId: activeExamId,
       year: newQuestion.year || 2024,
-      slot: newQuestion.slot || 'Custom Drill'
+      slot: newQuestion.slot || 'Custom Drill',
+      createdAt: new Date().toISOString(),
+      ...(mediaBlobId ? { mediaBlobId, imageBase64: '' } : {})
     };
     onSaveQuestion(custom);
+    setCroppedDiagram(null);
     onClose();
   };
 
@@ -149,7 +182,7 @@ export const AddQuestionModal = ({
                 Add Question & Mock Screenshot OCR
               </h2>
               <span className="text-[11px] text-slate-400">
-                Paste screenshot (Ctrl+V) or let Gemini AI transcribe and draft 4-tier solutions
+                Paste screenshot (Ctrl+V), crop Geometry/DILR diagrams, or transcribe via Gemini AI
               </span>
             </div>
           </div>
@@ -161,11 +194,18 @@ export const AddQuestionModal = ({
           </button>
         </div>
 
-        {/* SCREENSHOT PASTE & DRAG-AND-DROP ZONE */}
+        {/* SCREENSHOT PASTE, DRAG-AND-DROP & DIAGRAM CROPPER */}
         <ScreenshotDropzone
           imageBase64={newQuestion.imageBase64}
+          croppedPreviewUrl={croppedDiagram?.previewUrl}
+          croppedSizeBytes={croppedDiagram?.sizeBytes}
           onImageFile={handleImageFile}
-          onRemoveImage={() => setNewQuestion((prev) => ({ ...prev, imageBase64: '' }))}
+          onRemoveImage={() => {
+            setNewQuestion((prev) => ({ ...prev, imageBase64: '' }));
+            setCroppedDiagram(null);
+          }}
+          onSaveCroppedDiagram={(diagramData) => setCroppedDiagram(diagramData)}
+          onClearCroppedDiagram={() => setCroppedDiagram(null)}
         />
 
         {/* Gemini Auto-Solve Button */}

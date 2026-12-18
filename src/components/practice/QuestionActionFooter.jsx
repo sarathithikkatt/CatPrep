@@ -1,21 +1,26 @@
 import React from 'react';
-import { CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+import { CheckCircle2, XCircle, RotateCcw, Eye, EyeOff } from 'lucide-react';
 
 /**
- * Action footer for QuestionCard showing submit button, result score badge, and re-attempt button.
+ * Action footer for QuestionCard showing submit button, result score badge,
+ * re-attempt button, and solution drawer toggle.
  */
 export const QuestionActionFooter = ({
   isSubmitted,
   isCorrect,
   questionType,
   hasAnswer,
+  hasSolution = false,
+  isSolutionOpen = true,
+  onToggleSolution,
   onSubmit,
   onRetest
 }) => {
   return (
-    <div className="flex items-center justify-between pt-2">
+    <div className="flex items-center justify-between flex-wrap gap-2 pt-2">
       {!isSubmitted ? (
         <button
+          type="button"
           onClick={onSubmit}
           disabled={!hasAnswer}
           className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs shadow-md shadow-indigo-500/20 transition cursor-pointer"
@@ -47,6 +52,7 @@ export const QuestionActionFooter = ({
           )}
 
           <button
+            type="button"
             onClick={onRetest}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition cursor-pointer"
             title="Clear previous attempt and re-test this question fresh"
@@ -57,9 +63,26 @@ export const QuestionActionFooter = ({
         </div>
       )}
 
-      {/* Solution indicator */}
-      {isSubmitted && (
-        <div className="text-xs font-semibold text-slate-400">Solution revealed below 👇</div>
+      {/* Solution Toggle */}
+      {isSubmitted && hasSolution && onToggleSolution && (
+        <button
+          type="button"
+          onClick={onToggleSolution}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          title="Toggle 4-Tier Solution Drawer (S)"
+        >
+          {isSolutionOpen ? (
+            <>
+              <EyeOff className="w-3.5 h-3.5" />
+              <span>Hide Solution (S)</span>
+            </>
+          ) : (
+            <>
+              <Eye className="w-3.5 h-3.5" />
+              <span>Show Solution (S)</span>
+            </>
+          )}
+        </button>
       )}
     </div>
   );
