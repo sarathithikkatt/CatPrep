@@ -41,6 +41,51 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30
+            },
+            {
+              name: 'firebase-auth',
+              test: /node_modules[\\/](@firebase[\\/]auth|firebase[\\/]auth)[\\/]/,
+              priority: 25
+            },
+            {
+              name: 'firebase-firestore',
+              test: /node_modules[\\/](@firebase[\\/]firestore|firebase[\\/]firestore)[\\/]/,
+              priority: 25
+            },
+            {
+              name: 'firebase-core',
+              test: /node_modules[\\/](@firebase|firebase)[\\/]/,
+              priority: 20
+            },
+            {
+              name: 'katex-vendor',
+              test: /node_modules[\\/]katex[\\/]/,
+              priority: 20
+            },
+            {
+              name: 'ui-storage-vendor',
+              test: /node_modules[\\/](lucide-react|dexie|canvas-confetti)[\\/]/,
+              priority: 20
+            },
+            {
+              name: 'curriculum-data',
+              test: /src[\\/]data[\\/]/,
+              priority: 15
+            }
+          ]
+        }
+      }
+    }
+  },
   test: {
     environment: 'jsdom',
     globals: true

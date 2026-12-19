@@ -11,6 +11,22 @@
       content="AptiPrep Elite - Comprehensive CAT, XAT, and GMAT Preparation Hub featuring 40+ topic syllabi, authentic past year questions, video masterclasses, and error log notebook."
     />
     <title>AptiPrep Elite | CAT & Aptitude Prep Hub</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('CATPREP_THEME_V1') || 'system';
+          var d =
+            t === 'dark' ||
+            (t === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', d);
+          document.documentElement.style.colorScheme = d ? 'dark' : 'light';
+        } catch {
+          // Ignore storage access errors
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
