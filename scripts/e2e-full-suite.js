@@ -18,11 +18,9 @@ if (!executablePath) {
 }
 
 const WORKSPACE_SCREENSHOTS_DIR = path.resolve(process.cwd(), 'screenshots');
-const ARTIFACT_SCREENSHOTS_DIR =
-  process.env.ARTIFACT_SCREENSHOTS_DIR ||
-  path.resolve(
-    'C:\\Users\\sarat\\.gemini\\antigravity\\brain\\e4f712e9-f801-4937-b86c-ee1b5777121f\\screenshots'
-  );
+const ARTIFACT_SCREENSHOTS_DIR = process.env.ARTIFACT_SCREENSHOTS_DIR
+  ? path.resolve(process.env.ARTIFACT_SCREENSHOTS_DIR)
+  : null;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -66,14 +64,16 @@ function stopServer(server) {
 
 async function capture(page, folder, filename) {
   const wsFolder = path.join(WORKSPACE_SCREENSHOTS_DIR, folder);
-  const artFolder = path.join(ARTIFACT_SCREENSHOTS_DIR, folder);
   fs.mkdirSync(wsFolder, { recursive: true });
-  fs.mkdirSync(artFolder, { recursive: true });
 
   const wsFile = path.join(wsFolder, filename);
-  const artFile = path.join(artFolder, filename);
   await page.screenshot({ path: wsFile, fullPage: false });
-  fs.copyFileSync(wsFile, artFile);
+
+  if (ARTIFACT_SCREENSHOTS_DIR) {
+    const artFolder = path.join(ARTIFACT_SCREENSHOTS_DIR, folder);
+    fs.mkdirSync(artFolder, { recursive: true });
+    fs.copyFileSync(wsFile, path.join(artFolder, filename));
+  }
 }
 
 async function clickButton(page, matcherText, { exact = false, scopeSelector = 'body' } = {}) {
@@ -98,6 +98,11 @@ async function clickButton(page, matcherText, { exact = false, scopeSelector = '
     { target: matcherText, exactMatch: exact, scope: scopeSelector }
   );
   await wait(350);
+  await page
+    .waitForFunction(() => !(document.body.innerText || '').includes('Loading workspace...'), {
+      timeout: 3000
+    })
+    .catch(() => {});
   return clicked;
 }
 
@@ -114,6 +119,11 @@ async function clickByTitle(page, titleSubstr) {
     return true;
   }, titleSubstr);
   await wait(350);
+  await page
+    .waitForFunction(() => !(document.body.innerText || '').includes('Loading workspace...'), {
+      timeout: 3000
+    })
+    .catch(() => {});
   return clicked;
 }
 
@@ -171,13 +181,22 @@ async function checkLayoutHealth(page, label) {
         if (leftRect.right > rightRect.left + 1) {
           headerGroupOverlap = Math.round(leftRect.right - rightRect.left);
         }
+        const leftControls = Array.from(leftGroup.querySelectorAll('button, select, input'));
+        leftControls.forEach((ctrl) => {
+          const r = ctrl.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && r.right > rightRect.left + 1) {
+            headerGroupOverlap = Math.max(headerGroupOverlap, Math.round(r.right - rightRect.left));
+          }
+        });
       }
     }
 
     // Check desktop primary tabs remain completely visible inside header bar without scrolling off-screen
     let desktopClippedTabs = 0;
     if (innerW >= 1280) {
-      const tabBtns = Array.from(document.querySelectorAll('header > div > div:nth-child(2) button'));
+      const tabBtns = Array.from(
+        document.querySelectorAll('header > div > div:nth-child(2) button')
+      );
       tabBtns.forEach((btn) => {
         const rect = btn.getBoundingClientRect();
         if (rect.right > innerW + 1) {
@@ -275,8 +294,22 @@ async function seedRichState(page) {
         scoringType: 'raw',
         maxScore: 198,
         sections: {
-          varc: { total: 24, attempted: 18, correct: 11, incorrectMcq: 6, incorrectTita: 1, score: 27 },
-          dilr: { total: 20, attempted: 11, correct: 7, incorrectMcq: 4, incorrectTita: 0, score: 17 },
+          varc: {
+            total: 24,
+            attempted: 18,
+            correct: 11,
+            incorrectMcq: 6,
+            incorrectTita: 1,
+            score: 27
+          },
+          dilr: {
+            total: 20,
+            attempted: 11,
+            correct: 7,
+            incorrectMcq: 4,
+            incorrectTita: 0,
+            score: 17
+          },
           qa: { total: 22, attempted: 13, correct: 9, incorrectMcq: 3, incorrectTita: 1, score: 24 }
         },
         totalScore: 68,
@@ -294,9 +327,30 @@ async function seedRichState(page) {
         scoringType: 'raw',
         maxScore: 198,
         sections: {
-          varc: { total: 24, attempted: 19, correct: 13, incorrectMcq: 5, incorrectTita: 1, score: 34 },
-          dilr: { total: 20, attempted: 12, correct: 9, incorrectMcq: 3, incorrectTita: 0, score: 24 },
-          qa: { total: 22, attempted: 15, correct: 11, incorrectMcq: 3, incorrectTita: 1, score: 30 }
+          varc: {
+            total: 24,
+            attempted: 19,
+            correct: 13,
+            incorrectMcq: 5,
+            incorrectTita: 1,
+            score: 34
+          },
+          dilr: {
+            total: 20,
+            attempted: 12,
+            correct: 9,
+            incorrectMcq: 3,
+            incorrectTita: 0,
+            score: 24
+          },
+          qa: {
+            total: 22,
+            attempted: 15,
+            correct: 11,
+            incorrectMcq: 3,
+            incorrectTita: 1,
+            score: 30
+          }
         },
         totalScore: 88,
         totalCapability: 110,
@@ -321,7 +375,9 @@ async function seedRichState(page) {
 
 async function run() {
   ensureCleanDir(WORKSPACE_SCREENSHOTS_DIR);
-  ensureCleanDir(ARTIFACT_SCREENSHOTS_DIR);
+  if (ARTIFACT_SCREENSHOTS_DIR) {
+    ensureCleanDir(ARTIFACT_SCREENSHOTS_DIR);
+  }
 
   const server = await startServer();
   const url = 'http://localhost:4173';
@@ -419,8 +475,15 @@ async function run() {
     layoutChecks.push(await checkLayoutHealth(page, '07_mistake_notebook_empty_desktop'));
 
     await clickButton(page, 'Start Practicing PYQs');
-    const pracFromEmpty = await page.evaluate(() => document.body.innerText.includes('Practice & Solutions'));
-    assert('NB-02', '07_mistake_notebook', 'Empty Notebook CTA navigates cleanly to Practice', pracFromEmpty);
+    const pracFromEmpty = await page.evaluate(() =>
+      document.body.innerText.includes('Practice & Solutions')
+    );
+    assert(
+      'NB-02',
+      '07_mistake_notebook',
+      'Empty Notebook CTA navigates cleanly to Practice',
+      pracFromEmpty
+    );
 
     await clickButton(page, 'Daily Tracker');
     await clickButton(page, '+30m');
@@ -444,7 +507,7 @@ async function run() {
     );
 
     await clickByTitle(page, 'Customize exam target date');
-    await setReactInput(page, 'input[type="date"]', '2026-11-29');
+    await setReactInput(page, 'input[type="date"]', '2027-11-28');
     await capture(page, '01_dashboard', '03_edit_targets_and_date_desktop.png');
     await clickByTitle(page, 'Customize exam target date');
 
@@ -501,6 +564,24 @@ async function run() {
     );
     await capture(page, '01_dashboard', '02_populated_with_srs_alert_desktop.png');
     layoutChecks.push(await checkLayoutHealth(page, '01_dashboard_populated_desktop'));
+
+    const heatmapVisible = await page.evaluate(() => {
+      const heading = Array.from(document.querySelectorAll('h2, h3')).find((el) =>
+        (el.textContent || '').includes('Study Consistency Heatmap')
+      );
+      if (!heading) return false;
+      heading.scrollIntoView({ block: 'center' });
+      return true;
+    });
+    await wait(250);
+    assert(
+      'DASH-08',
+      '01_dashboard',
+      'ActivityHeatmapCard renders trailing 16-week study consistency heatmap',
+      heatmapVisible
+    );
+    await capture(page, '01_dashboard', '07_activity_heatmap_desktop.png');
+    await page.evaluate(() => window.scrollTo({ top: 0 }));
 
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
     await wait(300);
@@ -580,6 +661,22 @@ async function run() {
       afterAddTask.includes('Solve 15 Permutation PYQs')
     );
 
+    await clickButton(page, 'AI Adaptive Plan');
+    await wait(350);
+    const adaptiveText = await page.evaluate(() => document.body.innerText);
+    const hasExportIcs = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('main button')).some((b) =>
+        (b.textContent || '').includes('Export .ics')
+      )
+    );
+    assert(
+      'PLAN-05',
+      '02_study_planner',
+      'AI Adaptive Plan generates telemetry coach suggestions & Export .ics control',
+      adaptiveText.includes('Adaptive Weekly Schedule Coach') && hasExportIcs
+    );
+    await capture(page, '02_study_planner', '06_adaptive_ai_schedule_desktop.png');
+
     // 03. SPRINT PLANS
     console.log('\n--- Desktop 03. Sprint Plans Screen ---');
     await clickButton(page, 'Sprint Plans');
@@ -613,7 +710,12 @@ async function run() {
       return false;
     });
     await wait(250);
-    assert('SPRINT-02', '03_sprint_plans', 'Sprint milestone interaction toggles cleanly', toggledSprint);
+    assert(
+      'SPRINT-02',
+      '03_sprint_plans',
+      'Sprint milestone interaction toggles cleanly',
+      toggledSprint
+    );
     await capture(page, '03_sprint_plans', '01_sprint_3month_desktop.png');
     layoutChecks.push(await checkLayoutHealth(page, '03_sprint_3m_desktop'));
 
@@ -659,17 +761,37 @@ async function run() {
     await wait(200);
 
     const expandedTopic = await page.evaluate(() => {
-      const buttons = Array.from(document.querySelectorAll('main button'));
-      const topicToggle = buttons.find(
-        (b) => b.className.includes('text-left') && b.textContent && b.textContent.trim().length > 3
-      );
+      const topicToggle = document.querySelector('main button[data-topic-toggle="true"]');
       if (!topicToggle) return false;
       topicToggle.click();
       return true;
     });
     await wait(300);
-    assert('SYL-03', '04_syllabus_and_flashcards', 'Topic row expands TopicDetailsDrawer cleanly', expandedTopic);
+    assert(
+      'SYL-03',
+      '04_syllabus_and_flashcards',
+      'Topic row expands TopicDetailsDrawer cleanly',
+      expandedTopic
+    );
     await capture(page, '04_syllabus_and_flashcards', '02_topic_details_drawer_open_desktop.png');
+
+    const matrixVisible = await page.evaluate(() => {
+      const el = Array.from(document.querySelectorAll('h2, h3')).find((h) =>
+        (h.textContent || '').includes('Topic Accuracy & Pacing Matrix')
+      );
+      if (!el) return false;
+      el.scrollIntoView({ block: 'center' });
+      return true;
+    });
+    await wait(250);
+    assert(
+      'SYL-06',
+      '04_syllabus_and_flashcards',
+      'TopicAccuracyCard displays practiced topic accuracy & avg solve-time telemetry',
+      matrixVisible
+    );
+    await capture(page, '04_syllabus_and_flashcards', '06_topic_accuracy_matrix_desktop.png');
+    await page.evaluate(() => window.scrollTo({ top: 0 }));
 
     await clickButton(page, '5-Min Flashcards');
     const fcFront = await page.evaluate(() => document.body.innerText);
@@ -686,8 +808,43 @@ async function run() {
     const fcFlipped = await page.evaluate(() =>
       /Formula & Shortcut Cheatsheet/i.test(document.body.innerText)
     );
-    assert('SYL-05', '04_syllabus_and_flashcards', 'Flashcard button flips cleanly to formula cheatsheet', fcFlipped);
+    assert(
+      'SYL-05',
+      '04_syllabus_and_flashcards',
+      'Flashcard button flips cleanly to formula cheatsheet',
+      fcFlipped
+    );
     await capture(page, '04_syllabus_and_flashcards', '04_flashcards_flipped_desktop.png');
+
+    await clickButton(page, 'Add Card', { scopeSelector: '.fixed.inset-0' });
+    await setReactInput(page, 'input[placeholder*="Euler Totient"]', 'Modular Euler Totient Check');
+    await setReactInput(
+      page,
+      'textarea[placeholder*="Formula, shortcut"]',
+      'If gcd(a, n) = 1 then a^phi(n) ≡ 1 (mod n).'
+    );
+    await clickButton(page, 'Save Flashcard', { scopeSelector: '.fixed.inset-0' });
+    await wait(250);
+    await page.evaluate(() => {
+      const modal = document.querySelector('.fixed.inset-0');
+      if (!modal) return;
+      const customLbl = Array.from(modal.querySelectorAll('label')).find((l) =>
+        (l.textContent || '').includes('Custom Only')
+      );
+      const cb = customLbl?.querySelector('input[type="checkbox"]');
+      if (cb && !cb.checked) cb.click();
+    });
+    await wait(200);
+    const customCardCreated = await page.evaluate(() =>
+      document.body.innerText.includes('Modular Euler Totient Check')
+    );
+    assert(
+      'SYL-07',
+      '04_syllabus_and_flashcards',
+      'Custom flashcard creation form persists & displays new formula card',
+      customCardCreated
+    );
+    await capture(page, '04_syllabus_and_flashcards', '07_custom_flashcard_desktop.png');
     await page.keyboard.press('Escape');
     await wait(300);
 
@@ -717,7 +874,10 @@ async function run() {
     // Sequential real mouse taps on CatCalculatorModal + verify keyboard '9' blocked
     await clickButton(page, 'Calculator');
     for (const label of ['7', '+', '5', '=']) {
-      await clickButton(page, label, { exact: true, scopeSelector: '[aria-label="CAT On-Screen Calculator"]' });
+      await clickButton(page, label, {
+        exact: true,
+        scopeSelector: '[aria-label="CAT On-Screen Calculator"]'
+      });
     }
     await page.keyboard.press('9');
     await wait(150);
@@ -734,6 +894,43 @@ async function run() {
     );
     await capture(page, '05_practice_arena', '02_split_pane_dilr_and_calculator_desktop.png');
     await clickButton(page, 'Calculator');
+
+    // Declarative SVG Diagram + Pre-submission Socratic Hint (1/3)
+    const svgCardReady = await page.evaluate(() => {
+      const card = document.getElementById('question-card-cat-2023-dilr-s2-q2');
+      if (!card) return false;
+      card.scrollIntoView({ block: 'center' });
+      return Boolean(card.querySelector('svg'));
+    });
+    await wait(250);
+    if (svgCardReady) {
+      await clickButton(page, 'Socratic Hint (1/3)', {
+        scopeSelector: '#question-card-cat-2023-dilr-s2-q2'
+      });
+      await wait(300);
+      await page.evaluate(() => {
+        const fig = document.querySelector('#question-card-cat-2023-dilr-s2-q2 figure');
+        if (fig) {
+          const top = fig.getBoundingClientRect().top + window.scrollY - 125;
+          window.scrollTo({ top: Math.max(0, top) });
+        }
+      });
+      await wait(200);
+    }
+    const hintText = await page.evaluate(() => {
+      const card = document.getElementById('question-card-cat-2023-dilr-s2-q2');
+      return card ? card.textContent || '' : '';
+    });
+    assert(
+      'PRAC-09',
+      '05_practice_arena',
+      'Built-in SVG QuestionDiagram renders cleanly & Socratic Hint (1/3) coaches without spoiling answer',
+      svgCardReady &&
+        hintText.includes('Socratic Coaching Hints (1/3)') &&
+        /3-Set Survey Overlap/i.test(hintText)
+    );
+    await capture(page, '05_practice_arena', '08_svg_diagram_and_socratic_hint_desktop.png');
+    await page.evaluate(() => window.scrollTo({ top: 0 }));
 
     // Interactive answer selection + evaluation + 4-tier solution drawer (keep Status='all' so submitted card stays visible!)
     await clickButton(page, 'Reset');
@@ -757,7 +954,10 @@ async function run() {
       }
       const input = card.querySelector('input[type="text"], input[type="number"]');
       if (input) {
-        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        const setter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype,
+          'value'
+        ).set;
         setter.call(input, '12');
         input.dispatchEvent(new Event('input', { bubbles: true }));
         return card.id;
@@ -805,7 +1005,12 @@ async function run() {
     const emptyPrac = await page.evaluate(() =>
       document.body.innerText.includes('No Questions Match Your Filter')
     );
-    assert('PRAC-05', '05_practice_arena', 'Empty filter combination shows EmptyState & Reset CTA', emptyPrac);
+    assert(
+      'PRAC-05',
+      '05_practice_arena',
+      'Empty filter combination shows EmptyState & Reset CTA',
+      emptyPrac
+    );
     await capture(page, '05_practice_arena', '05_empty_filter_state_desktop.png');
     await clickButton(page, 'Reset Filters');
     await wait(300);
@@ -824,7 +1029,10 @@ async function run() {
       const optInputs = Array.from(modal.querySelectorAll('input[placeholder^="Option "]'));
       const vals = ['49', '36', '25', '64'];
       optInputs.slice(0, 4).forEach((inp, idx) => {
-        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        const setter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype,
+          'value'
+        ).set;
         setter.call(inp, vals[idx] || '0');
         inp.dispatchEvent(new Event('input', { bubbles: true }));
       });
@@ -833,8 +1041,15 @@ async function run() {
     await capture(page, '05_practice_arena', '04_add_custom_question_modal_desktop.png');
     await clickButton(page, 'Save to Question Bank');
     await wait(400);
-    const afterCustomQ = await page.evaluate(() => document.body.innerText.includes('Custom Algebra E2E'));
-    assert('PRAC-06', '05_practice_arena', 'AddQuestionModal saves custom question cleanly', afterCustomQ);
+    const afterCustomQ = await page.evaluate(() =>
+      document.body.innerText.includes('Custom Algebra E2E')
+    );
+    assert(
+      'PRAC-06',
+      '05_practice_arena',
+      'AddQuestionModal saves custom question cleanly',
+      afterCustomQ
+    );
 
     // 06. TIMED MINI-MOCK SIMULATOR (runs immediately on same desktop tab!)
     console.log('\n--- Desktop 06. Timed Mini-Mock Simulator ---');
@@ -845,6 +1060,26 @@ async function run() {
       '06_timed_mini_mock',
       'Timed Mini-Mock Simulator opens preset configurator',
       simSetupText.includes('Configure Timed Drill') && simSetupText.includes('Start Simulation')
+    );
+    const simHasFullAndShuffle = await page.evaluate(() => {
+      const modal = document.querySelector('.fixed.inset-0');
+      if (!modal) return false;
+      const text = modal.innerText || '';
+      const hasFullMock = text.includes('Full CAT Mock (120 mins');
+      const hasShuffle = text.includes('Shuffled (Sets Kept Intact)');
+      const select = modal.querySelector('select');
+      if (select) {
+        select.value = 'shuffled';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return hasFullMock && hasShuffle;
+    });
+    await wait(200);
+    assert(
+      'SIM-04',
+      '06_timed_mini_mock',
+      'Simulator supports Full CAT 120m Locked Sections preset & Shuffled set-intact pool builder',
+      simHasFullAndShuffle
     );
     await capture(page, '06_timed_mini_mock', '01_preset_selector_desktop.png');
 
@@ -909,7 +1144,12 @@ async function run() {
     const afterNoteSave = await page.evaluate(() =>
       document.body.innerText.includes('Updated reflection: memorize log base swap rule.')
     );
-    assert('NB-04', '07_mistake_notebook', 'Inline mistake reflection note saves cleanly', afterNoteSave);
+    assert(
+      'NB-04',
+      '07_mistake_notebook',
+      'Inline mistake reflection note saves cleanly',
+      afterNoteSave
+    );
 
     await clickButton(page, 'Re-test', { exact: true, scopeSelector: 'main' });
     await wait(300);
@@ -936,6 +1176,26 @@ async function run() {
     await clickButton(page, 'Submit Re-Test Attempt');
     await wait(350);
 
+    await clickButton(page, 'To Flashcard', { scopeSelector: 'main' });
+    await wait(250);
+    const notebookBridgeState = await page.evaluate(() => {
+      const txt = document.body.innerText;
+      return {
+        savedCard: txt.includes('Saved Card'),
+        hasExportSrs: txt.includes('Export SRS .ics'),
+        hasExamScope: txt.includes('All Exams') && txt.includes('CAT Only')
+      };
+    });
+    assert(
+      'NB-06',
+      '07_mistake_notebook',
+      'Mistake Notebook converts mistake To Flashcard, exposes Exam Scope & Export SRS .ics',
+      notebookBridgeState.savedCard &&
+        notebookBridgeState.hasExportSrs &&
+        notebookBridgeState.hasExamScope
+    );
+    await capture(page, '07_mistake_notebook', '05_mistake_to_flashcard_and_scope_desktop.png');
+
     // 08. MOCK SCORECARDS (Desktop Populated, Log CAT, Log GMAT)
     console.log('\n--- Desktop 08. Mock Scorecards Screen ---');
     await clickButton(page, 'Mock Scorecards');
@@ -958,7 +1218,25 @@ async function run() {
     await clickButton(page, 'Save Scorecard');
     await wait(350);
     const hasSimcat3 = await page.evaluate(() => document.body.innerText.includes('SimCAT 3'));
-    assert('MOCK-03', '08_mock_scorecards', 'LogMockModal saves CAT mock scorecard & persists in list', hasSimcat3);
+    assert(
+      'MOCK-03',
+      '08_mock_scorecards',
+      'LogMockModal saves CAT mock scorecard & persists in list',
+      hasSimcat3
+    );
+
+    await clickByTitle(page, 'Edit mock & update Untimed Capability autopsy');
+    await wait(250);
+    const editModalText = await page.evaluate(() => document.body.innerText);
+    assert(
+      'MOCK-05',
+      '08_mock_scorecards',
+      'Mock Autopsy editor opens existing scorecard with Update Scorecard CTA',
+      editModalText.includes('Update Scorecard')
+    );
+    await capture(page, '08_mock_scorecards', '06_edit_mock_autopsy_desktop.png');
+    await clickButton(page, 'Update Scorecard');
+    await wait(300);
 
     await page.select('header select', 'gmat');
     await wait(350);
@@ -990,15 +1268,29 @@ async function run() {
     await capture(page, '09_resources', '01_resources_desktop.png');
     layoutChecks.push(await checkLayoutHealth(page, '09_resources_desktop'));
 
+    await clickButton(page, 'GMAT Focus', { scopeSelector: 'main' });
+    await wait(250);
+    const gmatResText = await page.evaluate(() => document.body.innerText);
+    assert(
+      'RES-02',
+      '09_resources',
+      'Resources multi-exam switcher renders GMAT Focus (205–805) benchmark table & prep links',
+      gmatResText.includes('205–805') && gmatResText.includes('GMAC')
+    );
+    await capture(page, '09_resources', '03_resources_gmat_focus_desktop.png');
+    await clickButton(page, 'CAT', { exact: true, scopeSelector: 'main' });
+    await wait(200);
+
     // 10. SETTINGS, EXPORT & OFFLINE PWA
     console.log('\n--- Desktop 10. Settings, Auth Status, Backup & Offline PWA ---');
-    await clickByTitle(page, 'AI & Gemini OCR Settings');
+    await clickByTitle(page, 'AI & System Settings');
+    await wait(250);
     const settingsText = await page.evaluate(() => document.body.innerText);
     assert(
       'SYS-01',
       '10_settings_auth_backup_and_pwa',
       'AI Settings modal opens & renders API key form',
-      settingsText.includes('AI & Gemini OCR Settings') &&
+      settingsText.includes('AI & System Settings') &&
         settingsText.includes('Google Gemini API Key')
     );
     await setReactInput(page, 'input[placeholder*="AIzaSy"]', 'AIzaSy_E2E_DEMO_KEY');
@@ -1013,12 +1305,43 @@ async function run() {
     );
     await capture(page, '10_settings_auth_backup_and_pwa', '01_ai_settings_modal_desktop.png');
     await page.evaluate(() => localStorage.removeItem('CATPREP_GEMINI_API_KEY'));
-    await page.evaluate(() => {
-      const modal = document.querySelector('.fixed.inset-0');
-      const closeBtn = modal?.querySelector('button');
-      if (closeBtn) closeBtn.click();
-    });
+
+    // Test Settings Theme Switcher ('Dark') + Cross-Device Diagram Sync toggle + Escape dismissal
+    await clickButton(page, 'Dark', { exact: true, scopeSelector: '.fixed.inset-0' });
+    await wait(200);
+    const cbSel = 'input[aria-label="Toggle cross-device diagram sync"]';
+    const initialCbState = await page.$eval(cbSel, (el) => el.checked).catch(() => null);
+    await page.click(cbSel);
+    await wait(150);
+    const toggledOffState = await page.$eval(cbSel, (el) => el.checked).catch(() => null);
+    await page.click(cbSel);
+    await wait(150);
+    const toggledOnState = await page.$eval(cbSel, (el) => el.checked).catch(() => null);
+    const isDarkHtml = await page.evaluate(() =>
+      document.documentElement.classList.contains('dark')
+    );
+    await wait(200);
+    await capture(
+      page,
+      '10_settings_auth_backup_and_pwa',
+      '03_settings_dark_theme_and_sync_desktop.png'
+    );
+    await clickButton(page, 'System', { exact: true, scopeSelector: '.fixed.inset-0' });
+    await page.keyboard.press('Escape');
     await wait(250);
+    const settingsClosedOnEsc = await page.evaluate(
+      () => !document.querySelector('.fixed.inset-0')
+    );
+    assert(
+      'SYS-08',
+      '10_settings_auth_backup_and_pwa',
+      'Settings Theme switcher activates dark class, WebP Diagram Sync toggles, & Escape closes modal',
+      isDarkHtml &&
+        initialCbState === true &&
+        toggledOffState === false &&
+        toggledOnState === true &&
+        settingsClosedOnEsc
+    );
 
     // Check Firebase Auth sign-in button state (when Firebase is configured via .env.local vs guest setup modal)
     const signInTitle = await page.evaluate(() => {
@@ -1205,10 +1528,12 @@ async function run() {
       path.join(WORKSPACE_SCREENSHOTS_DIR, 'e2e_results.json'),
       JSON.stringify(summaryPayload, null, 2)
     );
-    fs.writeFileSync(
-      path.join(ARTIFACT_SCREENSHOTS_DIR, 'e2e_results.json'),
-      JSON.stringify(summaryPayload, null, 2)
-    );
+    if (ARTIFACT_SCREENSHOTS_DIR) {
+      fs.writeFileSync(
+        path.join(ARTIFACT_SCREENSHOTS_DIR, 'e2e_results.json'),
+        JSON.stringify(summaryPayload, null, 2)
+      );
+    }
 
     console.log('\n================ E2E SUMMARY ================');
     console.log(
