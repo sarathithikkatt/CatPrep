@@ -23,9 +23,7 @@ describe('MathText', () => {
   });
 
   it('gracefully falls back without throwing on malformed LaTeX', () => {
-    const { container } = render(
-      <MathText text="Broken $\\frac{1$ and valid **bold** text" />
-    );
+    const { container } = render(<MathText text="Broken $\\frac{1$ and valid **bold** text" />);
     expect(container.querySelector('strong')?.textContent).toBe('bold');
     expect(container.textContent).toContain('Broken');
   });

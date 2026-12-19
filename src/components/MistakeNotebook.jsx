@@ -9,6 +9,13 @@ import {
   getNotebookQuestionIds
 } from '../services/srsScheduler';
 import { diagnoseMistakePatterns, getGeminiApiKey } from '../utils/gemini';
+import {
+  buildSrsReviewEvents,
+  downloadIcsFile,
+  generateIcsCalendarContent
+} from '../utils/icsExport';
+import { isAnswerCorrect } from './practice/simulatorHelpers';
+import { useFeedback } from '../context/feedbackContextObject';
 import { EmptyState } from './common/EmptyState';
 import { Modal } from './common/Modal';
 import { NotebookHeader } from './notebook/NotebookHeader';
@@ -28,9 +35,12 @@ export const MistakeNotebook = ({
   onRetestInPractice,
   onOpenSettings,
   initialFilter = null,
+  initialExamScope = null,
   onClearInitialFilter
 }) => {
+  const { toast } = useFeedback();
   const [activeReasonFilter, setActiveReasonFilter] = useState(initialFilter || 'all');
+  const [examScope, setExamScope] = useState(initialExamScope || 'active');
   const [editingNotesId, setEditingNotesId] = useState(null);
   const [tempNotes, setTempNotes] = useState('');
 
@@ -54,21 +64,47 @@ export const MistakeNotebook = ({
     }
   }
 
+  const [prevInitialScope, setPrevInitialScope] = useState(initialExamScope);
+  if (prevInitialScope !== initialExamScope) {
+    setPrevInitialScope(initialExamScope);
+    if (initialExamScope) {
+      setExamScope(initialExamScope);
+    }
+  }
+
   useEffect(() => {
-    if (initialFilter && onClearInitialFilter) {
+    if ((initialFilter || initialExamScope) && onClearInitialFilter) {
       onClearInitialFilter();
     }
-  }, [initialFilter, onClearInitialFilter]);
+  }, [initialFilter, initialExamScope, onClearInitialFilter]);
 
   const allQuestions = useMemo(
     () => [...QUESTIONS_BANK, ...(userData.customQuestions || [])],
     [userData.customQuestions]
   );
 
-  const unionIds = useMemo(() => getNotebookQuestionIds(userData), [userData]);
+  const allUnionIds = useMemo(() => getNotebookQuestionIds(userData), [userData]);
+  const scopedIds = useMemo(
+    () =>
+      examScope === 'active'
+        ? getNotebookQuestionIds(userData, { examId: activeExamId, questions: allQuestions })
+        : allUnionIds,
+    [examScope, userData, activeExamId, allQuestions, allUnionIds]
+  );
+  const activeOnlyIds = useMemo(
+    () => getNotebookQuestionIds(userData, { examId: activeExamId, questions: allQuestions }),
+    [userData, activeExamId, allQuestions]
+  );
+  const otherExamCount = useMemo(
+    () =>
+      allQuestions.filter((q) => allUnionIds.includes(q.id) && !activeOnlyIds.includes(q.id))
+        .length,
+    [allQuestions, allUnionIds, activeOnlyIds]
+  );
+
   const notebookQuestions = useMemo(
-    () => allQuestions.filter((q) => unionIds.includes(q.id)),
-    [allQuestions, unionIds]
+    () => allQuestions.filter((q) => scopedIds.includes(q.id)),
+    [allQuestions, scopedIds]
   );
 
   const [todayStr] = useState(() => getTodayDateStr());
@@ -141,6 +177,37 @@ export const MistakeNotebook = ({
     }
   };
 
+  const handleSaveAsFlashcard = (question) => {
+    const existing = userData.customFlashcards || [];
+    const alreadyExists = existing.some((c) => c.sourceQuestionId === question.id);
+    if (alreadyExists) {
+      toast.info('This mistake is already saved to your Flashcard deck.');
+      return;
+    }
+
+    const meta = userData.bookmarkedQuestions?.[question.id] || {};
+    const shortcutText =
+      question.solution?.shortcut || question.solution?.coreConcept || question.question;
+    const noteSuffix = meta.notes ? `\n\nMy Note: ${meta.notes}` : '';
+
+    const newCard = {
+      id: `fc-mistake-${question.id}-${Date.now()}`,
+      sourceQuestionId: question.id,
+      examId: question.examId || activeExamId,
+      sectionId: question.sectionId,
+      title: `${question.topicName} (${meta.reason || 'Mistake Trap'})`,
+      keyConcepts: `${shortcutText.trim()}${noteSuffix}`,
+      subtopics: [meta.reason || 'Mistake Review', `${question.difficulty || 'Moderate'}`],
+      createdAt: new Date().toISOString()
+    };
+
+    onUpdateUserData({
+      ...userData,
+      customFlashcards: [newCard, ...existing]
+    });
+    toast.success(`Saved "${question.topicName}" to 5-Min Flashcards!`);
+  };
+
   // Start inline re-test
   const handleStartRetest = (qid) => {
     setActiveRetestId(qid);
@@ -158,13 +225,7 @@ export const MistakeNotebook = ({
     const answer = retestAnswers[qid];
     if (answer === undefined || answer === '') return;
 
-    let isCorrect = false;
-    if (q.type === 'MCQ') {
-      isCorrect = parseInt(answer, 10) === q.correctAnswer;
-    } else {
-      isCorrect =
-        answer.toString().trim().toLowerCase() === q.correctAnswer.toString().trim().toLowerCase();
-    }
+    const isCorrect = isAnswerCorrect(q, answer);
 
     setRetestSubmissions((prev) => ({
       ...prev,
@@ -197,7 +258,7 @@ export const MistakeNotebook = ({
       if (onOpenSettings) {
         onOpenSettings();
       } else {
-        alert('Please configure your Gemini API key in Settings first.');
+        toast.warning('Please configure your Gemini API key in Settings first.');
       }
       return;
     }
@@ -226,6 +287,24 @@ export const MistakeNotebook = ({
     }
   };
 
+  const handleExportSrsCalendar = () => {
+    const events = buildSrsReviewEvents({
+      retestAttempts,
+      questions: notebookQuestions,
+      todayDateStr: todayStr,
+      activeExamId
+    });
+    if (events.length === 0) {
+      toast.info('All bookmarked mistakes in this view are already mastered.');
+      return;
+    }
+    const ics = generateIcsCalendarContent(events, {
+      calendarName: `AptiPrep SRS Reviews (${examScope === 'all' ? 'All Exams' : activeExamId.toUpperCase()})`
+    });
+    downloadIcsFile(`aptiprep-srs-${examScope === 'all' ? 'all' : activeExamId}.ics`, ics);
+    toast.success(`Exported ${events.length} SRS review reminder date(s) to .ics calendar.`);
+  };
+
   // Filter notebook questions
   const filteredQuestions = notebookQuestions.filter((q) => {
     if (activeReasonFilter === 'all') return true;
@@ -242,6 +321,10 @@ export const MistakeNotebook = ({
     <div className="space-y-6">
       {/* Header Banner */}
       <NotebookHeader
+        activeExamId={activeExamId}
+        examScope={examScope}
+        onChangeExamScope={setExamScope}
+        otherExamCount={otherExamCount}
         totalCount={notebookQuestions.length}
         dueCount={dueQuestions.length}
         masteredCount={masteredRetestCount}
@@ -251,6 +334,7 @@ export const MistakeNotebook = ({
           const targetList = dueQuestions.length > 0 ? dueQuestions : notebookQuestions;
           if (targetList.length > 0) handleStartRetest(targetList[0].id);
         }}
+        onExportCalendar={handleExportSrsCalendar}
         onDiagnosePatterns={handleDiagnosePatterns}
         isDiagnosing={isDiagnosing}
       />
@@ -269,7 +353,9 @@ export const MistakeNotebook = ({
           icon={CheckCircle2}
           title={
             activeReasonFilter === 'all'
-              ? 'Zero Unresolved Errors!'
+              ? examScope === 'active' && otherExamCount > 0
+                ? `Zero Unresolved ${activeExamId.toUpperCase()} Errors`
+                : 'Zero Unresolved Errors!'
               : activeReasonFilter === 'due'
                 ? 'All Caught Up for Today!'
                 : `No errors tagged under "${activeReasonFilter}"`
@@ -277,11 +363,23 @@ export const MistakeNotebook = ({
           description={
             activeReasonFilter === 'due'
               ? 'No blind re-tests are due today under your 3d → 7d → 21d spaced repetition schedule.'
-              : 'Practice previous year questions in the PYQ tab. Bookmark tough questions or flag incorrect solutions to review and re-test them here.'
+              : examScope === 'active' && otherExamCount > 0
+                ? `You have ${otherExamCount} logged mistake(s) in other exams. Switch to "All Exams" above or practice more ${activeExamId.toUpperCase()} PYQs.`
+                : 'Practice previous year questions in the PYQ tab. Bookmark tough questions or flag incorrect solutions to review and re-test them here.'
           }
-          actionLabel={activeReasonFilter === 'due' ? 'View All Errors' : 'Start Practicing PYQs'}
+          actionLabel={
+            activeReasonFilter === 'due'
+              ? 'View All Errors'
+              : examScope === 'active' && otherExamCount > 0
+                ? 'Show All Exams'
+                : 'Start Practicing PYQs'
+          }
           onAction={
-            activeReasonFilter === 'due' ? () => setActiveReasonFilter('all') : onNavigateToPractice
+            activeReasonFilter === 'due'
+              ? () => setActiveReasonFilter('all')
+              : examScope === 'active' && otherExamCount > 0
+                ? () => setExamScope('all')
+                : onNavigateToPractice
           }
         />
       ) : (
@@ -305,6 +403,10 @@ export const MistakeNotebook = ({
                 onStartRetest={handleStartRetest}
                 onCancelRetest={() => setActiveRetestId(null)}
                 onRetestInPractice={onRetestInPractice}
+                onSaveAsFlashcard={handleSaveAsFlashcard}
+                isSavedAsFlashcard={(userData.customFlashcards || []).some(
+                  (c) => c.sourceQuestionId === qid
+                )}
                 onRemove={handleRemove}
                 onSelectRetestOption={(id, optIdx) =>
                   setRetestAnswers((prev) => ({ ...prev, [id]: optIdx }))

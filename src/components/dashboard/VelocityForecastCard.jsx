@@ -9,8 +9,18 @@ export const VelocityForecastCard = ({
   totalRemainingHours = 0,
   estimatedDaysToFinish = 1,
   avgMinsPerDay = 90,
+  activeDaysCount = 0,
+  windowDays = 14,
   onNavigateToPractice
 }) => {
+  const hoursPerDay = Math.round((avgMinsPerDay / 60) * 10) / 10;
+  const paceNote =
+    activeDaysCount > 0
+      ? `At ${hoursPerDay} hrs/day rolling avg (${activeDaysCount} active ${
+          activeDaysCount === 1 ? 'day' : 'days'
+        } / ${windowDays}d)`
+      : `At ${hoursPerDay} hrs/day baseline pace`;
+
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
       <div>
@@ -21,7 +31,8 @@ export const VelocityForecastCard = ({
           </h2>
         </div>
         <p className="text-xs text-slate-400 mb-6 leading-relaxed">
-          Based on your target hours (~{totalEstimatedHours}h curriculum) and current daily pace.
+          Based on your target hours (~{totalEstimatedHours}h curriculum) and rolling {windowDays}
+          -day study velocity.
         </p>
 
         <div className="space-y-4">
@@ -39,9 +50,7 @@ export const VelocityForecastCard = ({
             <span className="text-2xl font-black text-indigo-700 dark:text-indigo-300">
               ~{estimatedDaysToFinish} Days
             </span>
-            <span className="text-[11px] text-slate-400 block mt-1">
-              At {Math.round((avgMinsPerDay / 60) * 10) / 10} hrs/day average
-            </span>
+            <span className="text-[11px] text-slate-400 block mt-1">{paceNote}</span>
           </div>
         </div>
       </div>

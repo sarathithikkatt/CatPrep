@@ -1,21 +1,36 @@
 import React from 'react';
-import { Bookmark, CheckCircle2, RotateCcw, Clock, Sparkles, Loader2 } from 'lucide-react';
+import {
+  Bookmark,
+  CheckCircle2,
+  RotateCcw,
+  Clock,
+  Sparkles,
+  Loader2,
+  CalendarPlus
+} from 'lucide-react';
 import { MISTAKE_REASONS } from './notebookConstants';
 
 /**
- * Header banner for MistakeNotebook with SRS Due counter, Start Drill CTA,
+ * Header banner for MistakeNotebook with SRS Due counter, .ics export, Start Drill CTA,
  * AI Mistake Pattern Coach trigger, and root-cause filter buttons.
  */
 export const NotebookHeader = ({
+  activeExamId = 'cat',
+  examScope = 'active',
+  onChangeExamScope,
+  otherExamCount = 0,
   totalCount = 0,
   dueCount = 0,
   masteredCount = 0,
   activeReasonFilter,
   onSelectReasonFilter,
   onStartDrill,
+  onExportCalendar,
   onDiagnosePatterns,
   isDiagnosing = false
 }) => {
+  const examCode = activeExamId.toUpperCase();
+
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -33,6 +48,34 @@ export const NotebookHeader = ({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          {onChangeExamScope && (
+            <div className="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => onChangeExamScope('active')}
+                className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                  examScope === 'active'
+                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                {examCode} Only
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeExamScope('all')}
+                className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                  examScope === 'all'
+                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                All Exams
+                {otherExamCount > 0 && examScope === 'active' ? ` (+${otherExamCount})` : ''}
+              </button>
+            </div>
+          )}
+
           <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
             {totalCount} Questions
           </span>
@@ -57,6 +100,18 @@ export const NotebookHeader = ({
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               )}
               <span>{isDiagnosing ? 'Diagnosing...' : 'Diagnose My Weaknesses'}</span>
+            </button>
+          )}
+
+          {onExportCalendar && totalCount > 0 && (
+            <button
+              type="button"
+              onClick={onExportCalendar}
+              title="Download SRS re-test reminders as .ics calendar file"
+              className="px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <CalendarPlus className="w-3.5 h-3.5" />
+              <span>Export SRS .ics</span>
             </button>
           )}
 

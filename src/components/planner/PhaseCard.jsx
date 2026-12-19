@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, CheckCheck, Sparkles } from 'lucide-react';
 import { TaskRow } from './TaskRow';
-import { ProgressBar } from '../../common/ProgressBar';
+import { ProgressBar } from '../common/ProgressBar';
 
 /**
  * PhaseCard: Collapsible phase container with active indicator, progress meter,

@@ -44,7 +44,9 @@ const exportCroppedWebP = async (imgElement, rect, canvasDisplayWidth, canvasDis
   const finalCanvas = document.createElement('canvas');
   finalCanvas.width = Math.max(16, targetW);
   finalCanvas.height = Math.max(16, targetH);
-  finalCanvas.getContext('2d').drawImage(imgElement, sx, sy, sw, sh, 0, 0, finalCanvas.width, finalCanvas.height);
+  finalCanvas
+    .getContext('2d')
+    .drawImage(imgElement, sx, sy, sw, sh, 0, 0, finalCanvas.width, finalCanvas.height);
   return new Promise((resolve) => finalCanvas.toBlob(resolve, 'image/webp', 0.35));
 };
 

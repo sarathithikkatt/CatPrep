@@ -1,18 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../utils/firebase';
-
-const AuthContext = createContext({
-  currentUser: null,
-  authLoading: true,
-  isConfigured: false,
-  syncStatus: 'guest',
-  setSyncStatus: () => {},
-  loginWithGoogle: async () => {},
-  logout: async () => {}
-});
-
-export const useAuth = () => useContext(AuthContext);
+import { AuthContext } from './authContextObject';
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
@@ -21,9 +10,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
-      setAuthLoading(false);
-      setSyncStatus('guest');
-      return;
+      return undefined;
     }
 
     const unsubscribe = onAuthStateChanged(

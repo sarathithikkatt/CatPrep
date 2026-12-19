@@ -12,6 +12,11 @@ export const PlannerControls = ({
   sectionFilter,
   onSelectSection
 }) => {
+  const resolvedTotalTasks =
+    typeof totalTasks === 'number'
+      ? totalTasks
+      : weeklyPlan.reduce((sum, day) => sum + (day.tasks?.length || 0), 0);
+
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       {/* Day Pills */}
@@ -24,7 +29,7 @@ export const PlannerControls = ({
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          All Week ({totalTasks})
+          All Week ({resolvedTotalTasks})
         </button>
 
         {weeklyPlan.map((d) => {

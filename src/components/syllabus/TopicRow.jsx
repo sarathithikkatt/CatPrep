@@ -24,6 +24,7 @@ export const TopicRow = ({
         <div className="flex-1">
           <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
             <button
+              data-topic-toggle="true"
               onClick={onToggleExpand}
               className="font-bold text-sm text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1.5 text-left cursor-pointer"
             >

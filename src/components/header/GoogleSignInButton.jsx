@@ -30,7 +30,7 @@ export const GoogleSignInButton = ({ isSigningIn, isConfigured, onSignIn }) => {
     <button
       onClick={onSignIn}
       disabled={isSigningIn}
-      className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-sm hover:shadow transition-all cursor-pointer shrink-0"
+      className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-semibold shadow-sm hover:shadow transition-all cursor-pointer shrink-0"
       title={
         isConfigured ? 'Sign in with your Google account' : 'Configure Firebase for Google Sign-In'
       }

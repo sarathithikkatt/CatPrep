@@ -318,12 +318,7 @@ export const CatCalculatorModal = ({ isOpen, onClose }) => {
         {/* Memory Row */}
         <div className="grid grid-cols-5 gap-1.5">
           {['MC', 'MR', 'MS', 'M+', 'M-'].map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => handleMemory(m)}
-              className={memBtnClass}
-            >
+            <button key={m} type="button" onClick={() => handleMemory(m)} className={memBtnClass}>
               {m}
             </button>
           ))}

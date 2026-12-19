@@ -10,15 +10,24 @@ import {
   BookmarkPlus,
   ChevronLeft,
   ChevronRight,
-  Award
+  Award,
+  Lock,
+  Shuffle
 } from 'lucide-react';
 import { questionGroups } from '../../data/questionsData';
 import { MathText } from '../MathText';
+import { QuestionDiagram } from './QuestionDiagram';
 import { QuestionOptions } from './QuestionOptions';
 import { QuestionTitaInput } from './QuestionTitaInput';
 import { CatCalculatorModal } from './CatCalculatorModal';
 import { formatDuration } from '../../hooks/useQuestionTimer';
 import { useMediaBlobUrl } from '../../hooks/useMediaBlobUrl';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
+import {
+  buildSimulatorPresets,
+  resolveSimulatorPlan,
+  computeSimulatorSummary
+} from './simulatorHelpers';
 
 const SetPassageBox = ({ group }) => {
   const mediaUrl = useMediaBlobUrl(group?.mediaBlobId);
@@ -42,7 +51,10 @@ const SetPassageBox = ({ group }) => {
             <thead className="bg-slate-100 dark:bg-slate-800 font-bold">
               <tr>
                 {group.tableData.headers.map((h, i) => (
-                  <th key={i} className="px-2.5 py-1.5 border-b border-slate-200 dark:border-slate-700">
+                  <th
+                    key={i}
+                    className="px-2.5 py-1.5 border-b border-slate-200 dark:border-slate-700"
+                  >
                     {h}
                   </th>
                 ))}
@@ -69,19 +81,21 @@ const SetPassageBox = ({ group }) => {
           className="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-700"
         />
       )}
+      {group.diagram && <QuestionDiagram diagram={group.diagram} />}
     </div>
   );
 };
 
 /**
- * Timed Mini-Mock & Sectional Simulator with classic TCS iON question palette,
- * countdown timer, mouse-only CAT calculator, and post-drill Mistake Notebook pipeline.
+ * Timed Mini-Mock & Full-Length Multi-Section Exam Simulator with locked section transitions,
+ * TCS iON 5-state palette, shuffled/unattempted builders, CAT calculator, and exam-specific scoring.
  */
 export const TimedDrillMode = ({
   isOpen,
   onClose,
   currentExam,
   allQuestions = [],
+  questionAttempts = {},
   onCommitDrillResults,
   onSendMistakesToNotebook
 }) => {
@@ -91,54 +105,39 @@ export const TimedDrillMode = ({
     [allQuestions, examId]
   );
 
-  const presets = useMemo(() => {
-    const sections = currentExam?.sections || [];
-    const firstSec = sections[0];
-    const dilrSec = sections.find((s) => s.id === 'dilr') || sections[1] || firstSec;
+  const presets = useMemo(() => buildSimulatorPresets(currentExam), [currentExam]);
 
-    return [
-      {
-        id: 'qa-sprint',
-        label: `10 ${firstSec?.shortName || 'QA'} Qs / 20 mins`,
-        description: 'High-intensity arithmetic & algebra speed drill',
-        sectionId: firstSec?.id || 'qa',
-        limit: 10,
-        durationSec: 20 * 60,
-        mode: 'questions'
-      },
-      {
-        id: 'dilr-sets',
-        label: `2 ${dilrSec?.shortName || 'DILR'} Sets / 20 mins`,
-        description: 'Two full 4-question reasoning sets under clock pressure',
-        sectionId: dilrSec?.id || 'dilr',
-        limit: 8,
-        durationSec: 20 * 60,
-        mode: 'sets'
-      },
-      {
-        id: 'sectional-40',
-        label: '40-min Sectional Simulator',
-        description: 'Full sectional timer with TCS iON palette review workflow',
-        sectionId: 'custom',
-        limit: 24,
-        durationSec: 40 * 60,
-        mode: 'sectional'
+  const availableTopics = useMemo(() => {
+    const seen = new Map();
+    for (const sec of currentExam?.sections || []) {
+      for (const mod of sec.modules || []) {
+        for (const top of mod.topics || []) {
+          if (!seen.has(top.id)) {
+            seen.set(top.id, { id: top.id, title: top.title, sectionId: sec.id });
+          }
+        }
       }
-    ];
+    }
+    return Array.from(seen.values());
   }, [currentExam]);
 
   const [selectedPresetId, setSelectedPresetId] = useState('qa-sprint');
   const [selectedSectionFor40, setSelectedSectionFor40] = useState(
     currentExam?.sections?.[0]?.id || 'qa'
   );
+  const [selectedTopicId, setSelectedTopicId] = useState('all');
+  const [poolOrder, setPoolOrder] = useState('sequential'); // 'sequential' | 'unattempted' | 'shuffled'
+
   const [phase, setPhase] = useState('setup'); // setup | running | summary
+  const [sectionsPlan, setSectionsPlan] = useState([]);
+  const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [drillQuestions, setDrillQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [markedSet, setMarkedSet] = useState(() => new Set());
-  const [visitedSet, setVisitedSet] = useState(() => new Set([0]));
+  const [visitedBySection, setVisitedBySection] = useState({});
   const [secondsLeft, setSecondsLeft] = useState(20 * 60);
-  const [totalDurationSec, setTotalDurationSec] = useState(20 * 60);
+  const [elapsedTotalSec, setElapsedTotalSec] = useState(0);
   const [finalTimings, setFinalTimings] = useState({});
   const [isCalcOpen, setIsCalcOpen] = useState(false);
   const [mistakesSent, setMistakesSent] = useState(false);
@@ -149,6 +148,7 @@ export const TimedDrillMode = ({
     if (isOpen) {
       setPhase('setup');
       setSelectedSectionFor40(currentExam?.sections?.[0]?.id || 'qa');
+      setSelectedTopicId('all');
       setMistakesSent(false);
       setIsCalcOpen(false);
       setFinalTimings({});
@@ -156,30 +156,19 @@ export const TimedDrillMode = ({
   }
 
   const perQuestionSecRef = useRef({});
-  const lastTickIdxRef = useRef(0);
+  const activeSectionRef = useRef(0);
+  const currentIndexRef = useRef(0);
+  const elapsedTotalRef = useRef(0);
 
   const activePreset = presets.find((p) => p.id === selectedPresetId) || presets[0];
 
-  const resolveDrillPool = useCallback(
-    (preset) => {
-      if (!preset) return [];
-      if (preset.mode === 'sets') {
-        const grouped = examQuestions.filter((q) => q.sectionId === preset.sectionId && q.groupId);
-        const fallback = examQuestions.filter((q) => q.sectionId === preset.sectionId);
-        const pool = grouped.length >= 4 ? grouped : fallback;
-        return pool.slice(0, preset.limit);
-      }
-
-      const targetSec = preset.mode === 'sectional' ? selectedSectionFor40 : preset.sectionId;
-      const pool = examQuestions.filter((q) => q.sectionId === targetSec);
-      return (pool.length > 0 ? pool : examQuestions).slice(0, preset.limit);
-    },
-    [examQuestions, selectedSectionFor40]
-  );
+  const activeSection = sectionsPlan[activeSectionIndex] || null;
+  const activeSectionQuestions = useMemo(() => activeSection?.questions || [], [activeSection]);
 
   const finishDrill = useCallback(() => {
     const capturedTimings = { ...perQuestionSecRef.current };
     setFinalTimings(capturedTimings);
+    setElapsedTotalSec(elapsedTotalRef.current);
     setPhase('summary');
     setIsCalcOpen(false);
     if (onCommitDrillResults) {
@@ -187,22 +176,41 @@ export const TimedDrillMode = ({
     }
   }, [drillQuestions, answers, onCommitDrillResults]);
 
+  const advanceToNextSectionOrFinish = useCallback(() => {
+    const curSecIdx = activeSectionRef.current;
+    if (curSecIdx < sectionsPlan.length - 1) {
+      const nextIdx = curSecIdx + 1;
+      const nextSec = sectionsPlan[nextIdx];
+      activeSectionRef.current = nextIdx;
+      currentIndexRef.current = 0;
+      setActiveSectionIndex(nextIdx);
+      setCurrentIndex(0);
+      setVisitedBySection((prev) => ({
+        ...prev,
+        [nextIdx]: new Set([0])
+      }));
+      setSecondsLeft(nextSec.durationSec);
+    } else {
+      finishDrill();
+    }
+  }, [sectionsPlan, finishDrill]);
+
   // Simulation countdown + per-question time accumulation
   useEffect(() => {
     if (!isOpen || phase !== 'running') return undefined;
-    lastTickIdxRef.current = currentIndex;
 
     const timerId = setInterval(() => {
-      const activeQ = drillQuestions[lastTickIdxRef.current];
+      const sec = sectionsPlan[activeSectionRef.current];
+      const activeQ = sec?.questions?.[currentIndexRef.current];
       if (activeQ) {
-        perQuestionSecRef.current[activeQ.id] =
-          (perQuestionSecRef.current[activeQ.id] || 0) + 1;
+        perQuestionSecRef.current[activeQ.id] = (perQuestionSecRef.current[activeQ.id] || 0) + 1;
       }
+      elapsedTotalRef.current += 1;
 
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timerId);
-          finishDrill();
+          advanceToNextSectionOrFinish();
           return 0;
         }
         return prev - 1;
@@ -210,20 +218,47 @@ export const TimedDrillMode = ({
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [isOpen, phase, currentIndex, drillQuestions, finishDrill]);
+  }, [isOpen, phase, activeSectionIndex, sectionsPlan, advanceToNextSectionOrFinish]);
+
+  // Allow Escape to close setup or summary safely, but block accidental Escape exit during active timed runs
+  useEscapeKey(isOpen && phase !== 'running' && !isCalcOpen, onClose);
 
   if (!isOpen) return null;
 
+  const resolvePreviewCount = (preset) =>
+    resolveSimulatorPlan({
+      preset,
+      examQuestions,
+      questionAttempts,
+      selectedSectionFor40,
+      selectedTopicId,
+      poolOrder: 'sequential'
+    }).allQuestions.length;
+
   const handleStartDrill = () => {
-    const pool = resolveDrillPool(activePreset);
-    if (pool.length === 0) return;
-    setDrillQuestions(pool);
+    const plan = resolveSimulatorPlan({
+      preset: activePreset,
+      examQuestions,
+      questionAttempts,
+      selectedSectionFor40,
+      selectedTopicId,
+      poolOrder
+    });
+
+    if (plan.allQuestions.length === 0 || plan.sectionsPlan.length === 0) return;
+
+    setSectionsPlan(plan.sectionsPlan);
+    setActiveSectionIndex(0);
+    activeSectionRef.current = 0;
+    setDrillQuestions(plan.allQuestions);
     setCurrentIndex(0);
+    currentIndexRef.current = 0;
     setAnswers({});
     setMarkedSet(new Set());
-    setVisitedSet(new Set([0]));
-    setSecondsLeft(activePreset.durationSec);
-    setTotalDurationSec(activePreset.durationSec);
+    setVisitedBySection({ 0: new Set([0]) });
+    setSecondsLeft(plan.sectionsPlan[0].durationSec);
+    elapsedTotalRef.current = 0;
+    setElapsedTotalSec(0);
     setFinalTimings({});
     perQuestionSecRef.current = {};
     setMistakesSent(false);
@@ -231,13 +266,20 @@ export const TimedDrillMode = ({
   };
 
   const navigateToIndex = (nextIdx) => {
-    if (nextIdx < 0 || nextIdx >= drillQuestions.length) return;
+    if (nextIdx < 0 || nextIdx >= activeSectionQuestions.length) return;
+    currentIndexRef.current = nextIdx;
     setCurrentIndex(nextIdx);
-    setVisitedSet((prev) => new Set([...prev, nextIdx]));
+    setVisitedBySection((prev) => {
+      const existing = prev[activeSectionIndex] || new Set([0]);
+      return {
+        ...prev,
+        [activeSectionIndex]: new Set([...existing, nextIdx])
+      };
+    });
   };
 
   const handleToggleMarkAndNext = () => {
-    const qid = drillQuestions[currentIndex]?.id;
+    const qid = activeSectionQuestions[currentIndex]?.id;
     if (qid) {
       setMarkedSet((prev) => {
         const next = new Set(prev);
@@ -246,13 +288,13 @@ export const TimedDrillMode = ({
         return next;
       });
     }
-    if (currentIndex < drillQuestions.length - 1) {
+    if (currentIndex < activeSectionQuestions.length - 1) {
       navigateToIndex(currentIndex + 1);
     }
   };
 
   const handleClearResponse = () => {
-    const qid = drillQuestions[currentIndex]?.id;
+    const qid = activeSectionQuestions[currentIndex]?.id;
     if (!qid) return;
     setAnswers((prev) => {
       const next = { ...prev };
@@ -261,56 +303,25 @@ export const TimedDrillMode = ({
     });
   };
 
-  const evaluateQuestion = (q, ans) => {
-    if (ans === undefined || ans === '') return 'unattempted';
-    const isCorrect =
-      q.type === 'MCQ'
-        ? parseInt(ans, 10) === q.correctAnswer
-        : ans.toString().trim().toLowerCase() === q.correctAnswer.toString().trim().toLowerCase();
-    return isCorrect ? 'correct' : 'incorrect';
-  };
+  const summaryStats =
+    phase === 'summary'
+      ? computeSimulatorSummary({
+          currentExam,
+          sectionsPlan,
+          drillQuestions,
+          answers,
+          finalTimings,
+          timeUsedSec: elapsedTotalSec,
+          presetMode: activePreset?.mode
+        })
+      : null;
 
-  const summaryStats = (() => {
-    if (phase !== 'summary') return null;
-    const correctMark = currentExam?.scoringModel?.correct ?? 3;
-    const wrongMark = currentExam?.scoringModel?.mcqWrong ?? -1;
-
-    const rows = drillQuestions.map((q) => ({
-      q,
-      status: evaluateQuestion(q, answers[q.id]),
-      timeSpentSec: finalTimings[q.id] || 0
-    }));
-
-    const correct = rows.filter((r) => r.status === 'correct').length;
-    const incorrect = rows.filter((r) => r.status === 'incorrect').length;
-    const unattempted = rows.filter((r) => r.status === 'unattempted').length;
-    const wrongIds = rows.filter((r) => r.status === 'incorrect').map((r) => r.q.id);
-
-    const netScore = rows.reduce((acc, r) => {
-      if (r.status === 'correct') return acc + correctMark;
-      if (r.status === 'incorrect' && r.q.type !== 'TITA') return acc + wrongMark;
-      return acc;
-    }, 0);
-
-    const attempted = correct + incorrect;
-    const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
-
-    return {
-      correct,
-      incorrect,
-      unattempted,
-      netScore: Math.round(netScore * 100) / 100,
-      accuracy,
-      wrongIds,
-      rows,
-      timeUsedSec: Math.max(0, totalDurationSec - secondsLeft)
-    };
-  })();
-
-  const currentQ = drillQuestions[currentIndex];
+  const currentQ = activeSectionQuestions[currentIndex];
   const currentGroup = currentQ?.groupId ? questionGroups[currentQ.groupId] : null;
+  const activeVisited = visitedBySection[activeSectionIndex] || new Set([0]);
+  const hasMoreLockedSections = activeSectionIndex < sectionsPlan.length - 1;
 
-  // TCS iON Palette Counts
+  // TCS iON Palette Counts scoped to active section
   const paletteCounts = (() => {
     let answered = 0;
     let notAnswered = 0;
@@ -318,10 +329,10 @@ export const TimedDrillMode = ({
     let answeredAndMarked = 0;
     let notVisited = 0;
 
-    drillQuestions.forEach((q, idx) => {
+    activeSectionQuestions.forEach((q, idx) => {
       const hasAns = answers[q.id] !== undefined && answers[q.id] !== '';
       const isMarked = markedSet.has(q.id);
-      const isVisited = visitedSet.has(idx);
+      const isVisited = activeVisited.has(idx);
 
       if (!isVisited) notVisited += 1;
       else if (hasAns && isMarked) answeredAndMarked += 1;
@@ -336,22 +347,22 @@ export const TimedDrillMode = ({
   return (
     <div className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex flex-col overflow-y-auto">
       {/* Top Simulator Header */}
-      <header className="sticky top-0 z-10 bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between border-b border-slate-800">
-        <div className="flex items-center gap-2.5">
-          <Timer className="w-5 h-5 text-emerald-400" />
-          <div>
-            <h2 className="text-sm font-black">
-              {currentExam?.id?.toUpperCase()} Timed Mini-Mock Simulator
+      <header className="sticky top-0 z-10 bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-2 border-b border-slate-800">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Timer className="w-5 h-5 text-emerald-400 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-sm font-black truncate">
+              {currentExam?.id?.toUpperCase()} Exam & Drill Simulator
             </h2>
-            <span className="text-[11px] text-slate-400">
-              {phase === 'running'
-                ? `${activePreset.label} • Question ${currentIndex + 1} of ${drillQuestions.length}`
-                : 'TCS iON Question Palette & Exam Timer'}
+            <span className="text-[11px] text-slate-400 block truncate">
+              {phase === 'running' && activeSection
+                ? `${activeSection.label} Section • Question ${currentIndex + 1} of ${activeSectionQuestions.length}`
+                : 'TCS iON Question Palette & Multi-Section Simulator'}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           {phase === 'running' && (
             <>
               <div
@@ -375,13 +386,23 @@ export const TimedDrillMode = ({
                 <span className="hidden sm:inline">Calculator</span>
               </button>
 
-              <button
-                type="button"
-                onClick={finishDrill}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-              >
-                Submit Drill
-              </button>
+              {hasMoreLockedSections ? (
+                <button
+                  type="button"
+                  onClick={advanceToNextSectionOrFinish}
+                  className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Submit Section →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={finishDrill}
+                  className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Submit Drill
+                </button>
+              )}
             </>
           )}
 
@@ -396,42 +417,76 @@ export const TimedDrillMode = ({
         </div>
       </header>
 
+      {/* Locked Section Stepper Bar (shown during multi-section mocks) */}
+      {phase === 'running' && sectionsPlan.length > 1 && (
+        <div className="bg-slate-800/95 text-white px-4 sm:px-6 py-2 border-b border-slate-700 flex items-center gap-2 overflow-x-auto text-xs">
+          <span className="text-[11px] font-bold text-slate-400 shrink-0">
+            Sequential Sections:
+          </span>
+          {sectionsPlan.map((sec, idx) => {
+            const isCompleted = idx < activeSectionIndex;
+            const isActive = idx === activeSectionIndex;
+            const isLockedUpcoming = idx > activeSectionIndex;
+            return (
+              <div
+                key={sec.sectionId}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold shrink-0 ${
+                  isActive
+                    ? 'bg-indigo-600 text-white'
+                    : isCompleted
+                      ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700/60'
+                      : 'bg-slate-900/60 text-slate-400 border border-slate-700'
+                }`}
+              >
+                {(isCompleted || isLockedUpcoming) && <Lock className="w-3 h-3" />}
+                <span>
+                  {idx + 1}. {sec.label} ({sec.questions.length} Qs)
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* SETUP PHASE */}
       {phase === 'setup' && (
-        <div className="max-w-3xl w-full mx-auto p-6 space-y-6 my-auto">
+        <div className="max-w-4xl w-full mx-auto p-6 space-y-6 my-auto">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
             <div>
               <h3 className="text-lg font-black text-slate-900 dark:text-white">
                 Configure Timed Drill
               </h3>
               <p className="text-xs text-slate-400">
-                Choose a preset simulation format. Every attempt and per-question timing feeds into
-                your analytics & Mistake Notebook.
+                Choose a mini-sprint, 40-min sectional, or full-length multi-section exam
+                simulation. Every attempt and per-question timing feeds into your analytics &
+                Mistake Notebook.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {presets.map((preset) => {
                 const isSelected = selectedPresetId === preset.id;
-                const count = resolveDrillPool(preset).length;
+                const count = resolvePreviewCount(preset);
                 return (
                   <button
                     key={preset.id}
                     type="button"
                     onClick={() => setSelectedPresetId(preset.id)}
-                    className={`p-4 rounded-xl border text-left transition cursor-pointer ${
+                    className={`p-4 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
                       isSelected
                         ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 ring-2 ring-indigo-500/20'
                         : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300'
                     }`}
                   >
-                    <span className="text-xs font-black text-slate-900 dark:text-white block mb-1">
-                      {preset.label}
-                    </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-2">
-                      {preset.description}
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">
+                    <div>
+                      <span className="text-xs font-black text-slate-900 dark:text-white block mb-1">
+                        {preset.label}
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-2 leading-relaxed">
+                        {preset.description}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 w-fit">
                       {count} Qs Ready
                     </span>
                   </button>
@@ -463,6 +518,45 @@ export const TimedDrillMode = ({
               </div>
             )}
 
+            {/* Drill Pool Ordering & Topic Targeting */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
+                  <Shuffle className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>Question Ordering</span>
+                </label>
+                <select
+                  value={poolOrder}
+                  onChange={(e) => setPoolOrder(e.target.value)}
+                  className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  <option value="sequential">Sequential (Bank Order)</option>
+                  <option value="unattempted">Unattempted Questions First</option>
+                  <option value="shuffled">Shuffled (Sets Kept Intact)</option>
+                </select>
+              </div>
+
+              {activePreset?.mode !== 'full-mock' && (
+                <div>
+                  <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">
+                    Optional Topic Focus
+                  </label>
+                  <select
+                    value={selectedTopicId}
+                    onChange={(e) => setSelectedTopicId(e.target.value)}
+                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  >
+                    <option value="all">All Topics in Section</option>
+                    {availableTopics.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
             <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
@@ -477,7 +571,7 @@ export const TimedDrillMode = ({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md cursor-pointer"
               >
                 <Play className="w-4 h-4" />
-                <span>Start Simulation ({resolveDrillPool(activePreset).length} Qs)</span>
+                <span>Start Simulation ({resolvePreviewCount(activePreset)} Qs)</span>
               </button>
             </div>
           </div>
@@ -500,7 +594,7 @@ export const TimedDrillMode = ({
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900">
-                      Q{currentIndex + 1} / {drillQuestions.length}
+                      Q{currentIndex + 1} / {activeSectionQuestions.length}
                     </span>
                     <span className="text-xs font-semibold text-slate-500">
                       {currentQ.topicName}
@@ -514,6 +608,8 @@ export const TimedDrillMode = ({
                 <div className="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
                   <MathText text={currentQ.question} />
                 </div>
+
+                {currentQ.diagram && <QuestionDiagram diagram={currentQ.diagram} />}
 
                 {currentQ.type === 'MCQ' ? (
                   <QuestionOptions
@@ -569,16 +665,18 @@ export const TimedDrillMode = ({
                     <button
                       type="button"
                       onClick={() =>
-                        currentIndex < drillQuestions.length - 1
+                        currentIndex < activeSectionQuestions.length - 1
                           ? navigateToIndex(currentIndex + 1)
-                          : finishDrill()
+                          : advanceToNextSectionOrFinish()
                       }
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
                     >
                       <span>
-                        {currentIndex < drillQuestions.length - 1
+                        {currentIndex < activeSectionQuestions.length - 1
                           ? 'Save & Next'
-                          : 'Save & Finish'}
+                          : hasMoreLockedSections
+                            ? 'Save & Next Section'
+                            : 'Save & Finish'}
                       </span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -630,10 +728,10 @@ export const TimedDrillMode = ({
 
             {/* Numbered Palette Tiles */}
             <div className="grid grid-cols-5 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              {drillQuestions.map((q, idx) => {
+              {activeSectionQuestions.map((q, idx) => {
                 const hasAns = answers[q.id] !== undefined && answers[q.id] !== '';
                 const isMarked = markedSet.has(q.id);
-                const isVisited = visitedSet.has(idx);
+                const isVisited = activeVisited.has(idx);
                 const isCurrent = idx === currentIndex;
 
                 let tileClass =
@@ -641,7 +739,8 @@ export const TimedDrillMode = ({
 
                 if (isVisited) {
                   if (hasAns && isMarked) {
-                    tileClass = 'bg-purple-600 text-white border-emerald-400 ring-2 ring-emerald-400';
+                    tileClass =
+                      'bg-purple-600 text-white border-emerald-400 ring-2 ring-emerald-400';
                   } else if (hasAns) {
                     tileClass = 'bg-emerald-600 text-white border-emerald-600';
                   } else if (isMarked) {
@@ -657,7 +756,9 @@ export const TimedDrillMode = ({
                     type="button"
                     onClick={() => navigateToIndex(idx)}
                     className={`h-9 rounded-lg border text-xs font-black transition cursor-pointer ${tileClass} ${
-                      isCurrent ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900' : ''
+                      isCurrent
+                        ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900'
+                        : ''
                     }`}
                   >
                     {idx + 1}
@@ -680,7 +781,9 @@ export const TimedDrillMode = ({
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                    Mini-Mock Scorecard Summary
+                    {activePreset?.mode === 'full-mock'
+                      ? `${currentExam?.id?.toUpperCase()} Full-Mock Scorecard Summary`
+                      : 'Mini-Mock Scorecard Summary'}
                   </h3>
                   <span className="text-xs text-slate-400">
                     Time Used: {formatDuration(summaryStats.timeUsedSec)} • Results recorded to
@@ -712,11 +815,18 @@ export const TimedDrillMode = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
                 <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 block">
-                  Net Score
+                  {summaryStats.scoreLabel}
                 </span>
                 <span className="text-2xl font-black text-indigo-700 dark:text-indigo-200">
-                  {summaryStats.netScore}
+                  {summaryStats.scaledScoreEstimate !== null
+                    ? summaryStats.scaledScoreEstimate
+                    : summaryStats.netScore}
                 </span>
+                {summaryStats.unattemptedPenalty < 0 && (
+                  <span className="text-[10px] text-rose-500 font-bold block mt-0.5">
+                    incl. {summaryStats.unattemptedPenalty} skip penalty
+                  </span>
+                )}
               </div>
               <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
                 <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 block">
@@ -741,6 +851,30 @@ export const TimedDrillMode = ({
                 </span>
               </div>
             </div>
+
+            {/* Sectional Breakdown (for multi-section or single-section clarity) */}
+            {summaryStats.sectionBreakdown.length > 1 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                {summaryStats.sectionBreakdown.map((sec) => (
+                  <div
+                    key={sec.sectionId}
+                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-xs"
+                  >
+                    <div className="flex items-center justify-between font-bold mb-1">
+                      <span className="text-slate-800 dark:text-slate-200">{sec.label}</span>
+                      <span className="text-indigo-600 dark:text-indigo-400">
+                        {sec.scaledEstimate !== undefined
+                          ? `${sec.scaledEstimate} pts`
+                          : `${sec.rawScore} marks`}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-slate-500">
+                      {sec.correct}✓ / {sec.incorrect}✗ / {sec.unattempted} skip
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Question Breakdown */}
             <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto border rounded-xl border-slate-200 dark:border-slate-800">

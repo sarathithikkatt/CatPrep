@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { X } from 'lucide-react';
 import { calcSectionScore, computeMockSummary } from './mocksHelper';
+import { useFeedback } from '../../context/feedbackContextObject';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 const EXAM_PLATFORMS = {
   cat: ['IMS SimCAT', 'TIME AIMCAT', 'CL PRIME', 'Cracku Mocks', 'Sectional Test', 'Other'],
@@ -50,9 +52,30 @@ const buildInitialSectionState = (examConfig) => {
   // CAT default
   const totals = { varc: 24, dilr: 20, qa: 22 };
   const defaults = {
-    varc: { total: 24, attempted: 18, correct: 13, incorrectMcq: 4, incorrectTita: 1, capabilityMarks: 45 },
-    dilr: { total: 20, attempted: 12, correct: 9, incorrectMcq: 3, incorrectTita: 0, capabilityMarks: 36 },
-    qa: { total: 22, attempted: 14, correct: 11, incorrectMcq: 2, incorrectTita: 1, capabilityMarks: 42 }
+    varc: {
+      total: 24,
+      attempted: 18,
+      correct: 13,
+      incorrectMcq: 4,
+      incorrectTita: 1,
+      capabilityMarks: 45
+    },
+    dilr: {
+      total: 20,
+      attempted: 12,
+      correct: 9,
+      incorrectMcq: 3,
+      incorrectTita: 0,
+      capabilityMarks: 36
+    },
+    qa: {
+      total: 22,
+      attempted: 14,
+      correct: 11,
+      incorrectMcq: 2,
+      incorrectTita: 1,
+      capabilityMarks: 42
+    }
   };
   const state = {};
   sections.forEach((secName) => {
@@ -69,11 +92,27 @@ const buildInitialSectionState = (examConfig) => {
   return state;
 };
 
+const buildSectionStateFromMock = (examConfig, editingMock) => {
+  const defaults = buildInitialSectionState(examConfig);
+  if (!editingMock?.sections) return defaults;
+  const merged = { ...defaults };
+  for (const [key, baseSec] of Object.entries(defaults)) {
+    const existing = editingMock.sections[key];
+    if (existing) {
+      merged[key] = {
+        ...baseSec,
+        ...existing
+      };
+    }
+  }
+  return merged;
+};
+
 /**
- * Schema-driven modal dialog for logging CAT, XAT, and GMAT Focus mock report cards.
+ * Schema-driven modal dialog for logging or editing CAT, XAT, and GMAT Focus mock report cards.
  */
-export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
-  const examId = currentExam?.id || 'cat';
+export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock, editingMock = null }) => {
+  const examId = editingMock?.examId || currentExam?.id || 'cat';
   const scoringModel = currentExam?.scoringModel || {
     type: 'raw',
     maxScore: 198,
@@ -84,16 +123,33 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
   };
   const platforms = EXAM_PLATFORMS[examId] || EXAM_PLATFORMS.cat;
 
-  const [mockName, setMockName] = useState('');
-  const [platform, setPlatform] = useState(platforms[0]);
-  const [dateTaken, setDateTaken] = useState(() => new Date().toISOString().split('T')[0]);
-  const [sectionData, setSectionData] = useState(() => buildInitialSectionState(currentExam));
-  const [prevExamId, setPrevExamId] = useState(examId);
+  const { toast } = useFeedback();
+  const [todayStr] = useState(() => new Date().toISOString().split('T')[0]);
+  const [mockName, setMockName] = useState(editingMock?.name || '');
+  const [formError, setFormError] = useState(null);
+  const [platform, setPlatform] = useState(editingMock?.platform || platforms[0]);
+  const [dateTaken, setDateTaken] = useState(() => editingMock?.date || todayStr);
+  const [sectionData, setSectionData] = useState(() =>
+    editingMock
+      ? buildSectionStateFromMock(currentExam, editingMock)
+      : buildInitialSectionState(currentExam)
+  );
+  const syncKey = `${isOpen}-${examId}-${editingMock?.id || 'new'}`;
+  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
 
-  if (prevExamId !== examId) {
-    setPrevExamId(examId);
-    setSectionData(buildInitialSectionState(currentExam));
-    setPlatform((EXAM_PLATFORMS[examId] || EXAM_PLATFORMS.cat)[0]);
+  if (prevSyncKey !== syncKey) {
+    setPrevSyncKey(syncKey);
+    if (editingMock) {
+      setMockName(editingMock.name || '');
+      setPlatform(editingMock.platform || platforms[0]);
+      setDateTaken(editingMock.date || todayStr);
+      setSectionData(buildSectionStateFromMock(currentExam, editingMock));
+    } else {
+      setMockName('');
+      setPlatform((EXAM_PLATFORMS[examId] || EXAM_PLATFORMS.cat)[0]);
+      setSectionData(buildInitialSectionState(currentExam));
+    }
+    setFormError(null);
   }
 
   const summary = useMemo(
@@ -101,11 +157,16 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
     [currentExam, sectionData]
   );
 
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleUpdateSection = (secKey, field, val) => {
     let num = Math.max(0, parseInt(val, 10) || 0);
-    if (scoringModel.type === 'scaled' && (field === 'scaledScore' || field === 'capabilityMarks')) {
+    if (
+      scoringModel.type === 'scaled' &&
+      (field === 'scaledScore' || field === 'capabilityMarks')
+    ) {
       num = Math.max(scoringModel.sectionMin ?? 60, Math.min(scoringModel.sectionMax ?? 90, num));
     }
     setSectionData((prev) => ({
@@ -119,12 +180,15 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
 
   const handleSubmit = () => {
     if (!mockName.trim()) {
-      alert(`Please enter a mock test name (e.g., ${examId.toUpperCase()} Mock 1)`);
+      const msg = `Please enter a mock test name (e.g., ${examId.toUpperCase()} Mock 1)`;
+      setFormError(msg);
+      toast.warning(msg);
       return;
     }
+    setFormError(null);
 
     onSaveMock({
-      id: `mock-${Date.now()}`,
+      id: editingMock?.id || `mock-${Date.now()}`,
       examId,
       name: mockName.trim(),
       platform,
@@ -144,7 +208,9 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
       updatedAt: new Date().toISOString()
     });
 
-    setMockName('');
+    if (!editingMock) {
+      setMockName('');
+    }
     onClose();
   };
 
@@ -153,12 +219,22 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
   const hasTita = scoringModel.titaWrong !== undefined && !isScaled && examId === 'cat';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4"
+      >
         <div className="flex items-center justify-between border-b pb-3 border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Log {examId.toUpperCase()} Mock Report Card
+              {editingMock
+                ? `Edit & Update Autopsy: ${editingMock.name}`
+                : `Log ${examId.toUpperCase()} Mock Report Card`}
             </h2>
             <span className="text-[11px] text-slate-400">
               {isScaled
@@ -187,9 +263,17 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
               type="text"
               placeholder={examId === 'cat' ? 'e.g. SimCAT 4' : `${examId.toUpperCase()} Mock 1`}
               value={mockName}
-              onChange={(e) => setMockName(e.target.value)}
+              onChange={(e) => {
+                setMockName(e.target.value);
+                if (formError) setFormError(null);
+              }}
               className="w-full p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
             />
+            {formError && (
+              <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1">
+                {formError}
+              </p>
+            )}
           </div>
 
           <div>
@@ -245,7 +329,9 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
                     {secLabel} Section ({sec.total || 0} Qs)
                   </span>
                   <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
-                    {isScaled ? `Scaled: ${currentSecScore} / 90` : `Net Score: ${currentSecScore} Marks`}
+                    {isScaled
+                      ? `Scaled: ${currentSecScore} / 90`
+                      : `Net Score: ${currentSecScore} Marks`}
                   </span>
                 </div>
 
@@ -270,7 +356,9 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] text-indigo-600 block mb-0.5">Scaled (60-90)</span>
+                      <span className="text-[10px] text-indigo-600 block mb-0.5">
+                        Scaled (60-90)
+                      </span>
                       <input
                         type="number"
                         min={60}
@@ -281,7 +369,9 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] text-amber-600 block mb-0.5">Untimed Cap. (60-90)</span>
+                      <span className="text-[10px] text-amber-600 block mb-0.5">
+                        Untimed Cap. (60-90)
+                      </span>
                       <input
                         type="number"
                         min={60}
@@ -327,7 +417,9 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
                       <input
                         type="number"
                         value={sec.incorrectMcq}
-                        onChange={(e) => handleUpdateSection(secKey, 'incorrectMcq', e.target.value)}
+                        onChange={(e) =>
+                          handleUpdateSection(secKey, 'incorrectMcq', e.target.value)
+                        }
                         className="w-full p-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-rose-600"
                       />
                     </div>
@@ -409,7 +501,7 @@ export const LogMockModal = ({ isOpen, onClose, currentExam, onSaveMock }) => {
             onClick={handleSubmit}
             className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer transition"
           >
-            Save Scorecard
+            {editingMock ? 'Update Scorecard' : 'Save Scorecard'}
           </button>
         </div>
       </div>

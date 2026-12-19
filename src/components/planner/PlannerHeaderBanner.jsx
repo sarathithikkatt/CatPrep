@@ -1,9 +1,9 @@
 import React from 'react';
-import { Calendar, Plus, RotateCcw } from 'lucide-react';
+import { Calendar, Plus, RotateCcw, Sparkles, Loader2, Download } from 'lucide-react';
 import { ProgressBar } from '../common/ProgressBar';
 
 /**
- * Top banner of StudyPlanner with title, quick actions, and task/time completion meters.
+ * Top banner of StudyPlanner with title, quick actions, AI adaptive coach, .ics export, and completion meters.
  */
 export const PlannerHeaderBanner = ({
   completedTasks = 0,
@@ -13,7 +13,10 @@ export const PlannerHeaderBanner = ({
   totalMinutesPlanned = 0,
   onOpenAddModal,
   onResetToDefault,
-  onClearCompleted
+  onClearCompleted,
+  onGenerateAdaptivePlan,
+  isGeneratingAdaptive = false,
+  onExportCalendar
 }) => {
   const completedHours = Math.round((completedMinutes / 60) * 10) / 10;
   const targetHours = Math.round((totalMinutesPlanned / 60) * 10) / 10;
@@ -39,7 +42,36 @@ export const PlannerHeaderBanner = ({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          {onGenerateAdaptivePlan && (
+            <button
+              type="button"
+              disabled={isGeneratingAdaptive}
+              onClick={onGenerateAdaptivePlan}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs shadow-sm transition cursor-pointer"
+            >
+              {isGeneratingAdaptive ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              )}
+              <span>{isGeneratingAdaptive ? 'Adapting...' : 'AI Adaptive Plan'}</span>
+            </button>
+          )}
+
+          {onExportCalendar && (
+            <button
+              type="button"
+              onClick={onExportCalendar}
+              title="Download pending weekly study & mock slots as .ics calendar file"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-bold text-xs transition cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export .ics</span>
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={onOpenAddModal}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-500/20 transition cursor-pointer"
           >
@@ -48,6 +80,7 @@ export const PlannerHeaderBanner = ({
           </button>
 
           <button
+            type="button"
             onClick={onResetToDefault}
             title="Reset schedule to recommended R-E-S-T blueprint"
             className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs flex items-center gap-1 transition cursor-pointer"

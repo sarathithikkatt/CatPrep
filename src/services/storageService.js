@@ -4,6 +4,7 @@ import { db, isIndexedDBAvailable, blobToBase64, base64ToBlob } from './db';
 
 export const STORAGE_KEY = 'CATPREP_USER_DATA_V1';
 export const STUDY_PLANS_STORAGE_KEY = 'catprep_study_plans_v1';
+export const STUDY_PLANS_UPDATED_EVENT = 'catprep:study-plans-updated';
 export const MIGRATION_FLAG_KEY = 'CATPREP_MIGRATED_IDB_V1';
 
 export const DEFAULT_EXAM_TARGET_DATES = {
@@ -73,8 +74,10 @@ export const getDefaultUserData = () => {
     },
     mockReports: [],
     retestAttempts: {},
+    customFlashcards: [],
     weeklyPlanner: null,
     sprintChecklist: {},
+    studyPlans: getDefaultStudyPlansState(),
     domainUpdatedAt: {
       syllabus: 0,
       mocks: 0,
@@ -93,6 +96,7 @@ const stripHeavyCollectionsForLocalStorage = (data) => {
     questionAttempts: _qa,
     retestAttempts: _ra,
     mockReports: _mr,
+    studyPlans: _sp,
     ...lightweight
   } = data;
   return lightweight;
@@ -216,7 +220,9 @@ export const loadUserData = () => {
     if (!merged.bookmarkedQuestions) merged.bookmarkedQuestions = {};
     if (!merged.mockReports) merged.mockReports = [];
     if (!merged.retestAttempts) merged.retestAttempts = {};
+    if (!merged.customFlashcards) merged.customFlashcards = [];
     if (!merged.sprintChecklist) merged.sprintChecklist = {};
+    merged.studyPlans = loadStudyPlansState();
     return merged;
   } catch (e) {
     console.error('Failed to parse user data from localStorage', e);
@@ -468,15 +474,10 @@ export const importUserDataJSON = async (parsed) => {
   const defaults = getDefaultUserData();
 
   if (parsed.version === 2 && parsed.indexedDB) {
-    const {
-      customQuestions = [],
-      attempts = [],
-      mocks = [],
-      mediaBlobs = []
-    } = parsed.indexedDB;
+    const { customQuestions = [], attempts = [], mocks = [], mediaBlobs = [] } = parsed.indexedDB;
 
     if (parsed.studyPlans) {
-      saveStudyPlansState(parsed.studyPlans);
+      saveStudyPlansState(parsed.studyPlans, { emit: true, source: 'import' });
     }
 
     if (isIndexedDBAvailable()) {
@@ -520,7 +521,8 @@ export const importUserDataJSON = async (parsed) => {
       customQuestions,
       questionAttempts,
       retestAttempts,
-      mockReports: mocks
+      mockReports: mocks,
+      studyPlans: parsed.studyPlans || loadStudyPlansState()
     };
 
     localStorage.setItem(MIGRATION_FLAG_KEY, 'true');
@@ -589,9 +591,16 @@ export const loadStudyPlansState = () => {
   }
 };
 
-export const saveStudyPlansState = (state) => {
+export const saveStudyPlansState = (state, { emit = true, source = 'local' } = {}) => {
   try {
     localStorage.setItem(STUDY_PLANS_STORAGE_KEY, JSON.stringify(state));
+    if (emit && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(
+        new CustomEvent(STUDY_PLANS_UPDATED_EVENT, {
+          detail: { state, source }
+        })
+      );
+    }
   } catch (e) {
     console.error('Failed to save study plans state to localStorage', e);
   }

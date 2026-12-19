@@ -1,15 +1,31 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import confetti from 'canvas-confetti';
 import { BookOpen, Keyboard } from 'lucide-react';
 import { QUESTIONS_BANK, questionGroups } from '../data/questionsData';
 import { EXAMS_CONFIG } from '../data/examsData';
+import { calculateNextSrsState, getSrsBadgeInfo, getTodayDateStr } from '../services/srsScheduler';
 import { EmptyState } from './common/EmptyState';
 import { PracticeFiltersHeader } from './practice/PracticeFiltersHeader';
 import { QuestionCard } from './practice/QuestionCard';
 import { SetSplitView } from './practice/SetSplitView';
 import { AddQuestionModal } from './practice/AddQuestionModal';
 import { CatCalculatorModal } from './practice/CatCalculatorModal';
-import { TimedDrillMode } from './practice/TimedDrillMode';
+import { isAnswerCorrect } from './practice/simulatorHelpers';
+
+const TimedDrillMode = lazy(() =>
+  import('./practice/TimedDrillMode').then((m) => ({ default: m.TimedDrillMode }))
+);
+
+/**
+ * Resolves today's daily log bucket safely before incrementing solved counts or minutes.
+ */
+const getOrInitDayLog = (dailyLogs = {}, dateStr) => ({
+  questionsSolved: 0,
+  correctCount: 0,
+  incorrectCount: 0,
+  minutesSpent: 0,
+  ...(dailyLogs[dateStr] || {})
+});
 
 /**
  * QuestionPractice Page:
@@ -44,6 +60,8 @@ export const QuestionPractice = ({
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [isTimedDrillOpen, setIsTimedDrillOpen] = useState(false);
   const [activeQuestionId, setActiveQuestionId] = useState(null);
+  const [syncSrsOnRetest, setSyncSrsOnRetest] = useState(true);
+  const [todayStr] = useState(() => getTodayDateStr());
 
   // Keep track of activeExamId to reset filter when exam changes
   const [prevExamId, setPrevExamId] = useState(activeExamId);
@@ -54,10 +72,47 @@ export const QuestionPractice = ({
     setActiveQuestionId(null);
   }
 
+  // Sync incoming topic deep-link without requiring a full unmount/remount cycle
+  const [prevInitialTopic, setPrevInitialTopic] = useState(initialTopicFilter);
+  if (prevInitialTopic !== initialTopicFilter) {
+    setPrevInitialTopic(initialTopicFilter);
+    setSelectedTopic(initialTopicFilter || 'all');
+  }
+
   const allQuestions = useMemo(
     () => [...QUESTIONS_BANK, ...(userData.customQuestions || [])],
     [userData.customQuestions]
   );
+
+  // Sync incoming retestQuestionId during render to avoid cascading set-state-in-effect
+  const [prevRetestId, setPrevRetestId] = useState(null);
+  if (retestQuestionId && retestQuestionId !== prevRetestId) {
+    setPrevRetestId(retestQuestionId);
+    const target = allQuestions.find((q) => q.id === retestQuestionId);
+    if (target) {
+      if (target.sectionId) setSelectedSection(target.sectionId);
+      if (target.topicId) setSelectedTopic(target.topicId);
+      setSelectedDifficulty('all');
+      setSelectedYear('all');
+      setStatusFilter('all');
+      setUserAnswers((prev) => {
+        const updated = { ...prev };
+        delete updated[retestQuestionId];
+        return updated;
+      });
+      setSubmittedQuestions((prev) => ({ ...prev, [retestQuestionId]: false }));
+      setRetestingQuestions((prev) => ({ ...prev, [retestQuestionId]: true }));
+      setActiveQuestionId(retestQuestionId);
+    }
+  } else if (!retestQuestionId && prevRetestId !== null) {
+    setPrevRetestId(null);
+  }
+
+  useEffect(() => {
+    if (retestQuestionId && onClearRetest) {
+      onClearRetest();
+    }
+  }, [retestQuestionId, onClearRetest]);
 
   // Re-attempt / Re-test fresh attempt handler
   const handleRetestQuestion = useCallback((qid) => {
@@ -70,22 +125,6 @@ export const QuestionPractice = ({
     setRetestingQuestions((prev) => ({ ...prev, [qid]: true }));
     setActiveQuestionId(qid);
   }, []);
-
-  // Retest navigation effect when jumping from Mistake Notebook
-  useEffect(() => {
-    if (retestQuestionId) {
-      const target = allQuestions.find((q) => q.id === retestQuestionId);
-      if (target) {
-        if (target.sectionId) setSelectedSection(target.sectionId);
-        if (target.topicId) setSelectedTopic(target.topicId);
-        setSelectedDifficulty('all');
-        setSelectedYear('all');
-        setStatusFilter('all');
-        handleRetestQuestion(retestQuestionId);
-      }
-      if (onClearRetest) onClearRetest();
-    }
-  }, [retestQuestionId, allQuestions, handleRetestQuestion, onClearRetest]);
 
   // Handle Option Pick
   const handleSelectOption = useCallback(
@@ -105,14 +144,7 @@ export const QuestionPractice = ({
       const answer = userAnswers[qid];
       if (answer === undefined || answer === '') return;
 
-      let isCorrect = false;
-      if (q.type === 'MCQ') {
-        isCorrect = parseInt(answer, 10) === q.correctAnswer;
-      } else {
-        isCorrect =
-          answer.toString().trim().toLowerCase() ===
-          q.correctAnswer.toString().trim().toLowerCase();
-      }
+      const isCorrect = isAnswerCorrect(q, answer);
 
       const wasRetesting = !!retestingQuestions[qid];
       setSubmittedQuestions((prev) => ({ ...prev, [qid]: true }));
@@ -131,12 +163,7 @@ export const QuestionPractice = ({
 
       const today = new Date().toISOString().split('T')[0];
       const updatedDailyLogs = { ...userData.dailyLogs };
-      const currentDayLog = updatedDailyLogs[today] || {
-        questionsSolved: 0,
-        correctCount: 0,
-        incorrectCount: 0,
-        minutesSpent: 0
-      };
+      const currentDayLog = getOrInitDayLog(updatedDailyLogs, today);
 
       const wasAlreadyAttempted = !!userData.questionAttempts?.[qid];
       if (!wasAlreadyAttempted) {
@@ -159,27 +186,51 @@ export const QuestionPractice = ({
       };
 
       let updatedRetests = userData.retestAttempts;
+      let updatedBookmarks = userData.bookmarkedQuestions;
       if (wasRetesting) {
-        const prevCount = (userData.retestAttempts?.[qid]?.count || 0) + 1;
-        updatedRetests = {
-          ...userData.retestAttempts,
-          [qid]: {
-            ...(userData.retestAttempts?.[qid] || {}),
-            count: prevCount,
-            isCorrect,
-            lastAttemptDate: new Date().toISOString()
+        if (syncSrsOnRetest) {
+          const prevAttemptWrong = userData.questionAttempts?.[qid]?.isCorrect === false;
+          const prevSrs = userData.retestAttempts?.[qid];
+          updatedRetests = {
+            ...(userData.retestAttempts || {}),
+            [qid]: calculateNextSrsState(prevSrs, isCorrect)
+          };
+          // Keep previously missed questions enrolled in Mistake Notebook so they progress through 3d -> 7d -> 21d -> Mastered
+          if ((prevAttemptWrong || prevSrs) && !userData.bookmarkedQuestions?.[qid]) {
+            updatedBookmarks = {
+              ...(userData.bookmarkedQuestions || {}),
+              [qid]: {
+                date: new Date().toISOString(),
+                reason: 'General Review',
+                notes: ''
+              }
+            };
           }
-        };
+        } else {
+          const prevCount = (userData.retestAttempts?.[qid]?.count || 0) + 1;
+          updatedRetests = {
+            ...userData.retestAttempts,
+            [qid]: {
+              ...(userData.retestAttempts?.[qid] || {}),
+              count: prevCount,
+              isCorrect,
+              lastAttemptDate: new Date().toISOString()
+            }
+          };
+        }
       }
 
       onUpdateUserData({
         ...userData,
         dailyLogs: updatedDailyLogs,
         questionAttempts: updatedAttempts,
+        ...(updatedBookmarks !== userData.bookmarkedQuestions
+          ? { bookmarkedQuestions: updatedBookmarks }
+          : {}),
         ...(updatedRetests ? { retestAttempts: updatedRetests } : {})
       });
     },
-    [userAnswers, retestingQuestions, userData, onUpdateUserData]
+    [userAnswers, retestingQuestions, syncSrsOnRetest, userData, onUpdateUserData]
   );
 
   // Toggle Bookmark / Mistake Notebook
@@ -219,6 +270,57 @@ export const QuestionPractice = ({
     setSelectedDifficulty('all');
     setSelectedYear('all');
     setStatusFilter('all');
+  };
+
+  // Dynamic Topic options scoped by active exam & selected section
+  const availableTopics = useMemo(() => {
+    const seen = new Map();
+    const sections =
+      selectedSection === 'all'
+        ? currentExam.sections
+        : currentExam.sections.filter((s) => s.id === selectedSection);
+
+    for (const sec of sections) {
+      for (const mod of sec.modules || []) {
+        for (const top of mod.topics || []) {
+          if (!seen.has(top.id)) {
+            seen.set(top.id, { id: top.id, title: top.title });
+          }
+        }
+      }
+    }
+
+    for (const q of allQuestions) {
+      if (q.examId && q.examId !== activeExamId) continue;
+      if (selectedSection !== 'all' && q.sectionId !== selectedSection) continue;
+      if (q.topicId && !seen.has(q.topicId)) {
+        seen.set(q.topicId, { id: q.topicId, title: q.topicName || q.topicId });
+      }
+    }
+
+    return Array.from(seen.values());
+  }, [currentExam, selectedSection, allQuestions, activeExamId]);
+
+  // Dynamic Year options (2020-2026 + any custom years in bank)
+  const availableYears = useMemo(() => {
+    const yearsSet = new Set([2026, 2025, 2024, 2023, 2022, 2021, 2020]);
+    for (const q of allQuestions) {
+      if (q.examId && q.examId !== activeExamId) continue;
+      const yr = parseInt(q.year, 10);
+      if (Number.isFinite(yr)) yearsSet.add(yr);
+    }
+    return Array.from(yearsSet)
+      .sort((a, b) => b - a)
+      .map(String);
+  }, [allQuestions, activeExamId]);
+
+  const handleSelectSection = (nextSec) => {
+    setSelectedSection(nextSec);
+    if (nextSec !== 'all' && selectedTopic !== 'all') {
+      const secObj = currentExam.sections.find((s) => s.id === nextSec);
+      const hasTopic = secObj?.modules?.some((m) => m.topics?.some((t) => t.id === selectedTopic));
+      if (!hasTopic) setSelectedTopic('all');
+    }
   };
 
   // Filtering questions
@@ -307,6 +409,15 @@ export const QuestionPractice = ({
     return (firstUnsubmitted || orderedQuestions[0]).id;
   }, [orderedQuestions, activeQuestionId, submittedQuestions, userData.questionAttempts]);
 
+  // Unified submission check shared across keyboard shortcuts and card rendering
+  const isQuestionSubmitted = useCallback(
+    (qid) =>
+      !retestingQuestions[qid] &&
+      (Boolean(submittedQuestions[qid]) ||
+        (submittedQuestions[qid] !== false && Boolean(userData.questionAttempts?.[qid]))),
+    [retestingQuestions, submittedQuestions, userData.questionAttempts]
+  );
+
   // Keyboard-first shortcuts (1-5, Enter, B, S, Left/Right Arrows)
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -328,11 +439,7 @@ export const QuestionPractice = ({
       const activeQ = orderedQuestions[activeIdx];
       if (!activeQ) return;
 
-      const isRetesting = !!retestingQuestions[activeQ.id];
-      const isSubmitted =
-        !isRetesting &&
-        (submittedQuestions[activeQ.id] ||
-          (submittedQuestions[activeQ.id] !== false && !!userData.questionAttempts?.[activeQ.id]));
+      const isSubmitted = isQuestionSubmitted(activeQ.id);
 
       if (['1', '2', '3', '4', '5'].includes(e.key)) {
         const optIndex = parseInt(e.key, 10) - 1;
@@ -393,9 +500,7 @@ export const QuestionPractice = ({
     isTimedDrillOpen,
     resolvedActiveQuestionId,
     orderedQuestions,
-    retestingQuestions,
-    submittedQuestions,
-    userData.questionAttempts,
+    isQuestionSubmitted,
     userAnswers,
     handleSelectOption,
     handleSubmitAnswer,
@@ -405,21 +510,17 @@ export const QuestionPractice = ({
 
   const renderQuestionCard = (q, displayIndex) => {
     const qid = q.id;
-    const isRetesting = !!retestingQuestions[qid];
-    const isSubmitted =
-      !isRetesting &&
-      (submittedQuestions[qid] ||
-        (submittedQuestions[qid] !== false && !!userData.questionAttempts?.[qid]));
+    const isSubmitted = isQuestionSubmitted(qid);
     const previousAttempt = userData.questionAttempts?.[qid];
     const isBookmarked = !!userData.bookmarkedQuestions?.[qid];
+    const savedRetest = userData.retestAttempts?.[qid];
+    const srsInfo =
+      savedRetest || isBookmarked || previousAttempt?.isCorrect === false
+        ? getSrsBadgeInfo(savedRetest, todayStr)
+        : null;
     const currentAnswer =
       userAnswers[qid] !== undefined ? userAnswers[qid] : (previousAttempt?.userAnswer ?? '');
-    const isCorrect = isSubmitted
-      ? q.type === 'MCQ'
-        ? parseInt(currentAnswer, 10) === q.correctAnswer
-        : currentAnswer.toString().trim().toLowerCase() ===
-          q.correctAnswer.toString().trim().toLowerCase()
-      : null;
+    const isCorrect = isSubmitted ? isAnswerCorrect(q, currentAnswer) : null;
 
     return (
       <QuestionCard
@@ -432,6 +533,7 @@ export const QuestionPractice = ({
         currentAnswer={currentAnswer}
         savedTimeSpentSec={previousAttempt?.timeSpentSec || 0}
         isBookmarked={isBookmarked}
+        srsInfo={srsInfo}
         isSolutionOpen={solutionOpenMap[qid] !== false}
         currentSolutionTab={activeSolutionTab[qid] || 'step'}
         onActivate={setActiveQuestionId}
@@ -441,9 +543,7 @@ export const QuestionPractice = ({
         onRetestQuestion={handleRetestQuestion}
         onToggleBookmark={handleToggleBookmark}
         onToggleSolution={handleToggleSolution}
-        onSelectSolutionTab={(id, tab) =>
-          setActiveSolutionTab((prev) => ({ ...prev, [id]: tab }))
-        }
+        onSelectSolutionTab={(id, tab) => setActiveSolutionTab((prev) => ({ ...prev, [id]: tab }))}
       />
     );
   };
@@ -452,12 +552,7 @@ export const QuestionPractice = ({
     (drillQuestions = [], answersMap = {}, timingMap = {}) => {
       const today = new Date().toISOString().split('T')[0];
       const updatedDailyLogs = { ...userData.dailyLogs };
-      const currentDayLog = updatedDailyLogs[today] || {
-        questionsSolved: 0,
-        correctCount: 0,
-        incorrectCount: 0,
-        minutesSpent: 0
-      };
+      const currentDayLog = getOrInitDayLog(updatedDailyLogs, today);
       const updatedAttempts = { ...(userData.questionAttempts || {}) };
       let addedCount = 0;
       let addedCorrect = 0;
@@ -469,11 +564,7 @@ export const QuestionPractice = ({
         totalSec += timingMap[q.id] || 0;
         if (ans === undefined || ans === '') continue;
 
-        const isCorrect =
-          q.type === 'MCQ'
-            ? parseInt(ans, 10) === q.correctAnswer
-            : ans.toString().trim().toLowerCase() ===
-              q.correctAnswer.toString().trim().toLowerCase();
+        const isCorrect = isAnswerCorrect(q, ans);
 
         if (!updatedAttempts[q.id]) {
           addedCount += 1;
@@ -534,13 +625,17 @@ export const QuestionPractice = ({
       <PracticeFiltersHeader
         currentExam={currentExam}
         selectedSection={selectedSection}
-        onSelectSection={setSelectedSection}
+        onSelectSection={handleSelectSection}
+        selectedTopic={selectedTopic}
+        onSelectTopic={setSelectedTopic}
+        availableTopics={availableTopics}
         selectedDifficulty={selectedDifficulty}
         onSelectDifficulty={setSelectedDifficulty}
         statusFilter={statusFilter}
         onSelectStatus={setStatusFilter}
         selectedYear={selectedYear}
         onSelectYear={setSelectedYear}
+        availableYears={availableYears}
         onResetFilters={handleResetFilters}
         onOpenAddModal={() => setShowAddModal(true)}
         isCalculatorOpen={isCalculatorOpen}
@@ -548,11 +643,25 @@ export const QuestionPractice = ({
         onOpenTimedDrill={() => setIsTimedDrillOpen(true)}
       />
 
-      {/* Questions Count & Keyboard Shortcuts Legend */}
+      {/* Questions Count, SRS Sync Toggle & Keyboard Shortcuts Legend */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-        <div className="text-xs font-bold text-slate-500">
-          Showing {filteredQuestions.length} Questions ({practiceItems.length} Practice Items) for{' '}
-          {currentExam.name}
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="text-xs font-bold text-slate-500">
+            Showing {filteredQuestions.length} Questions ({practiceItems.length} Practice Items) for{' '}
+            {currentExam.name}
+          </span>
+          <label
+            title="When enabled, re-testing questions in Practice advances your 3d → 7d → 21d Mistake Notebook SRS ladder"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none"
+          >
+            <input
+              type="checkbox"
+              checked={syncSrsOnRetest}
+              onChange={(e) => setSyncSrsOnRetest(e.target.checked)}
+              className="w-3.5 h-3.5 rounded accent-indigo-600 cursor-pointer"
+            />
+            <span>Sync Re-tests to SRS</span>
+          </label>
         </div>
         <div className="hidden sm:flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
           <Keyboard className="w-3.5 h-3.5 text-indigo-500" />
@@ -616,10 +725,7 @@ export const QuestionPractice = ({
       </div>
 
       {/* Mouse-Only CAT On-Screen Calculator */}
-      <CatCalculatorModal
-        isOpen={isCalculatorOpen}
-        onClose={() => setIsCalculatorOpen(false)}
-      />
+      <CatCalculatorModal isOpen={isCalculatorOpen} onClose={() => setIsCalculatorOpen(false)} />
 
       {/* Add Custom Question / Screenshot OCR Modal */}
       <AddQuestionModal
@@ -634,15 +740,20 @@ export const QuestionPractice = ({
         onOpenSettings={onOpenSettings}
       />
 
-      {/* Timed Mini-Mock / Sectional Simulator */}
-      <TimedDrillMode
-        isOpen={isTimedDrillOpen}
-        onClose={() => setIsTimedDrillOpen(false)}
-        currentExam={currentExam}
-        allQuestions={allQuestions}
-        onCommitDrillResults={handleCommitDrillResults}
-        onSendMistakesToNotebook={handleSendDrillMistakesToNotebook}
-      />
+      {/* Timed Mini-Mock / Full-Length Simulator */}
+      {isTimedDrillOpen && (
+        <Suspense fallback={null}>
+          <TimedDrillMode
+            isOpen={isTimedDrillOpen}
+            onClose={() => setIsTimedDrillOpen(false)}
+            currentExam={currentExam}
+            allQuestions={allQuestions}
+            questionAttempts={userData.questionAttempts || {}}
+            onCommitDrillResults={handleCommitDrillResults}
+            onSendMistakesToNotebook={handleSendDrillMistakesToNotebook}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, ExternalLink, Key, ShieldCheck } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import { SetupStepItem } from './firebase/SetupStepItem';
 import { EnvTemplateBlock } from './firebase/EnvTemplateBlock';
 
@@ -8,6 +9,8 @@ import { EnvTemplateBlock } from './firebase/EnvTemplateBlock';
  * Walks users through configuring Google Sign-In & Cloud Firestore synchronization on Firebase Spark (Free) plan.
  */
 export const FirebaseSetupModal = ({ isOpen, onClose }) => {
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const envTemplate = `# .env.local
@@ -20,8 +23,16 @@ VITE_FIREBASE_APP_ID=your_app_id
 VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id_here`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto"
+      >
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer"

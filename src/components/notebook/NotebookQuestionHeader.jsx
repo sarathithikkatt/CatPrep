@@ -1,5 +1,13 @@
 import React from 'react';
-import { CheckCircle2, AlertTriangle, RotateCcw, PlayCircle, Trash2, CalendarClock } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertTriangle,
+  RotateCcw,
+  PlayCircle,
+  Trash2,
+  CalendarClock,
+  Layers
+} from 'lucide-react';
 import { MISTAKE_REASONS } from './notebookConstants';
 import { getSrsBadgeInfo } from '../../services/srsScheduler';
 
@@ -24,6 +32,8 @@ export const NotebookQuestionHeader = ({
   onUpdateReason,
   onStartRetest,
   onRetestInPractice,
+  onSaveAsFlashcard,
+  isSavedAsFlashcard = false,
   onRemove
 }) => {
   const srsBadge = getSrsBadgeInfo(savedRetest);
@@ -96,6 +106,25 @@ export const NotebookQuestionHeader = ({
             title="Open in Practice Workspace"
           >
             <PlayCircle className="w-4 h-4 text-indigo-500" />
+          </button>
+        )}
+
+        {/* Save mistake takeaway as custom recall flashcard */}
+        {onSaveAsFlashcard && (
+          <button
+            type="button"
+            onClick={() => onSaveAsFlashcard(question)}
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+              isSavedAsFlashcard
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600'
+            }`}
+            title="Save shortcut & reflection note as a personal Flashcard"
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">
+              {isSavedAsFlashcard ? 'Saved Card' : 'To Flashcard'}
+            </span>
           </button>
         )}
 

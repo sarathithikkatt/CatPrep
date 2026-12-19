@@ -1,14 +1,34 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
-import { getDefaultUserData } from './storage';
+import { getDefaultStudyPlansState, getDefaultUserData } from './storage';
+import { db as localDb, isIndexedDBAvailable, blobToBase64, base64ToBlob } from '../services/db';
 
 let debounceTimeout = null;
+export const MEDIA_CLOUD_SYNC_KEY = 'CATPREP_MEDIA_CLOUD_SYNC_V1';
+export const MAX_CLOUD_MEDIA_BYTES = 200 * 1024;
+
+export const isMediaCloudSyncEnabled = () => {
+  try {
+    const val = localStorage.getItem(MEDIA_CLOUD_SYNC_KEY);
+    return val === null ? true : val === 'true';
+  } catch {
+    return true;
+  }
+};
+
+export const setMediaCloudSyncEnabled = (enabled) => {
+  try {
+    localStorage.setItem(MEDIA_CLOUD_SYNC_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore storage errors
+  }
+};
 
 export const DOMAIN_FIELD_GROUPS = {
-  syllabus: ['topicProgress'],
+  syllabus: ['topicProgress', 'customFlashcards'],
   mocks: ['mockReports'],
   mistakes: ['bookmarkedQuestions', 'questionAttempts', 'retestAttempts', 'customQuestions'],
-  plans: ['weeklyPlanner', 'sprintChecklist'],
+  plans: ['weeklyPlanner', 'sprintChecklist', 'studyPlans'],
   daily: ['dailyLogs', 'dailyTarget', 'streak'],
   settings: ['activeExamId', 'examTargetDates']
 };
@@ -94,7 +114,10 @@ export const mergeCloudAndLocalData = (localData, remoteData) => {
   merged.questionAttempts = merged.questionAttempts || {};
   merged.bookmarkedQuestions = merged.bookmarkedQuestions || {};
   merged.retestAttempts = merged.retestAttempts || {};
+  merged.customFlashcards = Array.isArray(merged.customFlashcards) ? merged.customFlashcards : [];
   merged.sprintChecklist = merged.sprintChecklist || {};
+  merged.studyPlans =
+    merged.studyPlans && merged.studyPlans.tracks ? merged.studyPlans : getDefaultStudyPlansState();
 
   return merged;
 };
@@ -165,4 +188,77 @@ export const saveUserCloudDataDebounced = (uid, userData, delayMs = 1500, onStat
       if (onStatusChange) onStatusChange('error');
     }
   }, delayMs);
+};
+
+/**
+ * Optional cross-device sync for size-capped WebP diagram blobs (`users/{uid}/media/{blobId}`).
+ */
+export const syncMediaBlobsWithCloud = async (uid) => {
+  if (
+    !isFirebaseConfigured ||
+    !db ||
+    !uid ||
+    !isIndexedDBAvailable() ||
+    !isMediaCloudSyncEnabled()
+  ) {
+    return { uploaded: 0, downloaded: 0, skippedOversize: 0 };
+  }
+
+  const mediaColRef = collection(db, 'users', uid, 'media');
+  const [localRecords, remoteSnap] = await Promise.all([
+    localDb.mediaBlobs.toArray(),
+    getDocs(mediaColRef)
+  ]);
+
+  const remoteById = new Map();
+  remoteSnap.forEach((docSnap) => {
+    remoteById.set(docSnap.id, docSnap.data());
+  });
+
+  const localById = new Map(localRecords.map((rec) => [rec.id, rec]));
+  let uploaded = 0;
+  let downloaded = 0;
+  let skippedOversize = 0;
+
+  for (const rec of localRecords) {
+    if (!rec?.id || remoteById.has(rec.id)) continue;
+    const size = rec.sizeBytes || rec.blob?.size || 0;
+    if (size > MAX_CLOUD_MEDIA_BYTES) {
+      skippedOversize += 1;
+      continue;
+    }
+    const base64 = await blobToBase64(rec.blob);
+    if (!base64) continue;
+    await setDoc(doc(mediaColRef, rec.id), {
+      id: rec.id,
+      questionId: rec.questionId || null,
+      mimeType: rec.mimeType || rec.blob?.type || 'image/webp',
+      sizeBytes: size,
+      createdAt: rec.createdAt || new Date().toISOString(),
+      base64
+    });
+    uploaded += 1;
+  }
+
+  const toRestore = [];
+  for (const [blobId, remote] of remoteById.entries()) {
+    if (localById.has(blobId) || !remote?.base64) continue;
+    const blob = base64ToBlob(remote.base64, remote.mimeType || 'image/webp');
+    if (!blob) continue;
+    toRestore.push({
+      id: blobId,
+      questionId: remote.questionId || null,
+      mimeType: remote.mimeType || 'image/webp',
+      sizeBytes: remote.sizeBytes || blob.size || 0,
+      createdAt: remote.createdAt || new Date().toISOString(),
+      blob
+    });
+  }
+
+  if (toRestore.length > 0) {
+    await localDb.mediaBlobs.bulkPut(toRestore);
+    downloaded = toRestore.length;
+  }
+
+  return { uploaded, downloaded, skippedOversize };
 };

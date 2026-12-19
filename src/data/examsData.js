@@ -1832,6 +1832,14 @@ export const EXAMS_CONFIG = [
                   'Monetary policy tools',
                   'Foreign exchange reserves',
                   'Global trade agreements'
+                ],
+                lectures: [
+                  {
+                    title: 'Macroeconomics, RBI Monetary Policy & Banking GK',
+                    educator: 'Cracku XAT GK Series',
+                    url: 'https://www.youtube.com/results?search_query=XAT+GK+Macroeconomics+RBI+Monetary+Policy',
+                    duration: 'Focused Session'
+                  }
                 ]
               },
               {
@@ -1846,6 +1854,14 @@ export const EXAMS_CONFIG = [
                   'Tech company leadership',
                   'Automobile mergers',
                   'Regulatory antitrust rulings'
+                ],
+                lectures: [
+                  {
+                    title: 'Business Awareness, M&A & Corporate GK for XAT',
+                    educator: 'MBA Pathshala / Finshots',
+                    url: 'https://www.youtube.com/results?search_query=XAT+Business+GK+Mergers+Acquisitions+CEOs',
+                    duration: 'Business Digest'
+                  }
                 ]
               }
             ]
@@ -1867,6 +1883,14 @@ export const EXAMS_CONFIG = [
                   'Constitutional articles',
                   'Geographical straits & canals',
                   'UN bodies & headquarters'
+                ],
+                lectures: [
+                  {
+                    title: 'Static GK: Indian Polity, Geography & International Bodies',
+                    educator: 'GKToday / Cracku',
+                    url: 'https://www.youtube.com/results?search_query=XAT+Static+GK+Constitution+Geography+UN',
+                    duration: 'Revision Marathon'
+                  }
                 ]
               },
               {
@@ -1881,6 +1905,14 @@ export const EXAMS_CONFIG = [
                   'Nobel Prize citations',
                   'Major literature awards',
                   'Global climate summits'
+                ],
+                lectures: [
+                  {
+                    title: 'Nobel Prizes, Books, Authors & Global Summits for XAT',
+                    educator: 'Cracku Current Affairs',
+                    url: 'https://www.youtube.com/results?search_query=XAT+GK+Nobel+Prizes+Awards+Summits',
+                    duration: 'Quick Revision'
+                  }
                 ]
               }
             ]

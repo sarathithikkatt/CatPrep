@@ -97,7 +97,9 @@ export const RootCauseChart = ({
                   : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
-              <span className={`w-2.5 h-2.5 rounded-full ${SEGMENT_COLORS[item.id] || 'bg-slate-400'}`} />
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${SEGMENT_COLORS[item.id] || 'bg-slate-400'}`}
+              />
               <span>{item.label}</span>
               <span className="font-extrabold tabular-nums">
                 {item.count} ({pct}%)

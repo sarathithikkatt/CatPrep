@@ -34,9 +34,17 @@ export const calcSectionScore = (sec, scoringModel = null) => {
 /**
  * Computes XAT-style unattempted question penalty beyond the free allowance.
  */
-export const calcUnattemptedPenalty = (totalQuestions = 0, totalAttempted = 0, scoringModel = null) => {
+export const calcUnattemptedPenalty = (
+  totalQuestions = 0,
+  totalAttempted = 0,
+  scoringModel = null
+) => {
   if (!scoringModel || scoringModel.unattemptedFreeLimit === undefined) {
-    return { unattempted: Math.max(0, totalQuestions - totalAttempted), excessUnattempted: 0, penalty: 0 };
+    return {
+      unattempted: Math.max(0, totalQuestions - totalAttempted),
+      excessUnattempted: 0,
+      penalty: 0
+    };
   }
 
   const unattempted = Math.max(0, totalQuestions - totalAttempted);

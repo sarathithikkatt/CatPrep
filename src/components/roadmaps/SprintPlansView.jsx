@@ -1,5 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Rocket, Clock, RotateCcw, CheckCheck, Flame, Globe, Zap } from 'lucide-react';
+import { Rocket, Clock, RotateCcw, CheckCheck, Flame, Globe, Zap, Compass } from 'lucide-react';
+import { EXAMS_CONFIG } from '../../data/examsData';
+import { computeCountdownParts } from '../../services/activityMetrics';
+import { useFeedback } from '../../context/feedbackContextObject';
 import { ProgressBar } from '../common/ProgressBar';
 import { ThreeMonthPlanView } from './ThreeMonthPlanView';
 import { OneMonthPlanView } from './OneMonthPlanView';
@@ -7,15 +10,37 @@ import { OneWeekPlanView } from './OneWeekPlanView';
 import { InternetResourcesView } from './InternetResourcesView';
 import { THREE_MONTH_PLAN_DATA, ONE_MONTH_PLAN_DATA, ONE_WEEK_PLAN_DATA } from './sprintPlansData';
 
+const EXAM_SPRINT_NOTES = {
+  xat: {
+    title: 'XAT 210-Min Strategy Adaptation',
+    detail:
+      'Apply the 3M/1M/1W cadence to XAT’s 4 sections: practice 2 ethical Decision Making (DM) caselets daily, protect accuracy in VALR & QADI (+1 / -0.25), keep unattempted skips within 8 free skips (-0.1 penalty beyond 8), and reserve 15 mins/day for GK awareness.'
+  },
+  gmat: {
+    title: 'GMAT Focus 135-Min Strategy Adaptation',
+    detail:
+      'Adapt the countdown blocks to GMAT Focus (QR, VR, DI — 45 mins each, 205–805 scaled): rehearse computer-adaptive pacing where skipping freely isn’t allowed (bookmark up to 3 questions per section for end-of-block review) and drill Multi-Source Reasoning + Two-Part Analysis.'
+  }
+};
+
 /**
  * SprintPlansView Page:
  * Multi-horizon countdown roadmaps (3-Month, 1-Month, 1-Week) and curated internet resources.
  * Supports interactive milestone tracking saved to userData.sprintChecklist.
  */
-export const SprintPlansView = ({ userData = {}, onUpdateUserData }) => {
+export const SprintPlansView = ({ activeExamId = 'cat', userData = {}, onUpdateUserData }) => {
   const [activePlanTab, setActivePlanTab] = useState('3m'); // '3m' | '1m' | '1w' | 'resources'
+  const [mountTimeMs] = useState(() => Date.now());
+  const { confirmAction, toast } = useFeedback();
 
-  const completedMap = userData.sprintChecklist || {};
+  const currentExam = useMemo(
+    () => EXAMS_CONFIG.find((e) => e.id === activeExamId) || EXAMS_CONFIG[0],
+    [activeExamId]
+  );
+  const examCode = currentExam.id.toUpperCase();
+  const examSprintNote = EXAM_SPRINT_NOTES[currentExam.id];
+
+  const completedMap = useMemo(() => userData.sprintChecklist || {}, [userData.sprintChecklist]);
 
   // Toggle checklist milestone
   const handleToggleCheckpoint = (checkpointId) => {
@@ -30,12 +55,19 @@ export const SprintPlansView = ({ userData = {}, onUpdateUserData }) => {
   };
 
   // Reset checklist for active plan
-  const handleResetChecklist = () => {
-    if (confirm('Reset your milestone progress for all sprint roadmaps?')) {
+  const handleResetChecklist = async () => {
+    const accepted = await confirmAction({
+      title: 'Reset Sprint Milestones',
+      message: 'Reset your milestone progress for all sprint roadmaps? This cannot be undone.',
+      confirmLabel: 'Reset Milestones',
+      variant: 'danger'
+    });
+    if (accepted) {
       onUpdateUserData({
         ...userData,
         sprintChecklist: {}
       });
+      toast.info('Sprint milestone progress cleared.');
     }
   };
 
@@ -78,13 +110,13 @@ export const SprintPlansView = ({ userData = {}, onUpdateUserData }) => {
     return { total, completed, percent };
   }, [activePlanTab, completedMap]);
 
-  // Exam Countdown calculation
-  const daysUntilExam = useMemo(() => {
-    const examDate = new Date('2026-11-29T08:30:00');
-    const now = new Date();
-    const diffMs = examDate - now;
-    return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-  }, []);
+  // Dynamic Exam Countdown bound to userData.examTargetDates[activeExamId]
+  const effectiveTargetDate =
+    userData.examTargetDates?.[currentExam.id] || currentExam.defaultTargetDate || '2027-11-28';
+  const { days: daysUntilExam, formattedTarget } = useMemo(
+    () => computeCountdownParts(effectiveTargetDate, mountTimeMs),
+    [effectiveTargetDate, mountTimeMs]
+  );
 
   return (
     <div className="space-y-6">
@@ -95,7 +127,7 @@ export const SprintPlansView = ({ userData = {}, onUpdateUserData }) => {
             <div className="flex items-center gap-2 mb-1">
               <Flame className="w-5 h-5 text-rose-600 dark:text-rose-400" />
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                CAT Sprint Roadmaps & Countdown Plans
+                {examCode} Sprint Roadmaps & Countdown Plans
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
@@ -106,9 +138,14 @@ export const SprintPlansView = ({ userData = {}, onUpdateUserData }) => {
 
           {/* Quick Metrics & Actions */}
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5">
+            <div
+              title={`Target exam date: ${formattedTarget} (editable on Daily Tracker)`}
+              className="px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5"
+            >
               <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span>{daysUntilExam} Days to CAT</span>
+              <span>
+                {daysUntilExam} Days to {examCode}
+              </span>
             </div>
 
             {activePlanTab !== 'resources' && (
@@ -221,6 +258,21 @@ export const SprintPlansView = ({ userData = {}, onUpdateUserData }) => {
           </div>
         )}
       </div>
+
+      {/* Multi-Exam Adaptation Note for XAT / GMAT Focus */}
+      {examSprintNote && activePlanTab !== 'resources' && (
+        <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 flex items-start gap-3">
+          <Compass className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <h2 className="text-xs font-extrabold text-indigo-900 dark:text-indigo-200">
+              {examSprintNote.title}
+            </h2>
+            <p className="text-xs text-indigo-800/85 dark:text-indigo-300/85 leading-relaxed">
+              {examSprintNote.detail}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Active Tab View */}
       {activePlanTab === '3m' && (

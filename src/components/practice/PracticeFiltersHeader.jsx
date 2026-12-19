@@ -9,12 +9,16 @@ export const PracticeFiltersHeader = ({
   currentExam,
   selectedSection,
   onSelectSection,
+  selectedTopic = 'all',
+  onSelectTopic,
+  availableTopics = [],
   selectedDifficulty,
   onSelectDifficulty,
   statusFilter,
   onSelectStatus,
   selectedYear,
   onSelectYear,
+  availableYears = ['2026', '2025', '2024', '2023', '2022', '2021', '2020'],
   onResetFilters,
   onOpenAddModal,
   isCalculatorOpen,
@@ -73,8 +77,8 @@ export const PracticeFiltersHeader = ({
         </div>
       </div>
 
-      {/* Filter Controls Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
+      {/* Filter Controls Row (keep Section/Difficulty/Status/Year as first 4 selects for keyboard/E2E stability) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
         {/* Section Filter */}
         <div>
           <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
@@ -140,13 +144,34 @@ export const PracticeFiltersHeader = ({
             className="w-full text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
           >
             <option value="all">All Years</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
-            <option value="2022">2022</option>
-            <option value="2021">2021</option>
-            <option value="2020">2020</option>
+            {availableYears.map((yr) => (
+              <option key={yr} value={String(yr)}>
+                {yr}
+              </option>
+            ))}
           </select>
         </div>
+
+        {/* Topic Filter */}
+        {onSelectTopic && (
+          <div>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+              Topic
+            </label>
+            <select
+              value={selectedTopic}
+              onChange={(e) => onSelectTopic(e.target.value)}
+              className="w-full text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Topics</option>
+              {availableTopics.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Reset Filters */}
         <div className="flex items-end">

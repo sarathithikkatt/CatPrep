@@ -14,7 +14,7 @@ export const MathText = ({ text, className = '' }) => {
     if (!containerRef.current || !text) return;
 
     // Tokenize text into math blocks and non-math segments
-    const regex = /(\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$)/g;
+    const regex = /(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g;
     const parts = text.split(regex);
 
     containerRef.current.innerHTML = '';
@@ -29,7 +29,7 @@ export const MathText = ({ text, className = '' }) => {
           'my-2 overflow-x-auto text-center py-1 text-primary-600 dark:text-primary-400 font-medium';
         try {
           katex.render(math, span, { displayMode: true, throwOnError: false });
-        } catch (e) {
+        } catch {
           span.textContent = part;
         }
         containerRef.current.appendChild(span);
@@ -39,7 +39,7 @@ export const MathText = ({ text, className = '' }) => {
         span.className = 'inline-block mx-0.5 font-medium';
         try {
           katex.render(math, span, { displayMode: false, throwOnError: false });
-        } catch (e) {
+        } catch {
           span.textContent = part;
         }
         containerRef.current.appendChild(span);

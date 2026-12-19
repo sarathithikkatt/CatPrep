@@ -1,5 +1,6 @@
 import React from 'react';
 import { MathText } from '../MathText';
+import { QuestionDiagram } from '../practice/QuestionDiagram';
 import { NotebookQuestionHeader } from './NotebookQuestionHeader';
 import { InlineRetestArea } from './InlineRetestArea';
 import { NotebookSolutionViewer } from './NotebookSolutionViewer';
@@ -24,6 +25,8 @@ export const NotebookQuestionCard = ({
   onStartRetest,
   onCancelRetest,
   onRetestInPractice,
+  onSaveAsFlashcard,
+  isSavedAsFlashcard = false,
   onRemove,
   onSelectRetestOption,
   onInputRetestTita,
@@ -57,6 +60,8 @@ export const NotebookQuestionCard = ({
         onUpdateReason={onUpdateReason}
         onStartRetest={onStartRetest}
         onRetestInPractice={onRetestInPractice}
+        onSaveAsFlashcard={onSaveAsFlashcard}
+        isSavedAsFlashcard={isSavedAsFlashcard}
         onRemove={onRemove}
       />
 
@@ -70,6 +75,8 @@ export const NotebookQuestionCard = ({
           />
         </div>
       )}
+
+      {question.diagram && <QuestionDiagram diagram={question.diagram} />}
 
       {/* Question Statement */}
       <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed">

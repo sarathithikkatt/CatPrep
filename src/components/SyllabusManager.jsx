@@ -1,11 +1,15 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import { EXAMS_CONFIG } from '../data/examsData';
 import { QUESTIONS_BANK } from '../data/questionsData';
 import { SyllabusHeader } from './syllabus/SyllabusHeader';
 import { SectionTabs } from './syllabus/SectionTabs';
 import { StatusFilterPills } from './syllabus/StatusFilterPills';
 import { ModuleCard } from './syllabus/ModuleCard';
-import { FlashcardModal } from './syllabus/FlashcardModal';
+import { TopicAccuracyCard } from './syllabus/TopicAccuracyCard';
+
+const FlashcardModal = lazy(() =>
+  import('./syllabus/FlashcardModal').then((m) => ({ default: m.FlashcardModal }))
+);
 
 /**
  * SyllabusManager Page:
@@ -81,6 +85,20 @@ export const SyllabusManager = ({ activeExamId, userData, onUpdateUserData, onPr
     });
   };
 
+  const handleAddCustomFlashcard = (newCard) => {
+    onUpdateUserData({
+      ...userData,
+      customFlashcards: [newCard, ...(userData.customFlashcards || [])]
+    });
+  };
+
+  const handleDeleteCustomFlashcard = (cardId) => {
+    onUpdateUserData({
+      ...userData,
+      customFlashcards: (userData.customFlashcards || []).filter((c) => c.id !== cardId)
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Section Tabs & Overview Card */}
@@ -101,6 +119,14 @@ export const SyllabusManager = ({ activeExamId, userData, onUpdateUserData, onPr
 
         <StatusFilterPills statusFilter={statusFilter} onSelectStatus={setStatusFilter} />
       </div>
+
+      {/* Topic Accuracy & Pacing Matrix */}
+      <TopicAccuracyCard
+        currentExam={currentExam}
+        allQuestions={allQuestions}
+        questionAttempts={userData.questionAttempts || {}}
+        onPracticeTopic={onPracticeTopic}
+      />
 
       {/* Modules & Topics List */}
       <div className="space-y-5">
@@ -140,13 +166,20 @@ export const SyllabusManager = ({ activeExamId, userData, onUpdateUserData, onPr
       </div>
 
       {/* 5-Minute Formula & Shortcut Flashcard Mode */}
-      <FlashcardModal
-        isOpen={showFlashcards}
-        onClose={() => setShowFlashcards(false)}
-        currentExam={currentExam}
-        topicProgress={userData.topicProgress || {}}
-        onUpdateTopicProgress={handleUpdateTopicProgress}
-      />
+      {showFlashcards && (
+        <Suspense fallback={null}>
+          <FlashcardModal
+            isOpen={showFlashcards}
+            onClose={() => setShowFlashcards(false)}
+            currentExam={currentExam}
+            topicProgress={userData.topicProgress || {}}
+            customFlashcards={userData.customFlashcards || []}
+            onUpdateTopicProgress={handleUpdateTopicProgress}
+            onAddCustomFlashcard={handleAddCustomFlashcard}
+            onDeleteCustomFlashcard={handleDeleteCustomFlashcard}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

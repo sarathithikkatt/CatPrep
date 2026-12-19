@@ -1,12 +1,14 @@
-import React from 'react';
-import { Bookmark, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Bookmark, Clock, Lightbulb, Sparkles, X } from 'lucide-react';
 import { MathText } from '../MathText';
+import { QuestionDiagram } from './QuestionDiagram';
 import { QuestionOptions } from './QuestionOptions';
 import { QuestionTitaInput } from './QuestionTitaInput';
 import { QuestionActionFooter } from './QuestionActionFooter';
 import { SolutionDrawer } from './SolutionDrawer';
 import { useQuestionTimer } from '../../hooks/useQuestionTimer';
 import { useMediaBlobUrl } from '../../hooks/useMediaBlobUrl';
+import { getSocraticHint } from '../../utils/gemini';
 
 /**
  * QuestionCard component representing a full practice item with screenshot/WebP diagram,
@@ -21,6 +23,7 @@ export const QuestionCard = ({
   currentAnswer,
   savedTimeSpentSec = 0,
   isBookmarked,
+  srsInfo = null,
   isSolutionOpen = true,
   currentSolutionTab = 'step',
   onActivate,
@@ -39,6 +42,10 @@ export const QuestionCard = ({
   const mediaUrl = useMediaBlobUrl(question.mediaBlobId);
   const displayImageUrl = mediaUrl || question.imageBase64 || question.imageUrl || '';
 
+  const [socraticHints, setSocraticHints] = useState([]);
+  const [isLoadingHint, setIsLoadingHint] = useState(false);
+  const [hintError, setHintError] = useState('');
+
   const { elapsedSec, formattedTime, triage, resetTimer } = useQuestionTimer({
     questionId: qid,
     isSubmitted,
@@ -48,7 +55,29 @@ export const QuestionCard = ({
 
   const handleRetestClick = () => {
     resetTimer();
+    setSocraticHints([]);
+    setHintError('');
     onRetestQuestion(qid);
+  };
+
+  const handleRequestHint = async (e) => {
+    e?.stopPropagation();
+    if (socraticHints.length >= 3 || isLoadingHint) return;
+    const nextLevel = socraticHints.length + 1;
+    setIsLoadingHint(true);
+    setHintError('');
+    try {
+      const hint = await getSocraticHint({
+        question,
+        hintLevel: nextLevel,
+        examId: question.examId || 'cat'
+      });
+      setSocraticHints((prev) => [...prev, hint]);
+    } catch (err) {
+      setHintError(err.message || 'Could not load Socratic hint.');
+    } finally {
+      setIsLoadingHint(false);
+    }
   };
 
   return (
@@ -93,6 +122,21 @@ export const QuestionCard = ({
                 ? 'MCQ • 5 Options'
                 : 'MCQ (+3 / -1)'}
           </span>
+          {srsInfo && (
+            <span
+              className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
+                srsInfo.tone === 'emerald'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                  : srsInfo.tone === 'rose'
+                    ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800'
+                    : srsInfo.tone === 'amber'
+                      ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800'
+                      : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800'
+              }`}
+            >
+              SRS: {srsInfo.label}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -116,7 +160,9 @@ export const QuestionCard = ({
               e.stopPropagation();
               onToggleBookmark(qid);
             }}
-            title={isBookmarked ? 'Remove from Mistake Notebook (B)' : 'Save to Mistake Notebook (B)'}
+            title={
+              isBookmarked ? 'Remove from Mistake Notebook (B)' : 'Save to Mistake Notebook (B)'
+            }
             className={`p-1.5 rounded-lg border transition cursor-pointer ${
               isBookmarked
                 ? 'bg-amber-50 border-amber-300 text-amber-600 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-400'
@@ -142,8 +188,15 @@ export const QuestionCard = ({
               }}
             />
             <div className="p-1.5 bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-500 text-center font-semibold">
-              {mediaUrl ? 'Cropped WebP Diagram (IndexedDB)' : 'Screenshot attached'} • Click to view full image
+              {mediaUrl ? 'Cropped WebP Diagram (IndexedDB)' : 'Screenshot attached'} • Click to
+              view full image
             </div>
+          </div>
+        )}
+
+        {question.diagram && (
+          <div className="mb-4">
+            <QuestionDiagram diagram={question.diagram} />
           </div>
         )}
 
@@ -168,7 +221,60 @@ export const QuestionCard = ({
           />
         )}
 
-        {/* Action Buttons: Submit / Review / Solution Toggle */}
+        {/* Progressive Socratic Hint Trail (pre-submission) */}
+        {!isSubmitted && (socraticHints.length > 0 || hintError) && (
+          <div className="mb-4 p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/70 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                <span>Socratic Coaching Hints ({socraticHints.length}/3)</span>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSocraticHints([]);
+                  setHintError('');
+                }}
+                className="p-1 rounded-md text-amber-600/80 hover:text-amber-900 dark:text-amber-400 cursor-pointer"
+                title="Clear hints"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {hintError && (
+              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{hintError}</p>
+            )}
+
+            {socraticHints.map((hint) => (
+              <div
+                key={hint.level}
+                className="p-3 rounded-lg bg-white/90 dark:bg-slate-900/80 border border-amber-200/70 dark:border-amber-900/60 space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-black text-amber-700 dark:text-amber-300">
+                    {hint.hintTitle}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                    <Sparkles className="w-2.5 h-2.5 text-indigo-500" />
+                    <span>{hint.source === 'gemini' ? 'Gemini AI' : 'Offline Guide'}</span>
+                  </span>
+                </div>
+                <div className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <MathText text={hint.nudge} />
+                </div>
+                {hint.guidingQuestion && (
+                  <p className="text-[11px] italic font-semibold text-indigo-700 dark:text-indigo-300">
+                    Reflect: {hint.guidingQuestion}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Action Buttons: Submit / Socratic Hint / Review / Solution Toggle */}
         <QuestionActionFooter
           isSubmitted={isSubmitted}
           isCorrect={isCorrect}
@@ -176,6 +282,9 @@ export const QuestionCard = ({
           hasAnswer={hasAnswer}
           hasSolution={Boolean(question.solution)}
           isSolutionOpen={isSolutionOpen}
+          hintCount={socraticHints.length}
+          isLoadingHint={isLoadingHint}
+          onRequestHint={handleRequestHint}
           onToggleSolution={() => onToggleSolution && onToggleSolution(qid)}
           onSubmit={() => onSubmitAnswer(question, elapsedSec)}
           onRetest={handleRetestClick}

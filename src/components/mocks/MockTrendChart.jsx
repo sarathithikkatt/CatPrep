@@ -17,7 +17,10 @@ export const MockTrendChart = ({ mocks = [], currentExam }) => {
   const minFloor = currentExam?.scoringModel?.minScore ?? 0;
   const maxCeiling = currentExam?.scoringModel?.maxScore ?? 198;
 
-  const scores = orderedMocks.flatMap((m) => [m.totalScore ?? 0, m.totalCapability ?? m.totalScore ?? 0]);
+  const scores = orderedMocks.flatMap((m) => [
+    m.totalScore ?? 0,
+    m.totalCapability ?? m.totalScore ?? 0
+  ]);
   const rawMin = Math.min(...scores);
   const rawMax = Math.max(...scores, minFloor + 10);
   const yMin = Math.max(minFloor, Math.floor((rawMin - 5) / 10) * 10);
@@ -206,7 +209,15 @@ export const MockTrendChart = ({ mocks = [], currentExam }) => {
                 <text
                   x={tp.x}
                   y={height - 10}
-                  textAnchor="middle"
+                  textAnchor={
+                    orderedMocks.length > 1
+                      ? i === 0
+                        ? 'start'
+                        : i === orderedMocks.length - 1
+                          ? 'end'
+                          : 'middle'
+                      : 'middle'
+                  }
                   className="fill-slate-400 text-[10px] font-semibold"
                 >
                   {(m.name || `Mock ${i + 1}`).slice(0, 12)}

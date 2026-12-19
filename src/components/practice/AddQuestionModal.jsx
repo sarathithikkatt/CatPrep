@@ -4,6 +4,8 @@ import { ScreenshotDropzone } from './ScreenshotDropzone';
 import { GeminiAutoSolveSection } from './GeminiAutoSolveSection';
 import { analyzeQuestionScreenshot, getGeminiApiKey } from '../../utils/gemini';
 import { saveMediaBlob } from '../../services/db';
+import { useFeedback } from '../../context/feedbackContextObject';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 /**
  * Modal to add a custom question, crop Geometry/DILR diagrams to WebP in IndexedDB,
@@ -17,15 +19,17 @@ export const AddQuestionModal = ({
   onSaveQuestion,
   onOpenSettings
 }) => {
+  const { toast } = useFeedback();
   const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
   const [aiError, setAiError] = useState(null);
+  const [formError, setFormError] = useState(null);
   const [croppedDiagram, setCroppedDiagram] = useState(null);
 
   const [newQuestion, setNewQuestion] = useState({
     sectionId: currentExam.sections[0]?.id || 'qa',
     topicName: '',
     topicId: '',
-    year: 2024,
+    year: 2026,
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate',
@@ -49,6 +53,8 @@ export const AddQuestionModal = ({
       }
     };
   }, [croppedDiagram]);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -89,7 +95,7 @@ export const AddQuestionModal = ({
       if (onOpenSettings) {
         onOpenSettings();
       } else {
-        alert('Please configure your Gemini API Key in AI Settings first.');
+        toast.warning('Please configure your Gemini API Key in AI Settings first.');
       }
       return;
     }
@@ -135,9 +141,12 @@ export const AddQuestionModal = ({
 
   const handleSubmit = async () => {
     if (!newQuestion.question.trim()) {
-      alert('Please enter a question statement or upload a screenshot.');
+      const msg = 'Please enter a question statement or upload a screenshot.';
+      setFormError(msg);
+      toast.warning(msg);
       return;
     }
+    setFormError(null);
 
     const questionId = `custom-${Date.now()}`;
     let mediaBlobId = null;
@@ -151,26 +160,34 @@ export const AddQuestionModal = ({
       mediaBlobId = savedBlob.id;
     }
 
+    const parsedYear = parseInt(newQuestion.year, 10);
     const custom = {
       ...newQuestion,
       id: questionId,
       examId: activeExamId,
-      year: newQuestion.year || 2024,
+      year: Number.isFinite(parsedYear) && parsedYear >= 1990 ? parsedYear : 2026,
       slot: newQuestion.slot || 'Custom Drill',
       createdAt: new Date().toISOString(),
       ...(mediaBlobId ? { mediaBlobId, imageBase64: '' } : {})
     };
     onSaveQuestion(custom);
     setCroppedDiagram(null);
+    toast.success('Custom question added to Question Bank.');
     onClose();
   };
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
       onPaste={handlePaste}
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b pb-3 border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
@@ -216,8 +233,8 @@ export const AddQuestionModal = ({
           onOpenSettings={onOpenSettings}
         />
 
-        {/* Section & Topic Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2">
+        {/* Section, Topic, Type & Year Controls */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs pt-2">
           <div>
             <label className="font-bold text-slate-600 dark:text-slate-300 block mb-1">
               Target Section
@@ -261,6 +278,18 @@ export const AddQuestionModal = ({
               <option value="TITA">TITA (Type in Answer)</option>
             </select>
           </div>
+
+          <div>
+            <label className="font-bold text-slate-600 dark:text-slate-300 block mb-1">Year</label>
+            <input
+              type="number"
+              min="1990"
+              max="2035"
+              value={newQuestion.year}
+              onChange={(e) => setNewQuestion({ ...newQuestion, year: e.target.value })}
+              className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold"
+            />
+          </div>
         </div>
 
         {/* Question Statement */}
@@ -272,9 +301,17 @@ export const AddQuestionModal = ({
             rows={3}
             placeholder="Type question statement or let Gemini Vision transcribe it above..."
             value={newQuestion.question}
-            onChange={(e) => setNewQuestion({ ...newQuestion, question: e.target.value })}
+            onChange={(e) => {
+              setNewQuestion({ ...newQuestion, question: e.target.value });
+              if (formError) setFormError(null);
+            }}
             className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-mono"
           />
+          {formError && (
+            <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1">
+              {formError}
+            </p>
+          )}
         </div>
 
         {/* Options (for MCQ) */}

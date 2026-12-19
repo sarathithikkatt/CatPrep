@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Circle, ArrowRight } from 'lucide-react';
-import { Badge } from '../../common/Badge';
+import { Badge } from '../common/Badge';
 
 /**
  * TaskRow: Individual interactive study plan task with deep-link navigation.

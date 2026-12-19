@@ -15,9 +15,30 @@ describe('mocksHelper', () => {
 
   it('computes CAT raw scores (+3 / -1 / 0) and Panic Delta', () => {
     const summary = computeMockSummary(catExam, {
-      varc: { total: 24, attempted: 18, correct: 13, incorrectMcq: 4, incorrectTita: 1, capabilityMarks: 45 },
-      dilr: { total: 20, attempted: 12, correct: 9, incorrectMcq: 3, incorrectTita: 0, capabilityMarks: 36 },
-      qa: { total: 22, attempted: 14, correct: 11, incorrectMcq: 2, incorrectTita: 1, capabilityMarks: 42 }
+      varc: {
+        total: 24,
+        attempted: 18,
+        correct: 13,
+        incorrectMcq: 4,
+        incorrectTita: 1,
+        capabilityMarks: 45
+      },
+      dilr: {
+        total: 20,
+        attempted: 12,
+        correct: 9,
+        incorrectMcq: 3,
+        incorrectTita: 0,
+        capabilityMarks: 36
+      },
+      qa: {
+        total: 22,
+        attempted: 14,
+        correct: 11,
+        incorrectMcq: 2,
+        incorrectTita: 1,
+        capabilityMarks: 42
+      }
     });
 
     // VARC: 13*3 - 4 = 35; DILR: 9*3 - 3 = 24; QA: 11*3 - 2 = 31 => 90

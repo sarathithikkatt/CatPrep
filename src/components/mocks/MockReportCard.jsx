@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Trash2 } from 'lucide-react';
+import { Calendar, Trash2, Pencil } from 'lucide-react';
 import { SectionScoreCard } from './SectionScoreCard';
 
 const SECTION_STYLE_PALETTE = [
@@ -26,7 +26,7 @@ const SECTION_STYLE_PALETTE = [
 /**
  * Report card for a single logged mock test across CAT, XAT, and GMAT Focus.
  */
-export const MockReportCard = ({ mock, onDeleteMock }) => {
+export const MockReportCard = ({ mock, onEditMock, onDeleteMock }) => {
   const sectionEntries = Object.entries(mock.sections || {});
   const isScaled = mock.scoringType === 'scaled' || mock.examId === 'gmat';
   const unitLabel = isScaled ? 'pts' : 'Marks';
@@ -60,13 +60,23 @@ export const MockReportCard = ({ mock, onDeleteMock }) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div className="text-right">
             <span className="text-xs text-slate-400 block">Overall Accuracy</span>
             <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
               {mock.accuracy}%
             </span>
           </div>
+          {onEditMock && (
+            <button
+              type="button"
+              onClick={() => onEditMock(mock)}
+              title="Edit mock & update Untimed Capability autopsy"
+              className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg transition cursor-pointer"
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onDeleteMock(mock.id)}

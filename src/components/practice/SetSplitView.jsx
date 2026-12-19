@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Table2 } from 'lucide-react';
 import { MathText } from '../MathText';
+import { QuestionDiagram } from './QuestionDiagram';
 import { useMediaBlobUrl } from '../../hooks/useMediaBlobUrl';
 
 /**
@@ -24,7 +25,8 @@ export const SetSplitView = ({
   const matchedIndex = questions.findIndex((q) => q.id === activeQuestionId);
   const activeIdx = matchedIndex >= 0 ? matchedIndex : 0;
   const activeQuestion = questions[activeIdx];
-  const isDILR = group.sectionId === 'dilr' || group.sectionId === 'xat-qadi' || group.sectionId === 'gmat-di';
+  const isDILR =
+    group.sectionId === 'dilr' || group.sectionId === 'xat-qadi' || group.sectionId === 'gmat-di';
 
   const handleStep = (nextIndex) => {
     const target = questions[nextIndex];
@@ -47,7 +49,10 @@ export const SetSplitView = ({
             <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
               <tr>
                 {group.tableData.headers.map((h, idx) => (
-                  <th key={idx} className="px-3 py-2 border-b border-slate-200 dark:border-slate-700">
+                  <th
+                    key={idx}
+                    className="px-3 py-2 border-b border-slate-200 dark:border-slate-700"
+                  >
                     {h}
                   </th>
                 ))}
@@ -91,6 +96,8 @@ export const SetSplitView = ({
           />
         </div>
       )}
+
+      {group.diagram && <QuestionDiagram diagram={group.diagram} />}
     </div>
   );
 
@@ -151,9 +158,7 @@ export const SetSplitView = ({
                 {group.title}
               </h3>
             </div>
-            <span className="text-xs font-bold text-slate-400 shrink-0">
-              {questions.length} Qs
-            </span>
+            <span className="text-xs font-bold text-slate-400 shrink-0">{questions.length} Qs</span>
           </div>
 
           {passageBody}

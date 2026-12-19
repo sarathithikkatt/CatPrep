@@ -1,40 +1,12 @@
 import React from 'react';
 import { Video } from 'lucide-react';
+import { RESOURCES_BY_EXAM } from './resourcesData';
 
 /**
- * High-yield free video channel recommendations by CAT 99+ percentilers.
+ * High-yield free video channel recommendations across CAT, XAT, and GMAT Focus.
  */
-export const VideoMasterclassesList = () => {
-  const mentors = [
-    {
-      name: 'Elites Grid (Hunny Sharma)',
-      specialty: 'Best for DILR Puzzles',
-      specialtyClass: 'text-emerald-600',
-      description:
-        'Famous for their "100 DILR Sets" marathon covering Games & Tournaments, Matrix matchings, and Venn Maxima-Minima.'
-    },
-    {
-      name: 'Rodha (Ravi Prakash)',
-      specialty: 'Best for QA Foundations',
-      specialtyClass: 'text-blue-600',
-      description:
-        'In-depth mathematical concepts for Arithmetic, Algebra, and Geometry from scratch to advanced level.'
-    },
-    {
-      name: 'Bodhee Prep & Gejo Speaks',
-      specialty: 'Best for VARC RC & Tone',
-      specialtyClass: 'text-purple-600',
-      description:
-        'Teaches how to deconstruct Aeon essays, identify author assumptions, and eliminate trap choices in Reading Comprehension.'
-    },
-    {
-      name: 'Aeon Essays (aeon.co)',
-      specialty: 'Must-Read for RC Mastery',
-      specialtyClass: 'text-amber-600',
-      description:
-        'Read 1 essay every single day on philosophy, anthropology, psychology, and science to build mental stamina.'
-    }
-  ];
+export const VideoMasterclassesList = ({ selectedExam = 'cat' }) => {
+  const data = RESOURCES_BY_EXAM[selectedExam] || RESOURCES_BY_EXAM.cat;
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
@@ -44,12 +16,10 @@ export const VideoMasterclassesList = () => {
           Recommended Free Video Playlists
         </h3>
       </div>
-      <p className="text-xs text-slate-400">
-        Top mentors praised by CAT 99+ percentilers for deep conceptual rigor.
-      </p>
+      <p className="text-xs text-slate-400">{data.mentorsSubtitle}</p>
 
       <div className="space-y-3">
-        {mentors.map((mentor, idx) => (
+        {data.mentors.map((mentor, idx) => (
           <div
             key={idx}
             className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30"

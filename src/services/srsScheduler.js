@@ -99,21 +99,34 @@ export const isDueForReview = (retestRecord, todayStr = getTodayDateStr()) => {
 };
 
 /**
- * Collects unique question IDs that belong in the Mistake Notebook (bookmarked or wrong attempt).
+ * Filters a list of question IDs to those belonging to examId.
  */
-export const getNotebookQuestionIds = (userData = {}) => {
+export const filterQuestionIdsByExam = (questionIds = [], allQuestions = [], examId = null) => {
+  if (!examId || examId === 'all' || !Array.isArray(allQuestions) || allQuestions.length === 0) {
+    return questionIds;
+  }
+  const examById = new Map(allQuestions.map((q) => [q.id, q.examId || 'cat']));
+  return questionIds.filter((qid) => examById.get(qid) === examId);
+};
+
+/**
+ * Collects unique question IDs that belong in the Mistake Notebook (bookmarked or wrong attempt).
+ * Optionally scoped to a specific exam when { examId, questions } are supplied.
+ */
+export const getNotebookQuestionIds = (userData = {}, options = {}) => {
   const bookmarkedIds = Object.keys(userData.bookmarkedQuestions || {});
   const incorrectIds = Object.keys(userData.questionAttempts || {}).filter(
     (qid) => userData.questionAttempts[qid]?.isCorrect === false
   );
-  return Array.from(new Set([...bookmarkedIds, ...incorrectIds]));
+  const uniqueIds = Array.from(new Set([...bookmarkedIds, ...incorrectIds]));
+  return filterQuestionIdsByExam(uniqueIds, options.questions, options.examId);
 };
 
 /**
  * Returns question IDs currently due for blind re-test.
  */
-export const getDueMistakeIds = (userData = {}, todayStr = getTodayDateStr()) => {
-  const notebookIds = getNotebookQuestionIds(userData);
+export const getDueMistakeIds = (userData = {}, todayStr = getTodayDateStr(), options = {}) => {
+  const notebookIds = getNotebookQuestionIds(userData, options);
   const retests = userData.retestAttempts || {};
   return notebookIds.filter((qid) => isDueForReview(retests[qid], todayStr));
 };

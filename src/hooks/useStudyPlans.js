@@ -1,24 +1,69 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { STUDY_PLANS } from '../data/studyPlansData';
-import { loadStudyPlansState, saveStudyPlansState } from '../services/storageService';
+import {
+  loadStudyPlansState,
+  saveStudyPlansState,
+  STUDY_PLANS_STORAGE_KEY,
+  STUDY_PLANS_UPDATED_EVENT
+} from '../services/storageService';
 import { calculateTrackProgress, calculatePhaseProgress } from '../services/planCalculator';
+import { getTodayDateStr } from '../services/srsScheduler';
 
 /**
  * Custom React hook managing the multi-track study planner state.
+ * Subscribes to backup import / cloud sync updates so mounted views refresh live.
  */
 export const useStudyPlans = () => {
   const [plansState, setPlansState] = useState(() => loadStudyPlansState());
+  const [todayStr] = useState(() => getTodayDateStr());
+  const skipNextSaveRef = useRef(false);
 
-  // Save to localStorage when state changes
+  // Save to localStorage when local user state changes
   useEffect(() => {
-    saveStudyPlansState(plansState);
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false;
+      return;
+    }
+    saveStudyPlansState(plansState, { emit: true, source: 'hook' });
   }, [plansState]);
 
+  // Listen for external updates (v2 JSON backup import, cloud sync merge, other tabs)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const handleExternalUpdate = (event) => {
+      const detail = event?.detail;
+      if (detail?.source === 'hook') return;
+      const fresh = detail?.state || loadStudyPlansState();
+      skipNextSaveRef.current = true;
+      setPlansState(fresh);
+    };
+
+    const handleStorage = (event) => {
+      if (event.key === STUDY_PLANS_STORAGE_KEY) {
+        skipNextSaveRef.current = true;
+        setPlansState(loadStudyPlansState());
+      }
+    };
+
+    window.addEventListener(STUDY_PLANS_UPDATED_EVENT, handleExternalUpdate);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(STUDY_PLANS_UPDATED_EVENT, handleExternalUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   const activeTrackId = plansState.activeTrackId || '3-month';
-  const activeTrackState = plansState.tracks?.[activeTrackId] || {
-    startDate: new Date().toISOString().split('T')[0],
-    completedTaskIds: []
-  };
+  const storedTrackState = plansState.tracks?.[activeTrackId];
+  const activeTrackState = useMemo(
+    () =>
+      storedTrackState || {
+        startDate: todayStr,
+        completedTaskIds: []
+      },
+    [storedTrackState, todayStr]
+  );
 
   const activeTrackConfig = useMemo(() => {
     return STUDY_PLANS.find((t) => t.id === activeTrackId) || STUDY_PLANS[0];

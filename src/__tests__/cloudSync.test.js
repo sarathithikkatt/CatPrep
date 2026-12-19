@@ -6,7 +6,14 @@ describe('cloudSync conflict guardrails', () => {
   it('stamps updatedAt only for domains whose fields changed', () => {
     const prev = {
       ...getDefaultUserData(),
-      domainUpdatedAt: { syllabus: 100, mocks: 100, mistakes: 100, plans: 100, daily: 100, settings: 100 }
+      domainUpdatedAt: {
+        syllabus: 100,
+        mocks: 100,
+        mistakes: 100,
+        plans: 100,
+        daily: 100,
+        settings: 100
+      }
     };
 
     const next = {

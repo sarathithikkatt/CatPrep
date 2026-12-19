@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Sparkles, Calendar, Flame, Pencil, Check } from 'lucide-react';
+import { computeCountdownParts } from '../../services/activityMetrics';
 
 /**
  * Hero welcome banner with active exam metadata, streak indicator,
@@ -16,34 +17,15 @@ export const ExamHeroBanner = ({
 
   const effectiveTargetDate = targetDateStr || currentExam.defaultTargetDate || '2027-11-28';
 
-  const { daysUntilExam, hoursUntilExam, formattedToday, formattedTarget } = useMemo(() => {
-    const parsedTarget = new Date(`${effectiveTargetDate}T08:30:00`);
-    const now = new Date(mountTimeMs);
-    const diffMs = Number.isNaN(parsedTarget.getTime()) ? 0 : parsedTarget - now;
-    const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-    const hours = Math.max(0, Math.floor((diffMs / (1000 * 60 * 60)) % 24));
-    const today = now.toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
-    const targetLabel = Number.isNaN(parsedTarget.getTime())
-      ? effectiveTargetDate
-      : parsedTarget.toLocaleDateString('en-US', {
-          weekday: 'short',
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric'
-        });
-
-    return {
-      daysUntilExam: days,
-      hoursUntilExam: hours,
-      formattedToday: today,
-      formattedTarget: targetLabel
-    };
-  }, [effectiveTargetDate, mountTimeMs]);
+  const {
+    days: daysUntilExam,
+    hours: hoursUntilExam,
+    formattedToday,
+    formattedTarget
+  } = useMemo(
+    () => computeCountdownParts(effectiveTargetDate, mountTimeMs),
+    [effectiveTargetDate, mountTimeMs]
+  );
 
   const examCode = currentExam.id.toUpperCase();
 
@@ -116,9 +98,7 @@ export const ExamHeroBanner = ({
               />
             </div>
           ) : (
-            <span className="text-[10px] text-slate-300 block">
-              Exam Date: {formattedTarget}
-            </span>
+            <span className="text-[10px] text-slate-300 block">Exam Date: {formattedTarget}</span>
           )}
         </div>
       </div>

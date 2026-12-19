@@ -10,11 +10,13 @@ import {
   Trash2
 } from 'lucide-react';
 import { saveGeminiApiKey, testGeminiApiKey } from '../../utils/gemini';
+import { useFeedback } from '../../context/feedbackContextObject';
 
 /**
  * API Key Form with key visibility toggle, connection testing, and secure local storage saving.
  */
 export const ApiKeyForm = ({ apiKey, setApiKey, onClose }) => {
+  const { confirmAction, toast } = useFeedback();
   const [showKey, setShowKey] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
@@ -27,11 +29,18 @@ export const ApiKeyForm = ({ apiKey, setApiKey, onClose }) => {
     setTimeout(() => setSaveSuccess(false), 2500);
   };
 
-  const handleRemove = () => {
-    if (confirm('Remove saved Gemini API key from local storage?')) {
+  const handleRemove = async () => {
+    const accepted = await confirmAction({
+      title: 'Remove Gemini API Key',
+      message: 'Remove the saved Gemini API key from local browser storage?',
+      confirmLabel: 'Remove Key',
+      variant: 'danger'
+    });
+    if (accepted) {
       saveGeminiApiKey('');
       setApiKey('');
       setTestResult(null);
+      toast.info('Saved Gemini API key removed.');
     }
   };
 

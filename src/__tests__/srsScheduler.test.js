@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   calculateNextSrsState,
   isDueForReview,
+  getNotebookQuestionIds,
   getDueMistakeIds,
   getSrsBadgeInfo
 } from '../services/srsScheduler';
@@ -46,9 +47,9 @@ describe('srsScheduler', () => {
     expect(isDueForReview(undefined, '2026-12-04')).toBe(true);
     expect(isDueForReview({ srsStage: 1, nextReviewDate: '2026-12-04' }, '2026-12-04')).toBe(true);
     expect(isDueForReview({ srsStage: 1, nextReviewDate: '2026-12-07' }, '2026-12-04')).toBe(false);
-    expect(isDueForReview({ srsStage: 4, status: 'mastered', nextReviewDate: null }, '2026-12-04')).toBe(
-      false
-    );
+    expect(
+      isDueForReview({ srsStage: 4, status: 'mastered', nextReviewDate: null }, '2026-12-04')
+    ).toBe(false);
 
     const dueIds = getDueMistakeIds(
       {
@@ -63,8 +64,30 @@ describe('srsScheduler', () => {
     );
     expect(dueIds).toEqual(['q3']);
 
-    expect(getSrsBadgeInfo({ srsStage: 4, status: 'mastered', count: 4 }, '2026-12-04').isMastered).toBe(
-      true
-    );
+    expect(
+      getSrsBadgeInfo({ srsStage: 4, status: 'mastered', count: 4 }, '2026-12-04').isMastered
+    ).toBe(true);
+  });
+
+  it('scopes notebook and due mistake IDs by active exam when questions are provided', () => {
+    const questions = [
+      { id: 'cat-1', examId: 'cat' },
+      { id: 'xat-1', examId: 'xat' },
+      { id: 'gmat-1', examId: 'gmat' }
+    ];
+    const userData = {
+      bookmarkedQuestions: { 'cat-1': {}, 'xat-1': {} },
+      questionAttempts: { 'gmat-1': { isCorrect: false } },
+      retestAttempts: {}
+    };
+
+    expect(getNotebookQuestionIds(userData)).toEqual(['cat-1', 'xat-1', 'gmat-1']);
+    expect(getNotebookQuestionIds(userData, { examId: 'cat', questions })).toEqual(['cat-1']);
+    expect(getDueMistakeIds(userData, '2026-12-04', { examId: 'xat', questions })).toEqual([
+      'xat-1'
+    ]);
+    expect(getDueMistakeIds(userData, '2026-12-04', { examId: 'gmat', questions })).toEqual([
+      'gmat-1'
+    ]);
   });
 });

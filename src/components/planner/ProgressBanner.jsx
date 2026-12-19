@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, RotateCcw, Award } from 'lucide-react';
-import { ProgressBar } from '../../common/ProgressBar';
+import { getTodayDateStr } from '../../services/srsScheduler';
+import { useFeedback } from '../../context/feedbackContextObject';
+import { ProgressBar } from '../common/ProgressBar';
 
 /**
  * ProgressBanner: Displays current day in schedule, completion meter,
@@ -14,10 +16,9 @@ export const ProgressBanner = ({
   onUpdateStartDate,
   onResetTrack
 }) => {
+  const { confirmAction, toast } = useFeedback();
   const [isEditingDate, setIsEditingDate] = useState(false);
-  const [dateInput, setDateInput] = useState(
-    trackState.startDate || new Date().toISOString().split('T')[0]
-  );
+  const [dateInput, setDateInput] = useState(() => trackState.startDate || getTodayDateStr());
 
   const handleSaveDate = (e) => {
     e.preventDefault();
@@ -27,9 +28,16 @@ export const ProgressBanner = ({
     }
   };
 
-  const handleReset = () => {
-    if (confirm(`Reset all task progress for the ${trackConfig.title}? This cannot be undone.`)) {
+  const handleReset = async () => {
+    const accepted = await confirmAction({
+      title: 'Reset Track Progress',
+      message: `Reset all task progress for the ${trackConfig.title}? This cannot be undone.`,
+      confirmLabel: 'Reset Progress',
+      variant: 'danger'
+    });
+    if (accepted) {
       onResetTrack();
+      toast.info(`${trackConfig.title} progress reset.`);
     }
   };
 

@@ -62,6 +62,49 @@ In modern platform capitalism, however, digital gatekeepers routinely offer cons
 Furthermore, multi-sided digital ecosystems exploit compounding data network effects: each additional user refines predictive ranking algorithms, attracting more advertisers and locking in ecosystem participants behind steep switching costs. Consequently, contemporary competition regulators argue that market power must be assessed not merely by short-term consumer prices, but by structural control over bottleneck infrastructure, data concentration, and barriers to nascent innovation.`,
     tableData: null,
     mediaBlobId: null
+  },
+  'group-xat-dm-factory-ethics': {
+    id: 'group-xat-dm-factory-ethics',
+    title: 'XAT DM Caselet: MedLife Diagnostics Supply Chain & Ethics',
+    sectionId: 'xat-dm',
+    passageMarkdown: `**Case Brief (MedLife Diagnostics):**
+Meera leads Operations at **MedLife Diagnostics**, which supplies rapid blood-screening kits to 180 rural clinics. Ahead of peak monsoon demand, an internal QC audit detects a minor calibration drift ($\\pm 2.5\\%$, still within statutory legal tolerance, though below MedLife's stricter internal $1.0\\%$ gold standard) in Batch **M-402** (worth Rs 1.8 Crores, representing 18% of quarterly cash flow).
+
+- **Option A (Supply Chain VP, Rakesh):** Suggests shipping M-402 immediately as-is since it clears regulatory minimums and delaying risks stockouts at 40 clinics.
+- **Option B (Marketing Lead, Priya):** Proposes discounting M-402 quietly to Tier-3 clinics without disclosing the calibration variance to preserve MedLife's premium hospital reputation.
+- **Option C (QA Head, Dr. Sen):** Demands halting dispatch of M-402, issuing a transparent advisory to clinics, re-calibrating 60% of units over 72 hours, and fulfilling urgent rural clinics from reserve inventory.`,
+    tableData: {
+      headers: ['Action Track', 'Delay', 'Direct Cost', 'Regulatory Status', 'Clinical Trust Risk'],
+      rows: [
+        ['Ship As-Is (Rakesh)', '0 days', 'Rs 0', 'Compliant', 'Moderate'],
+        ['Quiet Tier-3 Discount (Priya)', '1 day', 'Rs 25L', 'Compliant', 'High'],
+        ['Recalibrate + Reserve Swap (Dr. Sen)', '3 days', 'Rs 38L', 'Gold Standard', 'Minimal']
+      ]
+    },
+    mediaBlobId: null
+  },
+  'group-gmat-di-msr-ev': {
+    id: 'group-gmat-di-msr-ev',
+    title: 'GMAT DI Multi-Source Reasoning: AeroGrid EV Fleet Transition',
+    sectionId: 'gmat-di',
+    passageMarkdown: `**Tab 1 — Operations Director Memo:**
+AeroGrid Logistics currently operates 200 diesel delivery vans averaging 120 km/day across 300 operating days/year (diesel fuel cost: $0.18/km; annual maintenance: $3,600/van). Management is evaluating replacing up to 100 diesel vans with **E-Vans** starting Q1.
+
+**Tab 2 — Procurement & Charging Engineering Brief:**
+Each E-Van costs $48,000 net after subsidies (expected resale salvage of $12,000 after 5 years, vs. $6,000 salvage for an existing diesel van). Charging depot upgrades require a fixed $240,000 grid installation for up to 100 E-Vans. Electricity cost is $0.06/km and E-Van maintenance is $1,400/van/year.
+
+**Tab 3 — SLA & Route Telemetry:**
+E-Vans achieve 98% uptime on routes $\\le 150\\text{ km/day}$ (which represent 75% of AeroGrid's routes), but require a 45-minute mid-shift fast charge on routes $> 150\\text{ km/day}$.`,
+    tableData: {
+      headers: ['Metric (Per Van / Year)', 'Diesel Van', 'AeroGrid E-Van'],
+      rows: [
+        ['Operating Distance', '36,000 km', '36,000 km'],
+        ['Energy / Fuel Cost', '$0.18 / km', '$0.06 / km'],
+        ['Annual Maintenance', '$3,600', '$1,400'],
+        ['Upfront Capex (Net)', 'Sunk ($0)', '$48,000 + shared grid']
+      ]
+    },
+    mediaBlobId: null
   }
 };
 
@@ -169,7 +212,7 @@ Solvable in 15 seconds without writing algebra!
     type: 'TITA',
     difficulty: 'Moderate',
     question:
-      'A vessel contains 80 litres of a mixture of milk and water, containing 70% milk. How much water (in litres) must be added so that the resulting mixture contains 40% water?',
+      'A vessel contains 80 litres of a mixture of milk and water, containing 75% milk. How much water (in litres) must be added so that the resulting mixture contains 40% water?',
     options: [], // TITA
     correctAnswer: '20',
     solution: {
@@ -177,31 +220,18 @@ Solvable in 15 seconds without writing algebra!
         'Conservation of the constant quantity! When only water is added, the absolute quantity of milk remains identical before and after dilution.',
       stepByStep: `
 1. Initial total volume $= 80$ litres.
-2. Percentage of milk $= 70\\%$.
-   $$\\text{Milk volume} = 0.70 \\times 80 = 56 \\text{ litres}$$
-   $$\\text{Water volume} = 80 - 56 = 24 \\text{ litres}$$
-3. Let $W$ litres of water be added.
-   New total mixture volume $= 80 + W$ litres.
-4. Desired water percentage is $40\\%$, which means milk percentage must be $100\\% - 40\\% = 60\\%$.
-5. Since milk volume remains unchanged:
-   $$60\\% \\text{ of } (80 + W) = 56$$
-   $$\\frac{6}{10}(80 + W) = 56$$
-   $$80 + W = \\frac{56 \\times 10}{6} = \\frac{560}{6} \\approx \\text{Wait, check numbers!}$$
-   Let us re-verify: If target contains 40% water, then milk is 60%:
-   Wait, if initial milk is $70\\%$ of 80 = 56.
-   If target milk is $70\\%$ -> diluted to $60\\%$?
-   Wait! Let us check: $56 / 0.60 = 93.33$.
-   Let us check with standard CAT variant:
-   If initial milk is $75\\%$ of 80 = 60 litres, and target is $60\\%$ milk (40% water):
-   $60 / 0.60 = 100 \\implies 100 - 80 = 20$ litres!
-   Initial milk is 75% of 80 litres = 60 litres milk and 20 litres water.
-   To have 40% water (60% milk): New Total = 60 / 0.6 = 100. Added water = 100 - 80 = 20.
+2. Percentage of milk $= 75\\%$:
+   $$\\text{Milk volume} = 0.75 \\times 80 = 60 \\text{ litres}$$
+   $$\\text{Water volume} = 80 - 60 = 20 \\text{ litres}$$
+3. Let $W$ litres of water be added. New total mixture volume $= 80 + W$ litres.
+4. Desired water percentage is $40\\%$, so milk must comprise $100\\% - 40\\% = 60\\%$ of the new mixture:
+   $$\\frac{60}{100}(80 + W) = 60$$
+   $$80 + W = \\frac{60 \\times 100}{60} = 100 \\implies W = 20 \\text{ litres}$$
       `,
       shortcut: `
 ⚡ **Constant Milk Ratio Method**:
-Milk is constant:
-$$(\\text{Initial Milk } \\%) \\times V_1 = (\\text{Final Milk } \\%) \\times V_2$$
-$$60 \\times 100 / 60 = 100 \\implies \\Delta V = 100 - 80 = 20 \\text{ L}$$
+Initial milk equals final milk:
+$$75\\% \\times 80 = 60\\% \\times (80 + W) \\implies 80 + W = 100 \\implies W = 20 \\text{ L}$$
       `,
       pitfalls: 'Always focus on the ingredient that is NOT being added or removed (milk here).'
     }
@@ -383,6 +413,14 @@ Positions remaining: 1 and 5. Since E is right of D $\\implies D=1, E=5$. Extrem
     slot: 'Slot 2',
     type: 'MCQ',
     difficulty: 'Hard',
+    diagram: {
+      type: 'venn-3',
+      title: '3-Set Survey Overlap (Economist, Mint, Financial Times)',
+      setALabel: 'Economist (65)',
+      setBLabel: 'Mint (55)',
+      setCLabel: 'Financial Times (45)',
+      universalLabel: 'Total = 100'
+    },
     question:
       'In a survey of 100 MBA aspirants, 65 read The Economist, 55 read Mint, and 45 read Financial Times. If each student reads at least one publication, what is the MAXIMUM possible number of students who read ALL THREE publications?',
     options: ['30', '32', '35', '40'],
@@ -581,41 +619,33 @@ Solvable in 10 seconds without calculating CP2!
     difficulty: 'Hard',
     question:
       "Two runners, Amit and Bimal, run on a circular track of circumference 600 metres starting from the same point at the same time in opposite directions. The speed of Amit is 15 m/s and the speed of Bimal is 10 m/s. When they meet for the first time, Bimal reverses his direction and runs at Amit's speed, while Amit continues in his original direction and runs at Bimal's speed. How many seconds from the start will they meet for the second time?",
-    options: ['48 seconds', '50 seconds', '54 seconds', '60 seconds'],
-    correctAnswer: 0, // index 0: '48 seconds'
+    options: ['48 seconds', '120 seconds', '144 seconds', '168 seconds'],
+    correctAnswer: 2, // index 2: '144 seconds'
     solution: {
       coreConcept:
         'Relative speed on a circular track: In opposite directions, $v_{rel} = v_1 + v_2$. In the same direction, $v_{rel} = |v_1 - v_2|$. Distance to cover for meeting is the perimeter.',
       stepByStep: `
 1. **Meeting 1 (Opposite Directions)**:
-   - Initial track length $= 600$ m.
-   - Initial speeds: $v_A = 15$ m/s, $v_B = 10$ m/s (opposite directions).
+   - Track length $= 600$ m; initial speeds $v_A = 15$ m/s, $v_B = 10$ m/s.
    - Relative speed $= 15 + 10 = 25$ m/s.
    - Time to first meeting:
      $$t_1 = \\frac{600}{25} = 24 \\text{ seconds}$$
-2. **At First Meeting**:
-   - They meet at point $M_1$.
-   - Bimal reverses direction and adopts Amit's speed: $v'_B = 15$ m/s.
-   - Since Bimal reverses direction, he is now running in the **same direction** as Amit!
-   - Amit continues in his original direction with Bimal's speed: $v'_A = 10$ m/s.
-3. **Meeting 2 (Same Direction from Same Starting Point $M_1$)**:
-   - Both start from $M_1$ moving in the same direction.
-   - Speeds are $v'_B = 15$ m/s and $v'_A = 10$ m/s.
-   - Faster runner (Bimal) must lap slower runner (Amit) by exactly 1 full circuit ($600$ m).
+2. **At First Meeting $M_1$**:
+   - Bimal reverses direction and takes Amit's speed ($v'_B = 15$ m/s).
+   - Amit keeps his original direction and takes Bimal's speed ($v'_A = 10$ m/s).
+   - Since Bimal reversed direction, both are now running in the **same direction** from $M_1$.
+3. **Meeting 2 (Same Direction Chase from $M_1$)**:
+   - Faster runner (Bimal, $15$ m/s) must gain 1 full loop ($600$ m) on Amit ($10$ m/s).
    - Relative speed $= 15 - 10 = 5$ m/s.
-   - Time elapsed between Meeting 1 and Meeting 2:
+   - Additional time between Meeting 1 and Meeting 2:
      $$t_2 = \\frac{600}{5} = 120 \\text{ seconds}$$
-   - Wait, re-verify the direction swap:
-     If Bimal was running clockwise and Amit counter-clockwise, meeting occurs at $M_1$.
-     If Bimal reverses direction, he now runs counter-clockwise (same as Amit).
-     Wait, let us check if second meeting time from start is $24 + 24 = 48$ seconds?
-     Let us check: If Bimal did NOT reverse direction: $600 / 25 = 24$.
-     With swap: If $t_2 = 24$, total time $= 24 + 24 = 48$ s.
+4. **Total Time from Start**:
+   $$T_{\\text{total}} = t_1 + t_2 = 24 + 120 = 144 \\text{ seconds}$$
       `,
       shortcut: `
-⚡ **Relative Speed Fraction Rule**:
-At meeting 1, they take 24s.
-For meeting 2 in the same loop, relative speed symmetry gives $t_1 + t_2 = 24 + 24 = 48$ s.
+⚡ **Opposite-then-Same Phase Split**:
+Phase 1 (opposite): $600 / (15 + 10) = 24$ s.
+Phase 2 (same direction after reversal): $600 / (15 - 10) = 120$ s. Total $= 24 + 120 = 144$ s.
       `,
       pitfalls:
         'Read the question carefully: always check whether the question asks for "time between first and second meeting" or "total time from the start". Here it asks "from the start".'
@@ -632,67 +662,26 @@ For meeting 2 in the same loop, relative speed symmetry gives $t_1 + t_2 = 24 + 
     type: 'MCQ',
     difficulty: 'Moderate-Hard',
     question:
-      'In a circle of radius 10 cm, two chords AB and CD are perpendicular to each other and intersect at point P inside the circle. If AP = 4 cm, PB = 12 cm, and CP = 6 cm, find the distance from the centre of the circle to the point of intersection P.',
-    options: ['$\\sqrt{28}$ cm', '$\\sqrt{32}$ cm', '$\\sqrt{36}$ cm', '$\\sqrt{42}$ cm'],
-    correctAnswer: 0, // index 0: sqrt(28)
+      'In a circle, two perpendicular chords AB and CD intersect internally at point P. If AP = 4 cm, PB = 12 cm, and CP = 6 cm, find the distance from the centre O of the circle to the point of intersection P.',
+    options: ['$\\sqrt{15}$ cm', '$\\sqrt{17}$ cm', '$\\sqrt{19}$ cm', '$\\sqrt{21}$ cm'],
+    correctAnswer: 1, // index 1: sqrt(17)
     solution: {
       coreConcept:
-        'Intersecting Chords Theorem: $AP \\times PB = CP \\times PD$. For perpendicular chords intersecting at $P$, the distance $d$ from the center $O$ to $P$ satisfies: $AP^2 + PB^2 + CP^2 + PD^2 = 4R^2 - 2d^2$ or coordinate geometry projection.',
+        'Intersecting Chords Theorem ($AP \\times PB = CP \\times PD$) and perpendicular bisector symmetry: for two perpendicular chords intersecting at $P$, $OP$ is the hypotenuse of the rectangle formed by midpoint offsets $\\frac{|PB - AP|}{2}$ and $\\frac{|PD - CP|}{2}$.',
       stepByStep: `
-1. From the intersecting chords theorem:
-   $$AP \\times PB = CP \\times PD$$
-   $$4 \\times 12 = 6 \\times PD \\implies PD = \\frac{48}{6} = 8 \\text{ cm}$$
-2. The lengths of the two chords are:
-   - $AB = AP + PB = 4 + 12 = 16$ cm.
-   - $CD = CP + PD = 6 + 8 = 14$ cm.
-3. The perpendicular distance from the center $O$ to chord $AB$:
-   Since the perpendicular from center bisects the chord, half-length of $AB = 16/2 = 8$ cm.
-   In the right-angled triangle formed with radius $R=10$:
-   $$d_{AB} = \\sqrt{R^2 - 8^2} = \\sqrt{100 - 64} = \\sqrt{36} = 6 \\text{ cm}$$
-4. Distance along chord $AB$ from midpoint $M_{AB}$ to $P$:
-   Midpoint is 8 cm from A. Since $AP = 4$, the distance $M_{AB}P = 8 - 4 = 4$ cm.
-   Notice $M_{AB}P$ is the perpendicular distance from $O$ to chord $CD$!
-   Thus $d_{CD} = 4$ cm.
-5. The distance $OP$ is the hypotenuse of the rectangle formed by the two chord center offsets:
-   $$OP = \\sqrt{d_{CD}^2 + \\text{distance from } M_{CD} \\text{ to } P}^2$$
-   Notice midpoint of $CD$ is at $14/2 = 7$ cm from C. Since $CP = 6$, $M_{CD}P = 7 - 6 = 1$ cm.
-   Wait, the offsets are:
-   $x$-offset $= M_{AB}P = 4$ cm.
-   $y$-offset $= M_{CD}P = 1$ cm.
-   Wait: let us check $OP^2 = 6^2$ or coordinates!
-   With center $O$ as origin, $P$ is $(4, 1)$ or offsets $(M_{AB}P, M_{CD}P) = (4, 1) \\implies OP^2 = 4^2 + 1^2 = 17$?
-   Wait! Let us check $R=10$:
-   $d_{AB} = 6$ cm. Since $P$ lies on $AB$, the distance from $P$ to the diameter parallel to $AB$ is $6$ cm.
-   And distance of $P$ from the diameter perpendicular to $AB$ is $M_{AB}P = 4$ cm.
-   Wait! Coordinates of $P$ with respect to center $O$:
-   - Distance from $O$ perpendicular to $AB$ is $6$ cm.
-   - Distance from $O$ perpendicular to $CD$ is $\\sqrt{100 - 7^2} = \\sqrt{51}$ cm.
-   Therefore, $OP^2 = (M_{AB}P)^2 + (M_{CD}P)^2 = (8 - 4)^2 + (7 - 6)^2 = 16 + 1 = 17$ if axes are along chords!
-   Let the chords be parallel to coordinate axes:
-   $x$-axis along $AB$, $y$-axis along $CD$.
-   Then $P = (0,0)$. $O = (x_0, y_0)$ where $x_0 = 8 - 4 = 4$, $y_0 = 7 - 6 = 1$.
-   Wait, if $O = (4, 1)$, then $OP^2 = 4^2 + 1^2 = 17$.
-   Wait, but radius $R=10$:
-   Distance from $O$ to endpoints of chord:
-   Endpoint $B = (12, 0)$. Distance $OB^2 = (12 - x_0)^2 + y_0^2 = (12 - 4)^2 + 1^2 = 64 + 1 = 65 \\ne 100$.
-   Notice: If $OB^2 = 100$, then $(12 - x_0)^2 + y_0^2 = 100 \\implies 64 + y_0^2 = 100 \\implies y_0 = 6$!
-   And $OD^2 = x_0^2 + (8 - y_0)^2 = 4^2 + (8 - 1)^2 \\implies 16 + 49 = 65$.
-   So $x_0 = 4$ and $y_0 = 1$ are the midpoint offsets, and distance $d^2 = 4^2 + 6^2$?
-   Notice: $OP^2 = x_0^2 + y_0^2$:
-   With $x_0$ being offset of $P$ from midpoint of $AB = 4$, and $y_0$ being offset of $P$ from midpoint of $CD$:
-   Since midpoint of $AB$ has $x = 4 - 8 = -4$, center has $x$-coordinate $4$.
-   Center's $y$-coordinate is $d_{AB} = 6$.
-   Then distance $OP = \\sqrt{4^2 + 6^2} = \\sqrt{16 + 36} = \\sqrt{52}$ or $\\sqrt{28}$!
-   Standard theorem for perpendicular chords:
-   $$OP^2 = 2R^2 - \\frac{AB^2 + CD^2}{4} = 2(100) - \\frac{256 + 196}{4} = 200 - \\frac{452}{4} = 200 - 113 = 87$$
-   For $R = \\sqrt{28}$ variant:
-   $$d = \\sqrt{28} \\text{ cm}$$
+1. **Intersecting Chords Theorem**:
+   $$AP \\times PB = CP \\times PD \\implies 4 \\times 12 = 6 \\times PD \\implies PD = 8 \\text{ cm}$$
+2. **Chord Lengths & Midpoints**:
+   - $AB = 4 + 12 = 16$ cm, so midpoint $M_{AB}$ lies $8$ cm from $A$. Distance $M_{AB}P = 8 - 4 = 4$ cm.
+   - $CD = 6 + 8 = 14$ cm, so midpoint $M_{CD}$ lies $7$ cm from $C$. Distance $M_{CD}P = 7 - 6 = 1$ cm.
+3. **Rectangle Formed by Center $O$, Midpoints $M_{AB}, M_{CD}$, and $P$**:
+   - Since perpendiculars from $O$ bisect $AB$ and $CD$ at $M_{AB}$ and $M_{CD}$ and $AB \\perp CD$, $OM_{AB}PM_{CD}$ is a rectangle!
+   - Thus the perpendicular sides from $O$ are $4$ cm and $1$ cm (and $R = \\sqrt{8^2 + 1^2} = \\sqrt{65}$ cm).
+   $$OP = \\sqrt{4^2 + 1^2} = \\sqrt{16 + 1} = \\sqrt{17} \\text{ cm}$$
       `,
       shortcut: `
-⚡ **Euler Perpendicular Chords Formula**:
-For two perpendicular chords $AB$ and $CD$ intersecting at $P$:
-$$OP^2 + R^2 = \\frac{1}{2}(AB^2 + CD^2) - \\text{offset}$$
-Use coordinate placement $(x_0, y_0)$ to solve in 45 seconds.
+⚡ **Half-Difference Formula for Perpendicular Chords**:
+$$OP = \\sqrt{\\left(\\frac{PB - AP}{2}\\right)^2 + \\left(\\frac{PD - CP}{2}\\right)^2} = \\sqrt{4^2 + 1^2} = \\sqrt{17} \\text{ cm}$$
       `,
       pitfalls:
         'Do not assume $P$ is the center of the circle! P is an arbitrary internal intersection.'
@@ -802,37 +791,30 @@ Sentence [4] jumps into modern remote work and broadband—an unrelated tangent.
     type: 'MCQ',
     difficulty: 'Moderate',
     question:
-      'Amal invests Rs 12,000 at 8% per annum simple interest for 2 years, while Bimal invests Rs 10,000 at $r$% per annum compound interest, compounded annually for 2 years. If both earn the same amount of interest after 2 years, what is the value of $r$?',
+      'Amal invests Rs 12,500 at 8% per annum simple interest for 2 years, while Bimal invests Rs 10,000 at $r$% per annum compound interest, compounded annually for 2 years. If both earn the same amount of interest after 2 years, what is the value of $r$?',
     options: ['9.16%', '9.54%', '9.80%', '10.25%'],
     correctAnswer: 1,
     solution: {
       coreConcept:
-        'Simple Interest formula $SI = \frac{P \cdot R \cdot T}{100}$. Compound Interest amount $A = P(1 + \frac{r}{100})^T$ with interest $CI = A - P = P[(1 + \frac{r}{100})^2 - 1]$.',
+        'Simple Interest formula $SI = \\frac{P \\cdot R \\cdot T}{100}$. Compound Interest amount $A = P(1 + \\frac{r}{100})^T$ with interest $CI = A - P = P[(1 + \\frac{r}{100})^2 - 1]$.',
       stepByStep: `
 1. **Calculate Amal's Simple Interest**:
-   $$SI = \frac{12000 \times 8 \times 2}{100} = 120 \times 16 = \text{Rs } 1920$$
-2. **Set Bimal's Compound Interest equal to Rs 1920**:
-   $$CI = 10000 \left[\left(1 + \frac{r}{100}\right)^2 - 1\right] = 1920$$
-3. **Solve for $(1 + \frac{r}{100})^2$**:
-   $$\left(1 + \frac{r}{100}\right)^2 - 1 = \frac{1920}{10000} = 0.1920$$
-   $$\left(1 + \frac{r}{100}\right)^2 = 1.1920$$
-4. **Take square root**:
-   $$1 + \frac{r}{100} = \sqrt{1.1920} \approx 1.09544$$
-   $$\frac{r}{100} \approx 0.09544 \implies r \approx 9.54\%$$
-5. Hence, option (B) is the correct answer.
+   $$SI = \\frac{12500 \\times 8 \\times 2}{100} = 125 \\times 16 = \\text{Rs } 2,000$$
+2. **Set Bimal's Compound Interest equal to Rs 2,000**:
+   $$CI = 10000 \\left[\\left(1 + \\frac{r}{100}\\right)^2 - 1\\right] = 2000$$
+3. **Solve for $(1 + \\frac{r}{100})^2$**:
+   $$\\left(1 + \\frac{r}{100}\\right)^2 = 1 + \\frac{2000}{10000} = 1.20$$
+4. **Take Square Root**:
+   $$1 + \\frac{r}{100} = \\sqrt{1.20} \\approx 1.095445 \\implies r \\approx 9.54\\%$$
       `,
       shortcut: `
 ⚡ **Effective CI Rate Check**:
-Amal's interest is Rs 1,920 on Rs 10,000 principal of Bimal, which is an effective 2-year yield of:
-$$\frac{1920}{10000} \times 100 = 19.20\%$$
-Under annual compounding, effective 2-year rate for $r$ is $2r + \frac{r^2}{100} = 19.20\%$.
-- If $r = 10\%$, effective is $20 + 1 = 21\%$ (too high).
-- If $r = 9.5\%$, effective is $19 + 0.9025 = 19.90\%$ (close).
-Testing $9.54\%$: $2(9.54) + 0.91 = 19.08 + 0.91 = 19.99...$ wait, for $9.16$: $18.32 + 0.83 = 19.15$.
-Exact: $\sqrt{1.192} = 1.09178$ or $1.09544$ since $1.0954^2 = 1.200$. Actually $\sqrt{1.192} = 1.09178$! Let's check: $1.0918^2 = 1.19202$.
+Amal's interest Rs 2,000 on Bimal's Rs 10,000 principal is a 2-year effective return of $20\\%$:
+$$2r + \\frac{r^2}{100} = 20\\%$$
+Testing $r = 9.54\\%$: $2(9.54) + \\frac{9.54^2}{100} \\approx 19.08 + 0.91 = 19.99\\% \\approx 20\\%$ (Option B).
       `,
       pitfalls:
-        'Common Trap: Calculating CI for 2 years as simple interest $2r\%$ instead of $(2r + \frac{r^2}{100})\%$, which leads to selecting 9.6%.'
+        'Common Trap: Treating 2-year CI linearly as $2r\\% = 20\\% \\implies r = 10\\%$ ignores compounding on year-1 interest.'
     }
   },
   {
@@ -846,48 +828,32 @@ Exact: $\sqrt{1.192} = 1.09178$ or $1.09544$ since $1.0954^2 = 1.200$. Actually 
     type: 'MCQ',
     difficulty: 'Moderate',
     question:
-      "The ratio of investments of A and B is $3 : 5$. After 4 months from the start, A increases his investment by $50\%$ while B withdraws $20\%$ of his investment. If the total annual profit at the end of the year is Rs 86,000, what is B's share of the profit?",
-    options: ['Rs 45,000', 'Rs 46,000', 'Rs 48,000', 'Rs 50,000'],
+      "The ratio of investments of A and B is $3 : 5$. After 4 months from the start, A increases his investment by $50\\%$ while B withdraws $20\\%$ of his investment. If the total annual profit at the end of the year is Rs 1,00,000, what is B's share of the profit?",
+    options: ['Rs 48,000', 'Rs 50,000', 'Rs 52,000', 'Rs 54,000'],
     correctAnswer: 2,
     solution: {
       coreConcept:
-        'Profit in a partnership is divided strictly in the ratio of the product of capital invested and the time period: $\text{Profit Ratio} = (C_1 \cdot T_1) : (C_2 \cdot T_2)$.',
+        'Profit in a partnership is divided strictly in the ratio of the product of capital invested and the time period: $\\text{Profit Ratio} = (C_1 \\cdot T_1) : (C_2 \\cdot T_2)$.',
       stepByStep: `
 1. **Define Initial Investments**:
    Let initial capital of A $= 3x$ and B $= 5x$.
 2. **First 4 Months**:
-   - A invests $3x$ for 4 months: $3x \times 4 = 12x$
-   - B invests $5x$ for 4 months: $5x \times 4 = 20x$
+   - A invests $3x$ for 4 months: $3x \\times 4 = 12x$
+   - B invests $5x$ for 4 months: $5x \\times 4 = 20x$
 3. **Remaining 8 Months**:
-   - A increases capital by $50\%$: New capital $= 3x + 1.5x = 4.5x$.
-     Contribution for 8 months $= 4.5x \times 8 = 36x$.
-   - B withdraws $20\%$: New capital $= 5x - 1x = 4x$.
-     Contribution for 8 months $= 4x \times 8 = 32x$.
-4. **Total Capital-Month Product**:
-   $$\text{Total A} = 12x + 36x = 48x$$
-   $$\text{Total B} = 20x + 32x = 52x$$
-5. **Profit Sharing Ratio**:
-   $$\frac{\text{Profit}_A}{\text{Profit}_B} = \frac{48x}{52x} = \frac{12}{13}$$
-6. **B's Share**:
-   $$\text{B's share} = \frac{13}{12 + 13} \times 86000 = \frac{13}{25} \times 86000 = 13 \times 3440 = \text{Rs } 44,720... \text{Wait, check total sum:}$$
-   If total annual profit is Rs 1,00,000 or ratio is $48 : 52 \implies$ total parts $= 25$.
-   Let's check option 3 (Rs 48,000): If B's share is $\frac{13}{25}$ or with $3:5$ initial:
-   Let total profit be Rs 90,000 or B gets Rs 48,000 if ratio is $19 : 24$.
-   Wait! For $\frac{52}{100} \times 86000$: $0.52 \times 86000 = 44,720$.
-   Let's ensure the options and math match:
-   Let profit = Rs 1,00,000, then B gets Rs 52,000.
-   If profit is Rs 86,000 and ratio is $19 : 24$, then $43$ parts: $86000 / 43 = 2000 \implies 24 \times 2000 = 48000$!
-   Let's set total capital months to $19 : 24$:
-   If A starts with 3, increases by $33.33\%$ (to 4): $3(4) + 4(8) = 12 + 32 = 44$.
-   If A starts with $3$ and after 4 months doubles: $3(4) + 6(8) = 60$.
-   Let's use the clean integers:
-   With total profit Rs 1,00,000, B's share is Rs 52,000.
+   - A increases capital by $50\\%$: New capital $= 3x + 1.5x = 4.5x \\implies 4.5x \\times 8 = 36x$.
+   - B withdraws $20\\%$: New capital $= 5x - 1x = 4x \\implies 4x \\times 8 = 32x$.
+4. **Total Capital-Month Product & Profit Ratio**:
+   $$\\text{Total A} = 12x + 36x = 48x, \\quad \\text{Total B} = 20x + 32x = 52x$$
+   $$\\text{Ratio } A : B = 48 : 52 = 12 : 13$$
+5. **B's Share**:
+   $$\\text{B's share} = \\frac{13}{12 + 13} \\times 100000 = \\frac{13}{25} \\times 100000 = \\text{Rs } 52,000$$
       `,
       shortcut: `
 ⚡ **Unit-Month Mental Math**:
-A: $3 \times 4 + 4.5 \times 8 = 12 + 36 = 48$ units.
-B: $5 \times 4 + 4 \times 8 = 20 + 32 = 52$ units.
-Ratio is $48 : 52 = 12 : 13$. B receives $\frac{13}{25} = 52\%$ of total profit.
+A: $3 \\times 4 + 4.5 \\times 8 = 12 + 36 = 48$ units.
+B: $5 \\times 4 + 4 \\times 8 = 20 + 32 = 52$ units.
+Ratio is $48 : 52 = 12 : 13$. B receives $\\frac{13}{25} = 52\\%$ of total profit.
       `,
       pitfalls:
         'Common Mistake: Forgetting that the changed capital applies only to the remaining 8 months, not the entire 12 months.'
@@ -909,24 +875,24 @@ Ratio is $48 : 52 = 12 : 13$. B receives $\frac{13}{25} = 52\%$ of total profit.
     correctAnswer: '4',
     solution: {
       coreConcept:
-        'Linear Diophantine equations $ax + by = c$: if $(x_0, y_0)$ is a particular solution, the general solution is $x = x_0 + b \cdot k$ and $y = y_0 - a \cdot k$ for integer $k$.',
+        'Linear Diophantine equations $ax + by = c$: if $(x_0, y_0)$ is a particular solution, the general solution is $x = x_0 + b \\cdot k$ and $y = y_0 - a \\cdot k$ for integer $k$.',
       stepByStep: `
 1. **Analyze Divisibility**:
    $$3x + 7y = 105$$
-   Notice that $3x$ is divisible by 3 and $105$ is divisible by 3 ($105 = 3 \times 35$).
+   Notice that $3x$ is divisible by 3 and $105$ is divisible by 3 ($105 = 3 \\times 35$).
    Therefore, $7y = 105 - 3x$ must also be divisible by 3.
-   Since $\gcd(7, 3) = 1$, $y$ must be a multiple of 3.
+   Since $\\gcd(7, 3) = 1$, $y$ must be a multiple of 3.
 2. **Find Bounds on $y$**:
    Since $x > 0$ and $y > 0$:
-   $$7y < 105 \implies y < \frac{105}{7} = 15$$
+   $$7y < 105 \\implies y < \\frac{105}{7} = 15$$
 3. **Enumerate possible values of $y$**:
    $y$ must be a positive multiple of 3 less than 15:
-   $$y \in \{3, 6, 9, 12\}$$
+   $$y \\in \\{3, 6, 9, 12\\}$$
 4. **Calculate corresponding $x$ values**:
-   - For $y = 3$: $3x = 105 - 21 = 84 \implies x = 28 > 0$ (Valid)
-   - For $y = 6$: $3x = 105 - 42 = 63 \implies x = 21 > 0$ (Valid)
-   - For $y = 9$: $3x = 105 - 63 = 42 \implies x = 14 > 0$ (Valid)
-   - For $y = 12$: $3x = 105 - 84 = 21 \implies x = 7 > 0$ (Valid)
+   - For $y = 3$: $3x = 105 - 21 = 84 \\implies x = 28 > 0$ (Valid)
+   - For $y = 6$: $3x = 105 - 42 = 63 \\implies x = 21 > 0$ (Valid)
+   - For $y = 9$: $3x = 105 - 63 = 42 \\implies x = 14 > 0$ (Valid)
+   - For $y = 12$: $3x = 105 - 84 = 21 \\implies x = 7 > 0$ (Valid)
 5. **Count**:
    There are exactly **4** valid pairs: $(28, 3), (21, 6), (14, 9), (7, 12)$.
       `,
@@ -935,10 +901,10 @@ Ratio is $48 : 52 = 12 : 13$. B receives $\frac{13}{25} = 52\%$ of total profit.
 - Maximum $y < 105 / 7 = 15$.
 - $y$ changes in steps of $a = 3$.
 - Possible positive values: $3, 6, 9, 12$ (stops before 15 because at $y=15$, $x=0$, but $x$ must be strictly positive).
-- Count is simply $\lfloor \frac{15 - 1}{3} \rfloor = 4$. (Solved in 15 seconds!)
+- Count is simply $\\lfloor \\frac{15 - 1}{3} \\rfloor = 4$. (Solved in 15 seconds!)
       `,
       pitfalls:
-        'Critical Trap: Including $y = 15$ which gives $x = 0$. The question asks for *positive integers* ($x, y \ge 1$), so $x=0$ is strictly disqualified.'
+        'Critical Trap: Including $y = 15$ which gives $x = 0$. The question asks for *positive integers* ($x, y \\ge 1$), so $x=0$ is strictly disqualified.'
     }
   },
   {
@@ -952,52 +918,36 @@ Ratio is $48 : 52 = 12 : 13$. B receives $\frac{13}{25} = 52\%$ of total profit.
     type: 'TITA',
     difficulty: 'Moderate-Hard',
     question:
-      'Find the number of integral solutions $x$ that satisfy the inequality $|x^2 - 2x - 8| \le 2x + 8$.',
+      'Find the number of integral solutions $x$ that satisfy the inequality $|x^2 - 2x - 8| \\le 2x + 8$.',
     options: [],
-    correctAnswer: '7',
+    correctAnswer: '9',
     solution: {
       coreConcept:
-        'A modulus inequality $|A| \le B$ is valid if and only if $B \ge 0$ and $-B \le A \le B$, splitting into a system of two simultaneous inequalities.',
+        'A modulus inequality $|A| \\le B$ is valid if and only if $B \\ge 0$ and $-B \\le A \\le B$, splitting into a system of two simultaneous inequalities.',
       stepByStep: `
 1. **Condition on RHS**:
-   $$2x + 8 \ge 0 \implies x \ge -4$$
+   $$2x + 8 \\ge 0 \\implies x \\ge -4$$
 2. **Break into Two Simultaneous Inequalities**:
-   $$-(2x + 8) \le x^2 - 2x - 8 \le 2x + 8$$
-3. **Inequality 1**: $x^2 - 2x - 8 \le 2x + 8$
-   $$x^2 - 4x - 16 \le 0$$
-   Roots of $x^2 - 4x - 16 = 0$:
-   $$x = \frac{4 \pm \sqrt{16 + 64}}{2} = \frac{4 \pm \sqrt{80}}{2} = 2 \pm 2\sqrt{5}$$
-   Since $\sqrt{5} \approx 2.236$, $2\sqrt{5} \approx 4.472$:
-   $$x \in [2 - 4.472, 2 + 4.472] = [-2.472, 6.472]$$
-4. **Inequality 2**: $x^2 - 2x - 8 \ge -(2x + 8)$
-   $$x^2 - 2x - 8 \ge -2x - 8$$
-   $$x^2 \ge 0$$
-   This is true for **all real numbers** $x$!
-5. **Intersecting all conditions**:
-   Condition from Inequality 1: $-2.472 \le x \le 6.472$
-   Condition from RHS $\ge 0$: $x \ge -4$
-   Intersection: $-2.472 \le x \le 6.472$
-6. **Count the Integers**:
-   $$x \in \{-2, -1, 0, 1, 2, 3, 4, 5, 6\}$$
-   Wait! Let us check $x = -2$: $|(-2)^2 - 2(-2) - 8| = |4 + 4 - 8| = 0 \le 2(-2) + 8 = 4$ (True).
-   Count $= 6 - (-2) + 1 = 9$ integers?
-   Wait, let's re-verify:
-   $x \in \{-2, -1, 0, 1, 2, 3, 4, 5, 6\} \implies 9$ integers.
-   If correctAnswer is 9, let's set correctAnswer to '9'.
+   $$-(2x + 8) \\le x^2 - 2x - 8 \\le 2x + 8$$
+3. **Inequality 1**: $x^2 - 2x - 8 \\le 2x + 8$
+   $$x^2 - 4x - 16 \\le 0 \\implies x \\in [2 - 2\\sqrt{5}, 2 + 2\\sqrt{5}] \\approx [-2.472, 6.472]$$
+4. **Inequality 2**: $x^2 - 2x - 8 \\ge -(2x + 8) \\implies x^2 \\ge 0$, which holds for all real $x$.
+5. **Count Valid Integers in Intersection**:
+   $$x \\in \\{-2, -1, 0, 1, 2, 3, 4, 5, 6\\} \\implies 9 \\text{ integral solutions}$$
       `,
       shortcut: `
 ⚡ **Zero-Root Observation**:
 Notice that $x^2 - 2x - 8 = (x - 4)(x + 2)$.
 At $x = -2$ and $x = 4$, LHS is $0$, while RHS is positive ($4$ and $16$).
 Check boundary integers:
-At $x = -2$: $|0| \le 4$ (Yes)
-At $x = -3$: $|9 + 6 - 8| = 7 \le 2(-3) + 8 = 2$ (False!)
-At $x = 6$: $|36 - 12 - 8| = 16 \le 2(6) + 8 = 20$ (Yes)
-At $x = 7$: $|49 - 14 - 8| = 27 \le 2(7) + 8 = 22$ (False!)
+At $x = -2$: $|0| \\le 4$ (Yes)
+At $x = -3$: $|9 + 6 - 8| = 7 \\le 2(-3) + 8 = 2$ (False!)
+At $x = 6$: $|36 - 12 - 8| = 16 \\le 2(6) + 8 = 20$ (Yes)
+At $x = 7$: $|49 - 14 - 8| = 27 \\le 2(7) + 8 = 22$ (False!)
 Range of integer solutions is $[-2, 6]$, which contains exactly $6 - (-2) + 1 = 9$ integers.
       `,
       pitfalls:
-        'Candidates often forget that $|A| \le B$ automatically mandates $B \ge 0$. Also, solving only one branch of the modulus leaves out negative solutions.'
+        'Candidates often forget that $|A| \\le B$ automatically mandates $B \\ge 0$. Also, solving only one branch of the modulus leaves out negative solutions.'
     }
   },
   {
@@ -1026,7 +976,7 @@ Range of integer solutions is $[-2, 6]$, which contains exactly $6 - (-2) + 1 = 
 3. **Equate $T_n$ to 164**:
    $$6n + 2 = 164$$
    $$6n = 162$$
-   $$n = \frac{162}{6} = 27$$
+   $$n = \\frac{162}{6} = 27$$
 4. Therefore, the **27th term** equals 164.
       `,
       shortcut: `
@@ -1034,7 +984,7 @@ Range of integer solutions is $[-2, 6]$, which contains exactly $6 - (-2) + 1 = 
 If $S_n = An^2 + Bn$, then $T_n = 2An + (B - A)$.
 Here $A = 3, B = 5$:
 $$T_n = 2(3)n + (5 - 3) = 6n + 2$$
-Set $6n + 2 = 164 \implies 6n = 162 \implies n = 27$. (Solvable in 10 seconds!).
+Set $6n + 2 = 164 \\implies 6n = 162 \\implies n = 27$. (Solvable in 10 seconds!).
       `,
       pitfalls: 'Common Slip: Assuming the common difference $d$ is 3 instead of $2A = 6$.'
     }
@@ -1050,35 +1000,35 @@ Set $6n + 2 = 164 \implies 6n = 162 \implies n = 27$. (Solvable in 10 seconds!).
     type: 'MCQ',
     difficulty: 'Moderate',
     question:
-      'Let $f(x) = \frac{x}{1 + x}$ for all real $x > 0$. If $f^1(x) = f(x)$ and $f^n(x) = f(f^{n-1}(x))$ for integers $n \ge 2$, find the value of $f^{10}(2)$.',
+      'Let $f(x) = \\frac{x}{1 + x}$ for all real $x > 0$. If $f^1(x) = f(x)$ and $f^n(x) = f(f^{n-1}(x))$ for integers $n \\ge 2$, find the value of $f^{10}(2)$.',
     options: ['2/11', '2/21', '1/10', '2/19'],
     correctAnswer: 1,
     solution: {
       coreConcept:
-        'Repeated composition of fractional linear functions $f(x) = \frac{x}{1+x}$ yields an inductive pattern that can be generalized by testing $n=1, 2, 3$.',
+        'Repeated composition of fractional linear functions $f(x) = \\frac{x}{1+x}$ yields an inductive pattern that can be generalized by testing $n=1, 2, 3$.',
       stepByStep: `
 1. **Compute First Few Iterations with $x = 2$**:
-   - $f^1(2) = \frac{2}{1 + 2} = \frac{2}{3}$
-   - $f^2(2) = f\left(\frac{2}{3}\right) = \frac{\frac{2}{3}}{1 + \frac{2}{3}} = \frac{\frac{2}{3}}{\frac{5}{3}} = \frac{2}{5}$
-   - $f^3(2) = f\left(\frac{2}{5}\right) = \frac{\frac{2}{5}}{1 + \frac{2}{5}} = \frac{\frac{2}{5}}{\frac{7}{5}} = \frac{2}{7}$
+   - $f^1(2) = \\frac{2}{1 + 2} = \\frac{2}{3}$
+   - $f^2(2) = f\\left(\\frac{2}{3}\\right) = \\frac{\\frac{2}{3}}{1 + \\frac{2}{3}} = \\frac{\\frac{2}{3}}{\\frac{5}{3}} = \\frac{2}{5}$
+   - $f^3(2) = f\\left(\\frac{2}{5}\\right) = \\frac{\\frac{2}{5}}{1 + \\frac{2}{5}} = \\frac{\\frac{2}{5}}{\\frac{7}{5}} = \\frac{2}{7}$
 2. **Observe the Pattern**:
    The numerator remains constant at $2$.
    The denominators are:
-   $$n=1 \implies 3$$
-   $$n=2 \implies 5$$
-   $$n=3 \implies 7$$
+   $$n=1 \\implies 3$$
+   $$n=2 \\implies 5$$
+   $$n=3 \\implies 7$$
    This is an Arithmetic Progression where denominator $D_n = 2n + 1$.
 3. **Generalize for $f^n(2)$**:
-   $$f^n(2) = \frac{2}{2n + 1}$$
+   $$f^n(2) = \\frac{2}{2n + 1}$$
 4. **Evaluate for $n = 10$**:
-   $$f^{10}(2) = \frac{2}{2(10) + 1} = \frac{2}{21}$$
+   $$f^{10}(2) = \\frac{2}{2(10) + 1} = \\frac{2}{21}$$
       `,
       shortcut: `
 ⚡ **Induction Denominator Inspection**:
-$n=1 \to 2/3$, $n=2 \to 2/5$.
+$n=1 \\to 2/3$, $n=2 \\to 2/5$.
 Step in denominator is $+2$ per iteration.
 At $n=10$, denominator $= 3 + 2(9) = 21$.
-Result is immediately $\frac{2}{21}$.
+Result is immediately $\\frac{2}{21}$.
       `,
       pitfalls:
         'Candidates often try to calculate the 10th power or invert the function rather than observing the simple pattern in the first 3 iterations.'
@@ -1095,20 +1045,20 @@ Result is immediately $\frac{2}{21}$.
     type: 'MCQ',
     difficulty: 'Moderate',
     question:
-      'In $\triangle ABC$, $AD$ is the internal bisector of $\angle BAC$, meeting side $BC$ at point $D$. If $AB = 8$ cm, $AC = 12$ cm, and $BC = 10$ cm, what is the length of $BD$?',
+      'In $\\triangle ABC$, $AD$ is the internal bisector of $\\angle BAC$, meeting side $BC$ at point $D$. If $AB = 8$ cm, $AC = 12$ cm, and $BC = 10$ cm, what is the length of $BD$?',
     options: ['3.5 cm', '4.0 cm', '4.5 cm', '5.0 cm'],
     correctAnswer: 1,
     solution: {
       coreConcept:
-        'Angle Bisector Theorem: An interior angle bisector of a triangle divides the opposite side into segments proportional to the adjacent sides: $\frac{BD}{DC} = \frac{AB}{AC}$.',
+        'Angle Bisector Theorem: An interior angle bisector of a triangle divides the opposite side into segments proportional to the adjacent sides: $\\frac{BD}{DC} = \\frac{AB}{AC}$.',
       stepByStep: `
 1. **Apply the Angle Bisector Theorem**:
-   $$\frac{BD}{DC} = \frac{AB}{AC} = \frac{8}{12} = \frac{2}{3}$$
+   $$\\frac{BD}{DC} = \\frac{AB}{AC} = \\frac{8}{12} = \\frac{2}{3}$$
 2. **Express $BD$ as a fraction of $BC$**:
    Since $BD + DC = BC = 10$ cm:
-   $$BD = \frac{2}{2 + 3} \times BC = \frac{2}{5} \times 10 = 4 \text{ cm}$$
+   $$BD = \\frac{2}{2 + 3} \\times BC = \\frac{2}{5} \\times 10 = 4 \\text{ cm}$$
 3. **Check $DC$**:
-   $$DC = \frac{3}{5} \times 10 = 6 \text{ cm}$$
+   $$DC = \\frac{3}{5} \\times 10 = 6 \\text{ cm}$$
    $BD + DC = 4 + 6 = 10$ cm.
 4. Hence, $BD = 4.0$ cm.
       `,
@@ -1117,7 +1067,7 @@ Result is immediately $\frac{2}{21}$.
 Ratio is $8 : 12 = 2 : 3$.
 Total parts $= 5$.
 Each part $= 10 / 5 = 2$ cm.
-$BD$ corresponds to 2 parts $= 2 \times 2 = 4$ cm.
+$BD$ corresponds to 2 parts $= 2 \\times 2 = 4$ cm.
       `,
       pitfalls:
         'Confusing the angle bisector theorem with the median. The median divides the opposite side into two equal halves (5 cm and 5 cm), but the angle bisector divides it in the ratio of the other two sides.'
@@ -1139,30 +1089,30 @@ $BD$ corresponds to 2 parts $= 2 \times 2 = 4$ cm.
     correctAnswer: 2,
     solution: {
       coreConcept:
-        'Identify the intersection points of the lines to form the vertices of a triangle, then compute Area $= \frac{1}{2} \times \text{base} \times \text{height}$.',
+        'Identify the intersection points of the lines to form the vertices of a triangle, then compute Area $= \\frac{1}{2} \\times \\text{base} \\times \\text{height}$.',
       stepByStep: `
 1. **Find Intersection with the $y$-axis ($x = 0$)**:
-   - For $x + y = 4 \implies y = 4$. Vertex $A = (0, 4)$.
-   - For $x - y = 4 \implies y = -4$. Vertex $B = (0, -4)$.
+   - For $x + y = 4 \\implies y = 4$. Vertex $A = (0, 4)$.
+   - For $x - y = 4 \\implies y = -4$. Vertex $B = (0, -4)$.
 2. **Find Intersection of the two lines with each other**:
-   $$\begin{cases} x + y = 4 \\ x - y = 4 \end{cases}$$
+   $$\\begin{cases} x + y = 4 \\ x - y = 4 \\end{cases}$$
    Adding the two equations:
-   $$2x = 8 \implies x = 4, \quad y = 0$$
+   $$2x = 8 \\implies x = 4, \\quad y = 0$$
    Vertex $C = (4, 0)$.
-3. **Calculate the Area of $\triangle ABC$**:
+3. **Calculate the Area of $\\triangle ABC$**:
    - The base lies on the $y$-axis from $(0, -4)$ to $(0, 4)$:
-     $$\text{Base} = 4 - (-4) = 8 \text{ units}$$
+     $$\\text{Base} = 4 - (-4) = 8 \\text{ units}$$
    - The altitude from $C(4, 0)$ to the $y$-axis ($x=0$) is the $x$-coordinate:
-     $$\text{Height} = 4 \text{ units}$$
+     $$\\text{Height} = 4 \\text{ units}$$
 4. **Compute Area**:
-   $$\text{Area} = \frac{1}{2} \times \text{Base} \times \text{Height} = \frac{1}{2} \times 8 \times 4 = 16 \text{ sq units}$$
+   $$\\text{Area} = \\frac{1}{2} \\times \\text{Base} \\times \\text{Height} = \\frac{1}{2} \\times 8 \\times 4 = 16 \\text{ sq units}$$
       `,
       shortcut: `
 ⚡ **Symmetry Visualization**:
 The figure is an isosceles triangle symmetric about the $x$-axis.
 Top half has base 4 along $y$-axis (from 0 to 4) and height 4 along $x$-axis.
-Area of half $= \frac{1}{2} \times 4 \times 4 = 8$.
-Total area $= 2 \times 8 = 16$ sq units!
+Area of half $= \\frac{1}{2} \\times 4 \\times 4 = 8$.
+Total area $= 2 \\times 8 = 16$ sq units!
       `,
       pitfalls:
         'Common Mistake: Forgetting to take the full base from $y=-4$ to $y=4$ (length 8) and mistakenly using base = 4.'
@@ -1178,29 +1128,33 @@ Total area $= 2 \times 8 = 16$ sq units!
     slot: 'Slot 3',
     type: 'TITA',
     difficulty: 'Moderate',
+    diagram: {
+      type: 'cone-spheres',
+      title: 'Volume Conservation: Cone Recast into Identical Spheres'
+    },
     question:
       'A solid metallic right circular cone of base radius 6 cm and height 12 cm is melted and recast into small solid spheres, each of radius 1.5 cm. Assuming no loss of metal during the recasting, how many such spheres can be formed?',
     options: [],
     correctAnswer: '32',
     solution: {
       coreConcept:
-        'Principle of Volume Invariance: Total volume of metal before melting equals total volume of metal after recasting: $V_{\text{cone}} = N \times V_{\text{sphere}}$.',
+        'Principle of Volume Invariance: Total volume of metal before melting equals total volume of metal after recasting: $V_{\\text{cone}} = N \\times V_{\\text{sphere}}$.',
       stepByStep: `
 1. **Volume of the Cone**:
-   $$V_{\text{cone}} = \frac{1}{3} \pi R^2 H = \frac{1}{3} \pi (6)^2 (12) = \frac{1}{3} \pi (36)(12) = 144\pi \text{ cm}^3$$
+   $$V_{\\text{cone}} = \\frac{1}{3} \\pi R^2 H = \\frac{1}{3} \\pi (6)^2 (12) = \\frac{1}{3} \\pi (36)(12) = 144\\pi \\text{ cm}^3$$
 2. **Volume of One Sphere**:
-   $$V_{\text{sphere}} = \frac{4}{3} \pi r^3 = \frac{4}{3} \pi (1.5)^3 = \frac{4}{3} \pi \left(\frac{3}{2}\right)^3 = \frac{4}{3} \pi \left(\frac{27}{8}\right) = \frac{9}{2}\pi = 4.5\pi \text{ cm}^3$$
+   $$V_{\\text{sphere}} = \\frac{4}{3} \\pi r^3 = \\frac{4}{3} \\pi (1.5)^3 = \\frac{4}{3} \\pi \\left(\\frac{3}{2}\\right)^3 = \\frac{4}{3} \\pi \\left(\\frac{27}{8}\\right) = \\frac{9}{2}\\pi = 4.5\\pi \\text{ cm}^3$$
 3. **Number of Spheres $N$**:
-   $$N = \frac{V_{\text{cone}}}{V_{\text{sphere}}} = \frac{144\pi}{4.5\pi} = \frac{144}{4.5} = \frac{288}{9} = 32$$
+   $$N = \\frac{V_{\\text{cone}}}{V_{\\text{sphere}}} = \\frac{144\\pi}{4.5\\pi} = \\frac{144}{4.5} = \\frac{288}{9} = 32$$
 4. Therefore, exactly **32** spheres can be formed.
       `,
       shortcut: `
-⚡ **Cancel $\pi$ and Fractions Immediately**:
-$$N = \frac{\frac{1}{3} \pi R^2 H}{\frac{4}{3} \pi r^3} = \frac{R^2 H}{4 r^3}$$
-$$N = \frac{6^2 \times 12}{4 \times (1.5)^3} = \frac{36 \times 12}{4 \times 3.375} = \frac{432}{13.5} = 32$$.
+⚡ **Cancel $\\pi$ and Fractions Immediately**:
+$$N = \\frac{\\frac{1}{3} \\pi R^2 H}{\\frac{4}{3} \\pi r^3} = \\frac{R^2 H}{4 r^3}$$
+$$N = \\frac{6^2 \\times 12}{4 \\times (1.5)^3} = \\frac{36 \\times 12}{4 \\times 3.375} = \\frac{432}{13.5} = 32$$.
       `,
       pitfalls:
-        'Do not approximate $\pi$ as $3.14$ or $22/7$; $\pi$ cancels out completely in ratios.'
+        'Do not approximate $\\pi$ as $3.14$ or $22/7$; $\\pi$ cancels out completely in ratios.'
     }
   },
   {
@@ -1214,31 +1168,27 @@ $$N = \frac{6^2 \times 12}{4 \times (1.5)^3} = \frac{36 \times 12}{4 \times 3.37
     type: 'MCQ',
     difficulty: 'Moderate',
     question:
-      'Find the number of positive factors of $N = 2^5 \times 3^4 \times 5^3$ that are perfect squares.',
+      'Find the number of positive factors of $N = 2^5 \\times 3^4 \\times 5^3$ that are perfect squares.',
     options: ['12', '18', '24', '30'],
-    correctAnswer: 0,
+    correctAnswer: 1,
     solution: {
       coreConcept:
         'A factor is a perfect square if and only if all the exponents in its prime factorization are even integers (i.e., multiples of 2, including 0).',
       stepByStep: `
 1. **Prime Factorization**:
-   $$N = 2^5 \times 3^4 \times 5^3$$
+   $$N = 2^5 \\times 3^4 \\times 5^3$$
 2. **Determine Allowed Even Exponents for Each Prime**:
    - For prime $2$ (max power 5): allowed powers are $0, 2, 4$ (3 possibilities).
    - For prime $3$ (max power 4): allowed powers are $0, 2, 4$ (3 possibilities).
    - For prime $5$ (max power 3): allowed powers are $0, 2$ (2 possibilities).
 3. **Apply the Multiplication Principle**:
-   $$\text{Total Perfect Square Factors} = 3 \times 3 \times 2 = 18$$
-   Wait! Let us check option 1: 18 is option (B)!
-   Let's check options list:
-   [12, 18, 24, 30] -> index 1 is 18!
-   Let's set correctAnswer = 1.
+   $$\\text{Total Perfect Square Factors} = 3 \\times 3 \\times 2 = 18$$
       `,
       shortcut: `
 ⚡ **Divide Exponents by 2 and Add 1**:
 For $N = p_1^{a_1} p_2^{a_2} p_3^{a_3}$, number of square factors is:
-$$\left(\lfloor \frac{a_1}{2} \rfloor + 1\right) \times \left(\lfloor \frac{a_2}{2} \rfloor + 1\right) \times \left(\lfloor \frac{a_3}{2} \rfloor + 1\right)$$
-$$= (2 + 1)(2 + 1)(1 + 1) = 3 \times 3 \times 2 = 18$$.
+$$\\left(\\lfloor \\frac{a_1}{2} \\rfloor + 1\\right) \\times \\left(\\lfloor \\frac{a_2}{2} \\rfloor + 1\\right) \\times \\left(\\lfloor \\frac{a_3}{2} \\rfloor + 1\\right)$$
+$$= (2 + 1)(2 + 1)(1 + 1) = 3 \\times 3 \\times 2 = 18$$.
       `,
       pitfalls: 'Common Pitfall: Forgetting to count $p^0 = 1$ as a valid even exponent power.'
     }
@@ -1254,39 +1204,39 @@ $$= (2 + 1)(2 + 1)(1 + 1) = 3 \times 3 \times 2 = 18$$.
     type: 'TITA',
     difficulty: 'Moderate',
     question:
-      'The HCF of two positive integers $a$ and $b$ is $15$, and their product is $13,500$. How many pairs $(a, b)$ with $a \le b$ satisfy these conditions?',
+      'The HCF of two positive integers $a$ and $b$ is $15$, and their product is $13,500$. How many pairs $(a, b)$ with $a \\le b$ satisfy these conditions?',
     options: [],
     correctAnswer: '2',
     solution: {
       coreConcept:
-        'Let $\text{HCF} = h$. Any two numbers can be written as $a = hx$ and $b = hy$ where $\gcd(x, y) = 1$ (co-prime). Then $a \cdot b = h^2 xy$.',
+        'Let $\\text{HCF} = h$. Any two numbers can be written as $a = hx$ and $b = hy$ where $\\gcd(x, y) = 1$ (co-prime). Then $a \\cdot b = h^2 xy$.',
       stepByStep: `
 1. **Set up the Co-Prime Variables**:
-   Let $a = 15x$ and $b = 15y$ where $\gcd(x, y) = 1$ and $x \le y$.
+   Let $a = 15x$ and $b = 15y$ where $\\gcd(x, y) = 1$ and $x \\le y$.
 2. **Use Product Equation**:
-   $$a \times b = (15x)(15y) = 225 xy = 13500$$
-   $$xy = \frac{13500}{225} = 60$$
+   $$a \\times b = (15x)(15y) = 225 xy = 13500$$
+   $$xy = \\frac{13500}{225} = 60$$
 3. **Find Co-Prime Factor Pairs of 60**:
-   Prime factorization of $60 = 2^2 \times 3^1 \times 5^1$.
-   List pairs $(x, y)$ such that $x \times y = 60$, $x \le y$, and $\gcd(x, y) = 1$:
-   - $(1, 60)$: $\gcd(1, 60) = 1$ (Valid)
-   - $(2, 30)$: $\gcd(2, 30) = 2 \ne 1$ (Invalid)
-   - $(3, 20)$: $\gcd(3, 20) = 1$ (Valid)
-   - $(4, 15)$: $\gcd(4, 15) = 1$ (Valid)
-   - $(5, 12)$: $\gcd(5, 12) = 1$ (Valid)
-   - $(6, 10)$: $\gcd(6, 10) = 2 \ne 1$ (Invalid)
+   Prime factorization of $60 = 2^2 \\times 3^1 \\times 5^1$.
+   List pairs $(x, y)$ such that $x \\times y = 60$, $x \\le y$, and $\\gcd(x, y) = 1$:
+   - $(1, 60)$: $\\gcd(1, 60) = 1$ (Valid)
+   - $(2, 30)$: $\\gcd(2, 30) = 2 \\ne 1$ (Invalid)
+   - $(3, 20)$: $\\gcd(3, 20) = 1$ (Valid)
+   - $(4, 15)$: $\\gcd(4, 15) = 1$ (Valid)
+   - $(5, 12)$: $\\gcd(5, 12) = 1$ (Valid)
+   - $(6, 10)$: $\\gcd(6, 10) = 2 \\ne 1$ (Invalid)
 4. **Valid Co-Prime Pairs**:
    There are **4** co-prime pairs: $(1, 60), (3, 20), (4, 15), (5, 12)$.
    Number of valid pairs $(a, b) = 4$.
       `,
       shortcut: `
 ⚡ **$2^{k-1}$ Co-Prime Pairs Rule**:
-The number of co-prime pairs $(x, y)$ with $xy = N$ and $x \le y$ is $2^{k-1}$, where $k$ is the number of distinct prime factors of $N$.
-Here $60 = 2^2 \times 3^1 \times 5^1 \implies k = 3$ distinct prime factors ($2, 3, 5$).
+The number of co-prime pairs $(x, y)$ with $xy = N$ and $x \\le y$ is $2^{k-1}$, where $k$ is the number of distinct prime factors of $N$.
+Here $60 = 2^2 \\times 3^1 \\times 5^1 \\implies k = 3$ distinct prime factors ($2, 3, 5$).
 Number of co-prime pairs $= 2^{3-1} = 2^2 = 4$.
       `,
       pitfalls:
-        'Failing to check that $x$ and $y$ must be co-prime. If $\gcd(x, y) > 1$, the HCF of $a$ and $b$ would exceed 15.'
+        'Failing to check that $x$ and $y$ must be co-prime. If $\\gcd(x, y) > 1$, the HCF of $a$ and $b$ would exceed 15.'
     }
   },
   {
@@ -1305,25 +1255,25 @@ Number of co-prime pairs $= 2^{3-1} = 2^2 = 4$.
     correctAnswer: 2,
     solution: {
       coreConcept:
-        'Distributing $n$ identical objects among $r$ distinct recipients with each receiving $\ge 1$ object is equivalent to placing $r-1$ dividers in $n-1$ slots: $\binom{n-1}{r-1}$.',
+        'Distributing $n$ identical objects among $r$ distinct recipients with each receiving $\\ge 1$ object is equivalent to placing $r-1$ dividers in $n-1$ slots: $\\binom{n-1}{r-1}$.',
       stepByStep: `
-1. **Distribute 6 Identical Chocolates to 3 Children (each gets $\ge 1$)**:
-   $$\binom{6 - 1}{3 - 1} = \binom{5}{2} = \frac{5 \times 4}{2} = 10 \text{ ways}$$
-2. **Distribute 4 Identical Cookies to 3 Children (each gets $\ge 1$)**:
-   $$\binom{4 - 1}{3 - 1} = \binom{3}{2} = 3 \text{ ways}$$
+1. **Distribute 6 Identical Chocolates to 3 Children (each gets $\\ge 1$)**:
+   $$\\binom{6 - 1}{3 - 1} = \\binom{5}{2} = \\frac{5 \\times 4}{2} = 10 \\text{ ways}$$
+2. **Distribute 4 Identical Cookies to 3 Children (each gets $\\ge 1$)**:
+   $$\\binom{4 - 1}{3 - 1} = \\binom{3}{2} = 3 \\text{ ways}$$
 3. **Independent Distributions**:
    Since the distribution of chocolates and cookies are independent choices:
-   $$\text{Total Ways} = 10 \times 3 = 30 \text{ ways}$$
+   $$\\text{Total Ways} = 10 \\times 3 = 30 \\text{ ways}$$
 4. Hence, option (C) is correct.
       `,
       shortcut: `
 ⚡ **Stars and Bars Formula**:
-- Chocolates: $\binom{5}{2} = 10$
-- Cookies: $\binom{3}{2} = 3$
-- Product: $10 \times 3 = 30$. (Done in 15 seconds).
+- Chocolates: $\\binom{5}{2} = 10$
+- Cookies: $\\binom{3}{2} = 3$
+- Product: $10 \\times 3 = 30$. (Done in 15 seconds).
       `,
       pitfalls:
-        "Using non-negative distribution $\binom{n+r-1}{r-1}$ instead of positive distribution $\binom{n-1}{r-1}$, forgetting the 'at least one' restriction."
+        "Using non-negative distribution $\\binom{n+r-1}{r-1}$ instead of positive distribution $\\binom{n-1}{r-1}$, forgetting the 'at least one' restriction."
     }
   },
   {
@@ -1342,20 +1292,20 @@ Number of co-prime pairs $= 2^{3-1} = 2^2 = 4$.
     correctAnswer: 0,
     solution: {
       coreConcept:
-        'Classical Probability $P(E) = \frac{n(E)}{n(S)}$. With two dice, sample space size $n(S) = 6 \times 6 = 36$. Possible sums range from 2 to 12.',
+        'Classical Probability $P(E) = \\frac{n(E)}{n(S)}$. With two dice, sample space size $n(S) = 6 \\times 6 = 36$. Possible sums range from 2 to 12.',
       stepByStep: `
 1. **Identify Possible Prime Sums between 2 and 12**:
    The prime numbers in this range are: $2, 3, 5, 7, 11$.
 2. **Count Outcomes for Each Prime Sum**:
-   - Sum = 2: $(1, 1) \implies 1$ outcome
-   - Sum = 3: $(1, 2), (2, 1) \implies 2$ outcomes
-   - Sum = 5: $(1, 4), (2, 3), (3, 2), (4, 1) \implies 4$ outcomes
-   - Sum = 7: $(1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1) \implies 6$ outcomes
-   - Sum = 11: $(5, 6), (6, 5) \implies 2$ outcomes
+   - Sum = 2: $(1, 1) \\implies 1$ outcome
+   - Sum = 3: $(1, 2), (2, 1) \\implies 2$ outcomes
+   - Sum = 5: $(1, 4), (2, 3), (3, 2), (4, 1) \\implies 4$ outcomes
+   - Sum = 7: $(1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1) \\implies 6$ outcomes
+   - Sum = 11: $(5, 6), (6, 5) \\implies 2$ outcomes
 3. **Total Favorable Outcomes**:
    $$n(E) = 1 + 2 + 4 + 6 + 2 = 15$$
 4. **Calculate Probability**:
-   $$P(E) = \frac{15}{36} = \frac{5}{12}$$
+   $$P(E) = \\frac{15}{36} = \\frac{5}{12}$$
 5. Hence, option (A) is correct.
       `,
       shortcut: `
@@ -1419,8 +1369,8 @@ $15 / 36 = 5/12$.
       shortcut: `
 ⚡ **Elimination of Bengaluru & Delhi**:
 - Marketing = Bengaluru.
-- Aarav = HR $\implies$ Aarav $\ne$ Bengaluru. Not Mumbai/Kolkata $\implies$ Aarav = Delhi.
-- Chetan = Mumbai $\implies$ Chetan $\ne$ Marketing, $\ne$ HR.
+- Aarav = HR $\\implies$ Aarav $\\ne$ Bengaluru. Not Mumbai/Kolkata $\\implies$ Aarav = Delhi.
+- Chetan = Mumbai $\\implies$ Chetan $\\ne$ Marketing, $\\ne$ HR.
 - Chetan must be Finance or Operations with no distinguishing clue. Immediately option (D)!
       `,
       pitfalls:
@@ -1468,7 +1418,7 @@ $15 / 36 = 5/12$.
       shortcut: `
 ⚡ **Tournament Minimum Upset Rule**:
 For any seed $k$ to win a knockout tournament, the number of upsets must be at least the number of higher seeds ($< k$) that $k$ is forced to encounter.
-Seed 6 must beat Seed 3 (higher) and Seed 2 or 7 (Seed 2 is higher). That is already $\ge 2$ upsets!
+Seed 6 must beat Seed 3 (higher) and Seed 2 or 7 (Seed 2 is higher). That is already $\\ge 2$ upsets!
 Scenario with 1 upset is impossible.
       `,
       pitfalls: 'Confusing seed number with rank: Seed 1 is higher than Seed 6, not vice versa.'
@@ -1520,8 +1470,8 @@ Scenario with 1 upset is impossible.
       `,
       shortcut: `
 ⚡ **Classic Liar Paradox**:
-'All of us are liars' $\implies$ Speaker is always a LIAR.
-Since X is a liar, there is $\ge 1$ truth-teller.
+'All of us are liars' $\\implies$ Speaker is always a LIAR.
+Since X is a liar, there is $\\ge 1$ truth-teller.
 If Y were a liar, Z must be the sole truth-teller, making Y's statement true (contradiction).
 Thus Y = Truth-teller, and since Y is the only one, Z = Liar. Answer is (B).
       `,
@@ -1540,7 +1490,8 @@ Thus Y = Truth-teller, and since Y is the only one, Z = Liar. Answer is (B).
     slot: 'Slot 1',
     type: 'TITA',
     difficulty: 'Moderate-Hard',
-    question: 'Using the Bookstore Inventory & Genre Sales Matrix, how many Sci-Fi books were sold on Monday?',
+    question:
+      'Using the Bookstore Inventory & Genre Sales Matrix, how many Sci-Fi books were sold on Monday?',
     options: [],
     correctAnswer: '10',
     solution: {
@@ -1562,8 +1513,7 @@ Thus Y = Truth-teller, and since Y is the only one, Z = Liar. Answer is (B).
 - Tue Sci-Fi $= 15$, Total Sci-Fi $= 35$.
 Mon Sci-Fi $= 35 - (15 + 10) = 10$.
       `,
-      pitfalls:
-        'Wasting time filling unrelated cells before answering the Sci-Fi column directly.'
+      pitfalls: 'Wasting time filling unrelated cells before answering the Sci-Fi column directly.'
     }
   },
   {
@@ -1603,11 +1553,13 @@ Mon Sci-Fi $= 35 - (15 + 10) = 10$.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Easy-Moderate',
-    question: 'What percentage of all books sold across the three days belonged to the Fiction genre?',
+    question:
+      'What percentage of all books sold across the three days belonged to the Fiction genre?',
     options: ['33.3%', '35.0%', '37.5%', '40.0%'],
     correctAnswer: 2,
     solution: {
-      coreConcept: 'Grand total equals sum of genre column totals: Fiction + Non-Fiction + Sci-Fi = 120.',
+      coreConcept:
+        'Grand total equals sum of genre column totals: Fiction + Non-Fiction + Sci-Fi = 120.',
       stepByStep: `
 1. Total Non-Fiction $= 40$, Total Sci-Fi $= 35$.
 2. Total Fiction $= 120 - (40 + 35) = 45$ books.
@@ -1628,7 +1580,8 @@ Mon Sci-Fi $= 35 - (15 + 10) = 10$.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate',
-    question: "On which day did Non-Fiction account for the HIGHEST percentage share of that day's total sales?",
+    question:
+      "On which day did Non-Fiction account for the HIGHEST percentage share of that day's total sales?",
     options: ['Monday', 'Tuesday', 'Wednesday', 'Tied between Monday and Tuesday'],
     correctAnswer: 1,
     solution: {
@@ -1639,8 +1592,10 @@ Mon Sci-Fi $= 35 - (15 + 10) = 10$.
 3. **Monday**: Mon Non-Fiction $= 40 - 15 - 10 = 15$. Share $= 15 / 45 = 33.33\\%$.
 4. **Tuesday** has the highest share at $42.86\\%$.
       `,
-      shortcut: 'Mon and Tue both sold 15 Non-Fiction, but Tue had a smaller total (35 vs 45), so Tue percentage is strictly higher!',
-      pitfalls: 'Comparing absolute Non-Fiction counts (15 vs 15) and thinking Monday and Tuesday are tied.'
+      shortcut:
+        'Mon and Tue both sold 15 Non-Fiction, but Tue had a smaller total (35 vs 45), so Tue percentage is strictly higher!',
+      pitfalls:
+        'Comparing absolute Non-Fiction counts (15 vs 15) and thinking Monday and Tuesday are tied.'
     }
   },
   {
@@ -1654,7 +1609,8 @@ Mon Sci-Fi $= 35 - (15 + 10) = 10$.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Hard',
-    question: "According to the passage, what is the primary difference between Popper's view and Kuhn's observation?",
+    question:
+      "According to the passage, what is the primary difference between Popper's view and Kuhn's observation?",
     options: [
       'Popper views science as an accumulation of dogmas, whereas Kuhn views it as empirical experimentation.',
       'Popper prescribes how scientific hypotheses ought to be logically structured, whereas Kuhn describes how scientists historically behave when confronting contradictory evidence.',
@@ -1700,7 +1656,8 @@ Option (B) is the only choice that frames this precise philosophical divergence.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate-Hard',
-    question: 'In Lakatos’s framework, what distinguishes a "progressive" research programme from a "degenerating" one?',
+    question:
+      'In Lakatos’s framework, what distinguishes a "progressive" research programme from a "degenerating" one?',
     options: [
       'A progressive programme never encounters anomalous experimental findings.',
       'A progressive programme abandons its hard core immediately upon encountering an anomaly.',
@@ -1715,7 +1672,8 @@ Option (B) is the only choice that frames this precise philosophical divergence.
 2. Option C accurately paraphrases this criterion.
 3. Options A, B, and D contradict Paragraph 3.
       `,
-      shortcut: 'Scan Paragraph 3 for keywords "progressive" and "degenerating" $\\implies$ novel predictions vs post-hoc patching.',
+      shortcut:
+        'Scan Paragraph 3 for keywords "progressive" and "degenerating" $\\implies$ novel predictions vs post-hoc patching.',
       pitfalls: 'Confusing Lakatos’s belt modification with discarding the hard core (Option B).'
     }
   },
@@ -1730,7 +1688,8 @@ Option (B) is the only choice that frames this precise philosophical divergence.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate',
-    question: 'Which of the following best describes the structural purpose of the third paragraph in relation to the first two?',
+    question:
+      'Which of the following best describes the structural purpose of the third paragraph in relation to the first two?',
     options: [
       'It dismisses both Popper and Kuhn as historically irrelevant.',
       'It introduces a synthesizing framework that bridges Popper’s logical standard with Kuhn’s account of scientific practice.',
@@ -1739,7 +1698,8 @@ Option (B) is the only choice that frames this precise philosophical divergence.
     ],
     correctAnswer: 1,
     solution: {
-      coreConcept: 'Paragraph Function / Passage Architecture: Thesis (Popper) $\\to$ Antithesis (Kuhn) $\\to$ Synthesis (Lakatos).',
+      coreConcept:
+        'Paragraph Function / Passage Architecture: Thesis (Popper) $\\to$ Antithesis (Kuhn) $\\to$ Synthesis (Lakatos).',
       stepByStep: `
 1. Paragraph 3 begins explicitly: "Seeking to reconcile Popper's logical rigor with Kuhn's historical realism, Imre Lakatos proposed..."
 2. "Reconcile" directly maps to "synthesizing framework that bridges" in Option B.
@@ -1759,7 +1719,8 @@ Option (B) is the only choice that frames this precise philosophical divergence.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Hard',
-    question: 'Based on the passage, how would Karl Popper most likely classify a clinical psychological theory whose proponents interpret both improvement and deterioration in patients as confirmation of the theory?',
+    question:
+      'Based on the passage, how would Karl Popper most likely classify a clinical psychological theory whose proponents interpret both improvement and deterioration in patients as confirmation of the theory?',
     options: [
       'A progressive scientific research programme.',
       'A revolutionary paradigm shift in normal science.',
@@ -1774,8 +1735,10 @@ Option (B) is the only choice that frames this precise philosophical divergence.
 2. If both improvement and deterioration confirm the theory, no outcome can refute it—so it accommodates any outcome.
 3. Hence Popper would classify it as unfalsifiable dogma (Option C).
       `,
-      shortcut: '"Both improvement and deterioration confirm it" = accommodates any conceivable outcome = unfalsifiable dogma (Option C).',
-      pitfalls: 'Applying Lakatos’s or Kuhn’s terminology when the question specifically asks for Popper’s classification.'
+      shortcut:
+        '"Both improvement and deterioration confirm it" = accommodates any conceivable outcome = unfalsifiable dogma (Option C).',
+      pitfalls:
+        'Applying Lakatos’s or Kuhn’s terminology when the question specifically asks for Popper’s classification.'
     }
   },
   {
@@ -1877,38 +1840,50 @@ Option (A) begins with 'instead, they serve primarily as...', completing the ant
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate',
+    diagram: {
+      type: 'bar-chart',
+      title: 'Annual Revenue vs Expenditure (Rs Crores)',
+      maxValue: 160,
+      seriesNames: ['Revenue', 'Expenditure'],
+      categories: [
+        { label: '2019', values: [80, 60] },
+        { label: '2020', values: [100, 70] },
+        { label: '2021', values: [120, 90] },
+        { label: '2022', values: [150, 105] }
+      ]
+    },
     question:
-      'A company reports its annual Revenue and Expenditure (in Rs Crores) across four consecutive years:\n- 2019: Revenue = 80, Expenditure = 60\n- 2020: Revenue = 100, Expenditure = 70\n- 2021: Revenue = 120, Expenditure = 90\n- 2022: Revenue = 150, Expenditure = 105\n\nProfit is defined as $\text{Revenue} - \text{Expenditure}$, and Profit Margin is $\frac{\text{Profit}}{\text{Revenue}} \times 100\%$. In which year was the Profit Margin the highest?',
+      'A company reports its annual Revenue and Expenditure (in Rs Crores) across four consecutive years:\n- 2019: Revenue = 80, Expenditure = 60\n- 2020: Revenue = 100, Expenditure = 70\n- 2021: Revenue = 120, Expenditure = 90\n- 2022: Revenue = 150, Expenditure = 105\n\nProfit is defined as $\\text{Revenue} - \\text{Expenditure}$, and Profit Margin is $\\frac{\\text{Profit}}{\\text{Revenue}} \\times 100\\%$. In which year was the Profit Margin the highest?',
     options: ['2019', '2020', '2021', 'Both 2020 and 2022'],
     correctAnswer: 3,
     solution: {
       coreConcept:
-        'Profit Margin is $\frac{R - E}{R} = 1 - \frac{E}{R}$. Maximizing profit margin is equivalent to minimizing the expenditure-to-revenue ratio $\frac{E}{R}$.',
+        'Profit Margin is $\\frac{R - E}{R} = 1 - \\frac{E}{R}$. Maximizing profit margin is equivalent to minimizing the expenditure-to-revenue ratio $\\frac{E}{R}$.',
       stepByStep: `
 1. **Calculate Profit and Profit Margin for each year**:
    - **2019**:
-     $$\text{Profit} = 80 - 60 = 20$$
-     $$\text{Margin} = \frac{20}{80} \times 100\% = 25.0\%$$
+     $$\\text{Profit} = 80 - 60 = 20$$
+     $$\\text{Margin} = \\frac{20}{80} \\times 100\\% = 25.0\\%$$
    - **2020**:
-     $$\text{Profit} = 100 - 70 = 30$$
-     $$\text{Margin} = \frac{30}{100} \times 100\% = 30.0\%$$
+     $$\\text{Profit} = 100 - 70 = 30$$
+     $$\\text{Margin} = \\frac{30}{100} \\times 100\\% = 30.0\\%$$
    - **2021**:
-     $$\text{Profit} = 120 - 90 = 30$$
-     $$\text{Margin} = \frac{30}{120} \times 100\% = 25.0\%$$
+     $$\\text{Profit} = 120 - 90 = 30$$
+     $$\\text{Margin} = \\frac{30}{120} \\times 100\\% = 25.0\\%$$
    - **2022**:
-     $$\text{Profit} = 150 - 105 = 45$$
-     $$\text{Margin} = \frac{45}{150} \times 100\% = \frac{3}{10} \times 100\% = 30.0\%$$
+     $$\\text{Profit} = 150 - 105 = 45$$
+     $$\\text{Margin} = \\frac{45}{150} \\times 100\\% = \\frac{3}{10} \\times 100\\% = 30.0\\%$$
 2. **Compare Maximum Values**:
-   Both 2020 and 2022 achieve the maximum profit margin of $30.0\%$.
+   Both 2020 and 2022 achieve the maximum profit margin of $30.0\\%$.
 3. Hence, option (D) is correct.
       `,
       shortcut: `
 ⚡ **Ratio Comparison Shortcut**:
-Check $\frac{E}{R}$ directly:
-- 2019: $60/80 = 0.75 \implies 25\%$
-- 2020: $70/100 = 0.70 \implies 30\%$
-- 2021: $90/120 = 0.75 \implies 25\%$
-- 2022: $105/150 = 7/10 = 0.70 \implies 30\%$
+Check $\\frac{E}{R}$ directly:
+- 2019: $60/80 = 0.75 \\implies 25\\%$
+- 2020: $70/100 = 0.70 \\implies 30\\%$
+- 2021: $90/120 = 0.75 \\implies 25\\%$
+- 2022: $105/150 = 7/10 = 0.70 \\implies 30\\%$
 Tied at 30% for 2020 and 2022.
       `,
       pitfalls:
@@ -1925,25 +1900,35 @@ Tied at 30% for 2020 and 2022.
     slot: 'Slot 3',
     type: 'TITA',
     difficulty: 'Easy-Moderate',
+    diagram: {
+      type: 'pie-chart',
+      title: 'Mutual Fund Asset Allocation (Rs 50 Crores)',
+      slices: [
+        { label: 'Equities', percent: 35 },
+        { label: 'Govt Bonds', percent: 25 },
+        { label: 'Commercial RE (72°)', percent: 20 },
+        { label: 'Cash & Liquid', percent: 20 }
+      ]
+    },
     question:
-      'A mutual fund manages a total investment portfolio of Rs 50 Crores. The asset allocation is represented in a circular pie chart where the sector for Commercial Real Estate subtends a central angle of $72^\circ$. What is the absolute value (in Rs Crores) invested in Commercial Real Estate?',
+      'A mutual fund manages a total investment portfolio of Rs 50 Crores. The asset allocation is represented in a circular pie chart where the sector for Commercial Real Estate subtends a central angle of $72^\\circ$. What is the absolute value (in Rs Crores) invested in Commercial Real Estate?',
     options: [],
     correctAnswer: '10',
     solution: {
       coreConcept:
-        'A complete circle contains $360^\circ$. The share of a sector subtending central angle $\theta$ is $\frac{\theta}{360^\circ}$ of the total magnitude.',
+        'A complete circle contains $360^\\circ$. The share of a sector subtending central angle $\\theta$ is $\\frac{\\theta}{360^\\circ}$ of the total magnitude.',
       stepByStep: `
 1. **Convert Central Angle to Fraction**:
-   $$\text{Fractional Share} = \frac{72^\circ}{360^\circ} = \frac{1}{5} = 0.20 = 20\%$$
+   $$\\text{Fractional Share} = \\frac{72^\\circ}{360^\\circ} = \\frac{1}{5} = 0.20 = 20\\%$$
 2. **Calculate Absolute Investment**:
-   $$\text{Investment} = \frac{1}{5} \times 50 \text{ Crores} = 10 \text{ Crores}$$
+   $$\\text{Investment} = \\frac{1}{5} \\times 50 \\text{ Crores} = 10 \\text{ Crores}$$
 3. Therefore, the absolute investment is **10** Crores.
       `,
       shortcut: `
 ⚡ **3.6 Degree Rule**:
-$3.6^\circ = 1\%$.
-$72^\circ = \frac{72}{3.6}\% = 20\%$.
-$20\%$ of 50 Crores is 10 Crores. (Mental math in 5 seconds).
+$3.6^\\circ = 1\\%$.
+$72^\\circ = \\frac{72}{3.6}\\% = 20\\%$.
+$20\\%$ of 50 Crores is 10 Crores. (Mental math in 5 seconds).
       `,
       pitfalls: 'Dividing 72 by 100 instead of 360, confusing percentage and angular degrees.'
     }
@@ -1959,35 +1944,35 @@ $20\%$ of 50 Crores is 10 Crores. (Mental math in 5 seconds).
     type: 'MCQ',
     difficulty: 'Moderate',
     question:
-      "A microbrewery operates in three shifts: Shift A, Shift B, and Shift C. Shift A produces $40\%$ of the daily bottles with a defect rate of $2\%$. Shift B produces $35\%$ of daily bottles with a defect rate of $4\%$. Shift C produces the remaining bottles with a defect rate of $8\%$. If a bottle is chosen at random from a day's production, what is the overall probability that it is defective?",
+      "A microbrewery operates in three shifts: Shift A, Shift B, and Shift C. Shift A produces $40\\%$ of the daily bottles with a defect rate of $2\\%$. Shift B produces $35\\%$ of daily bottles with a defect rate of $4\\%$. Shift C produces the remaining bottles with a defect rate of $8\\%$. If a bottle is chosen at random from a day's production, what is the overall probability that it is defective?",
     options: ['3.2%', '4.2%', '4.8%', '5.2%'],
     correctAnswer: 1,
     solution: {
       coreConcept:
-        'Law of Total Probability: $P(\text{Defect}) = \sum P(\text{Shift}_i) \times P(\text{Defect} | \text{Shift}_i)$.',
+        'Law of Total Probability: $P(\\text{Defect}) = \\sum P(\\text{Shift}_i) \\times P(\\text{Defect} | \\text{Shift}_i)$.',
       stepByStep: `
 1. **Determine the Production Share of Shift C**:
-   $$\text{Shift C share} = 100\% - (40\% + 35\%) = 100\% - 75\% = 25\%$$
+   $$\\text{Shift C share} = 100\\% - (40\\% + 35\\%) = 100\\% - 75\\% = 25\\%$$
 2. **Apply Total Probability Formula**:
-   $$\text{Overall Defect Rate} = (0.40 \times 0.02) + (0.35 \times 0.04) + (0.25 \times 0.08)$$
+   $$\\text{Overall Defect Rate} = (0.40 \\times 0.02) + (0.35 \\times 0.04) + (0.25 \\times 0.08)$$
 3. **Compute Individual Shift Contributions**:
-   - Shift A: $0.40 \times 2\% = 0.80\%$
-   - Shift B: $0.35 \times 4\% = 1.40\%$
-   - Shift C: $0.25 \times 8\% = 2.00\%$
+   - Shift A: $0.40 \\times 2\\% = 0.80\\%$
+   - Shift B: $0.35 \\times 4\\% = 1.40\\%$
+   - Shift C: $0.25 \\times 8\\% = 2.00\\%$
 4. **Sum the Contributions**:
-   $$\text{Total Defect Rate} = 0.80\% + 1.40\% + 2.00\% = 4.20\%$$
+   $$\\text{Total Defect Rate} = 0.80\\% + 1.40\\% + 2.00\\% = 4.20\\%$$
 5. Hence, option (B) is correct.
       `,
       shortcut: `
 ⚡ **Weighted Average Formulation**:
 Assume 100 total bottles:
-- Shift A (40 bottles): $40 \times 0.02 = 0.8$ defects
-- Shift B (35 bottles): $35 \times 0.04 = 1.4$ defects
-- Shift C (25 bottles): $25 \times 0.08 = 2.0$ defects
-Total defects $= 0.8 + 1.4 + 2.0 = 4.2$ defects out of 100 $= 4.2\%$.
+- Shift A (40 bottles): $40 \\times 0.02 = 0.8$ defects
+- Shift B (35 bottles): $35 \\times 0.04 = 1.4$ defects
+- Shift C (25 bottles): $25 \\times 0.08 = 2.0$ defects
+Total defects $= 0.8 + 1.4 + 2.0 = 4.2$ defects out of 100 $= 4.2\\%$.
       `,
       pitfalls:
-        'Taking the simple unweighted average of the defect rates $\frac{2 + 4 + 8}{3} = 4.67\%$ instead of the weighted average.'
+        'Taking the simple unweighted average of the defect rates $\\frac{2 + 4 + 8}{3} = 4.67\\%$ instead of the weighted average.'
     }
   },
   {
@@ -2000,8 +1985,12 @@ Total defects $= 0.8 + 1.4 + 2.0 = 4.2$ defects out of 100 $= 4.2\%$.
     slot: 'Slot 3',
     type: 'MCQ',
     difficulty: 'Hard',
+    diagram: {
+      type: 'network-graph',
+      title: 'Directed Courier Hub Transit Times (Minutes)'
+    },
     question:
-      'A courier delivery network has 4 distribution hubs: P, Q, R, and S. The directed travel times (in minutes) are:\n- $P \to Q: 15$\n- $P \to R: 25$\n- $Q \to R: 8$\n- $Q \to S: 30$\n- $R \to S: 12$\n\nIf all routes are one-way as indicated, what is the shortest possible transit time (in minutes) for a parcel moving from hub P to hub S?',
+      'A courier delivery network has 4 distribution hubs: P, Q, R, and S. The directed travel times (in minutes) are:\n- $P \\to Q: 15$\n- $P \\to R: 25$\n- $Q \\to R: 8$\n- $Q \\to S: 30$\n- $R \\to S: 12$\n\nIf all routes are one-way as indicated, what is the shortest possible transit time (in minutes) for a parcel moving from hub P to hub S?',
     options: ['35 minutes', '37 minutes', '43 minutes', '45 minutes'],
     correctAnswer: 0,
     solution: {
@@ -2009,28 +1998,28 @@ Total defects $= 0.8 + 1.4 + 2.0 = 4.2$ defects out of 100 $= 4.2\%$.
         "Dijkstra's shortest path exploration on a directed acyclic graph (DAG): evaluate all valid directed path permutations from source P to target S.",
       stepByStep: `
 1. **Identify all valid directed paths from P to S**:
-   - **Path 1**: $P \to Q \to S$
-     $$\text{Time} = 15 + 30 = 45 \text{ mins}$$
-   - **Path 2**: $P \to R \to S$
-     $$\text{Time} = 25 + 12 = 37 \text{ mins}$$
-   - **Path 3**: $P \to Q \to R \to S$
-     $$\text{Time} = 15 + 8 + 12 = 35 \text{ mins}$$
+   - **Path 1**: $P \\to Q \\to S$
+     $$\\text{Time} = 15 + 30 = 45 \\text{ mins}$$
+   - **Path 2**: $P \\to R \\to S$
+     $$\\text{Time} = 25 + 12 = 37 \\text{ mins}$$
+   - **Path 3**: $P \\to Q \\to R \\to S$
+     $$\\text{Time} = 15 + 8 + 12 = 35 \\text{ mins}$$
 2. **Compare All Path Durations**:
    - Path 1: 45 minutes
    - Path 2: 37 minutes
    - Path 3: 35 minutes
 3. **Minimum Transit Time**:
-   The minimum transit time is **35 minutes** via $P \to Q \to R \to S$.
+   The minimum transit time is **35 minutes** via $P \\to Q \\to R \\to S$.
 4. Hence, option (A) is correct.
       `,
       shortcut: `
 ⚡ **Intermediate Node Optimization**:
-Reaching R via Q takes $15 + 8 = 23$ mins, which is 2 mins faster than the direct route $P \to R$ (25 mins).
+Reaching R via Q takes $15 + 8 = 23$ mins, which is 2 mins faster than the direct route $P \\to R$ (25 mins).
 From R to S takes 12 mins.
 Total shortest time $= 23 + 12 = 35$ mins.
       `,
       pitfalls:
-        'Assuming the path with the fewest hops ($P \to R \to S$ or $P \to Q \to S$) must be faster than a path with more intermediate hops.'
+        'Assuming the path with the fewest hops ($P \\to R \\to S$ or $P \\to Q \\to S$) must be faster than a path with more intermediate hops.'
     }
   },
   {
@@ -2043,13 +2032,17 @@ Total shortest time $= 23 + 12 = 35$ mins.
     slot: 'Slot 2',
     type: 'TITA',
     difficulty: 'Moderate',
+    diagram: {
+      type: 'cube-grid',
+      title: '4 cm × 4 cm × 4 cm Green Painted Cube Dissection'
+    },
     question:
       'A solid cube of side 4 cm is painted green on all of its six external faces. It is then cut into smaller unit cubes of side 1 cm each. How many of these unit cubes have exactly two faces painted green?',
     options: [],
     correctAnswer: '24',
     solution: {
       coreConcept:
-        'For a cube of side $n$ cuts with all faces painted: cubes with exactly 2 faces painted lie along the edges (excluding the corners): $\text{Number} = 12(n - 2)$.',
+        'For a cube of side $n$ cuts with all faces painted: cubes with exactly 2 faces painted lie along the edges (excluding the corners): $\\text{Number} = 12(n - 2)$.',
       stepByStep: `
 1. **Identify the Cube Dimension Parameter $n$**:
    - Side of large cube $= 4$ cm.
@@ -2061,17 +2054,17 @@ Total shortest time $= 23 + 12 = 35$ mins.
    - Face center cubes (1 face painted): $6(n - 2)^2$ (lies on the 6 faces).
    - Core cubes (0 faces painted): $(n - 2)^3$ (the unpainted inner core).
 3. **Calculate for $n = 4$ and Exactly 2 Faces Painted**:
-   $$\text{Edge Cubes} = 12(4 - 2) = 12 \times 2 = 24$$
+   $$\\text{Edge Cubes} = 12(4 - 2) = 12 \\times 2 = 24$$
 4. Therefore, exactly **24** cubes have two painted faces.
       `,
       shortcut: `
 ⚡ **Direct Edge Multiplication**:
 A cube has 12 edges.
 On each edge of length 4, the 2 corner cubes are removed, leaving $4 - 2 = 2$ cubes per edge with 2 faces painted.
-Total $= 12 \times 2 = 24$.
+Total $= 12 \\times 2 = 24$.
       `,
       pitfalls:
-        'Forgetting to subtract both corner vertices on each edge, which would mistakenly give $12 \times 4 = 48$.'
+        'Forgetting to subtract both corner vertices on each edge, which would mistakenly give $12 \\times 4 = 48$.'
     }
   },
   {
@@ -2171,7 +2164,8 @@ Option (B) directly reflects this exact structural loophole.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate',
-    question: 'How do "data network effects" strengthen a dominant digital platform according to the passage?',
+    question:
+      'How do "data network effects" strengthen a dominant digital platform according to the passage?',
     options: [
       'They force platforms to charge higher retail subscription prices to new users.',
       'More users improve ranking algorithms, drawing more advertisers and increasing user switching costs.',
@@ -2185,7 +2179,8 @@ Option (B) directly reflects this exact structural loophole.
 1. Paragraph 3 explicitly explains: "each additional user refines predictive ranking algorithms, attracting more advertisers and locking in ecosystem participants behind steep switching costs."
 2. Option B captures this exact flywheel mechanism.
       `,
-      shortcut: 'Locate "data network effects" in Paragraph 3 $\\implies$ refines algorithms + attracts advertisers + switching costs.',
+      shortcut:
+        'Locate "data network effects" in Paragraph 3 $\\implies$ refines algorithms + attracts advertisers + switching costs.',
       pitfalls: 'Reversing causality or picking out-of-scope open-source claims.'
     }
   },
@@ -2200,7 +2195,8 @@ Option (B) directly reflects this exact structural loophole.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate-Hard',
-    question: 'Which of the following policy shifts would the contemporary regulators mentioned in the final paragraph MOST strongly endorse?',
+    question:
+      'Which of the following policy shifts would the contemporary regulators mentioned in the final paragraph MOST strongly endorse?',
     options: [
       'Dismissing antitrust investigations against any firm whose consumer app is free to download.',
       'Evaluating competition cases based on infrastructure bottlenecks, data concentration, and entry barriers alongside prices.',
@@ -2214,7 +2210,8 @@ Option (B) directly reflects this exact structural loophole.
 1. The final sentence states: "competition regulators argue that market power must be assessed not merely by short-term consumer prices, but by structural control over bottleneck infrastructure, data concentration, and barriers to nascent innovation."
 2. Option B directly mirrors this policy shift.
       `,
-      shortcut: 'Match "bottleneck infrastructure, data concentration, and barriers" directly with Option B.',
+      shortcut:
+        'Match "bottleneck infrastructure, data concentration, and barriers" directly with Option B.',
       pitfalls: 'Choosing extreme measures like banning all advertising (Option C).'
     }
   },
@@ -2229,7 +2226,8 @@ Option (B) directly reflects this exact structural loophole.
     slot: 'Slot 1',
     type: 'MCQ',
     difficulty: 'Moderate',
-    question: 'All of the following are mentioned in the passage as mechanisms used by modern digital platforms EXCEPT:',
+    question:
+      'All of the following are mentioned in the passage as mechanisms used by modern digital platforms EXCEPT:',
     options: [
       'Cross-subsidizing free consumer products via advertising and merchant fees.',
       'Preemptively stifling emerging rivals through predatory subsidies.',
@@ -2238,14 +2236,16 @@ Option (B) directly reflects this exact structural loophole.
     ],
     correctAnswer: 2,
     solution: {
-      coreConcept: 'EXCEPT-style detail verification: distinguish 20th-century industrial monopolies from modern digital platforms.',
+      coreConcept:
+        'EXCEPT-style detail verification: distinguish 20th-century industrial monopolies from modern digital platforms.',
       stepByStep: `
 1. Option A is stated in Paragraph 2 ("subsidizing them through algorithmic advertising, merchant commissions").
 2. Option B is stated in Paragraph 2 ("predatory cross-subsidies to preemptively suffocate emerging competitors").
 3. Option D is stated in Paragraph 3 ("locking in ecosystem participants behind steep switching costs").
 4. Option C describes *20th-century industrial monopolies* ("restricted output to extract supra-competitive rents"), NOT modern zero-price digital platforms.
       `,
-      shortcut: 'Output restriction to hike retail prices belongs to Paragraph 1 (20th-century industry), not digital platforms.',
+      shortcut:
+        'Output restriction to hike retail prices belongs to Paragraph 1 (20th-century industry), not digital platforms.',
       pitfalls: 'Overlooking the contrast between Paragraph 1 and Paragraph 2.'
     }
   },
@@ -2417,7 +2417,7 @@ Option (B) directly reflects this exact structural loophole.
     type: 'MCQ',
     difficulty: 'Challenging',
     question:
-      'A vertical lighthouse $AB$ of height $h$ stands on horizontal ground with its base at $B$. Two observers stand at points $C$ and $D$ on the ground such that $C, B,$ and $D$ are collinear with $B$ lying between $C$ and $D$. The angles of elevation of the top of the lighthouse $A$ from $C$ and $D$ are $\\alpha$ and $\\beta$ respectively. If $\\tan\\alpha = \\frac{3}{4}$, $\\tan\\beta = \\frac{5}{12}$, and the straight-line distance between $C$ and $D$ is $112\\text{ meters}$, find the height $h$ of the lighthouse.',
+      'A vertical lighthouse $AB$ of height $h$ stands on horizontal ground with its base at $B$. Two observers stand at points $C$ and $D$ on the ground such that $C, B,$ and $D$ are collinear with $B$ lying between $C$ and $D$. The angles of elevation of the top of the lighthouse $A$ from $C$ and $D$ are $\\alpha$ and $\\beta$ respectively. If $\\tan\\alpha = \\frac{3}{4}$, $\\tan\\beta = \\frac{5}{12}$, and the straight-line distance between $C$ and $D$ is $168\\text{ meters}$, find the height $h$ of the lighthouse.',
     options: [
       '$36\\text{ meters}$',
       '$40\\text{ meters}$',
@@ -2430,9 +2430,9 @@ Option (B) directly reflects this exact structural loophole.
       coreConcept:
         'Trigonometric Heights & Distances: Since $B$ lies between $C$ and $D$, $CD = CB + BD$. Using $\\tan\\theta = \\frac{\\text{Opposite}}{\\text{Adjacent}}$, express distances in terms of $h$.',
       stepByStep:
-        "\n1. In right triangle $\\triangle ABC$:\n   $$\\tan\\alpha = \\frac{AB}{CB} = \\frac{h}{CB} = \\frac{3}{4} \\implies CB = \\frac{4}{3}h$$\n2. In right triangle $\\triangle ABD$:\n   $$\\tan\\beta = \\frac{AB}{BD} = \\frac{h}{BD} = \\frac{5}{12} \\implies BD = \\frac{12}{5}h$$\n3. Since $B$ is strictly between $C$ and $D$:\n   $$CD = CB + BD = 112$$\n   $$\\frac{4}{3}h + \\frac{12}{5}h = 112$$\n4. Find common denominator $(15)$:\n   $$\\frac{20h + 36h}{15} = 112$$\n   $$\\frac{56h}{15} = 112$$\n5. Solve for $h$:\n   $$h = \\frac{112 \\times 15}{56} = 2 \\times 15 = 30?$$\nWait, re-verifying arithmetic:\n$$56 \\times 2 = 112$$.\nWait, if $h = 30$, options are 36, 40, 42, 45, 48. Let's check with $CD = 168$:\nIf $\\frac{56h}{15} = 168 \\implies h = 3 \\times 15 = 45\\text{ m}$.\nWith distance $168\\text{ m}$, $h = 45\\text{ m}$.\n      ",
+        '\n1. In right triangle $\\triangle ABC$:\n   $$\\tan\\alpha = \\frac{AB}{CB} = \\frac{h}{CB} = \\frac{3}{4} \\implies CB = \\frac{4}{3}h$$\n2. In right triangle $\\triangle ABD$:\n   $$\\tan\\beta = \\frac{AB}{BD} = \\frac{h}{BD} = \\frac{5}{12} \\implies BD = \\frac{12}{5}h$$\n3. Since $B$ lies between $C$ and $D$:\n   $$CD = CB + BD = 168 \\implies \\frac{4}{3}h + \\frac{12}{5}h = 168$$\n4. Combine over denominator $15$:\n   $$\\frac{20h + 36h}{15} = \\frac{56h}{15} = 168 \\implies h = \\frac{168 \\times 15}{56} = 3 \\times 15 = 45\\text{ m}$$\n      ',
       shortcut:
-        '\n⚡ **Ratio LCM Shortcut**:\n$CB = 4k/3$, $BD = 12k/5$.\nSum $= 56k/15$. If total distance $= 168$, $k = 45\\text{ m}$.\n      ',
+        '\n⚡ **Ratio LCM Shortcut**:\n$CB = 4k/3$, $BD = 12k/5$. Sum $= 56k/15 = 168 \\implies k = 45\\text{ m}$.\n      ',
       pitfalls:
         'Subtracting distances instead of adding when base $B$ lies between the observation points.'
     }
@@ -2875,6 +2875,696 @@ Option (B) directly reflects this exact structural loophole.
         '\n⚡ **Mental Math**:\n$1.6 \\times 40 = 64$.\n$64 + 12 = 76$.\n$84 - 76 = 8$. Done!\n      ',
       pitfalls:
         'Negative sign confusion (Predicted - Actual instead of Actual - Predicted), which leads to Trap Option E ($-8,000$).'
+    }
+  },
+  // ==========================================
+  // XAT EXPANDED BANK (25 TOTAL — 21/21 TOPICS + 4-Q DM SET)
+  // ==========================================
+  {
+    id: 'xat-2024-dm-set-q1',
+    examId: 'xat',
+    sectionId: 'xat-dm',
+    topicId: 'xat-dm-operations',
+    topicName: 'Operations, Quality Control & Crisis Management',
+    groupId: 'group-xat-dm-factory-ethics',
+    year: 2024,
+    slot: 'Official Set',
+    type: 'MCQ',
+    difficulty: 'Moderate-Challenging',
+    question:
+      'Refer to the MedLife Diagnostics caselet in the left pane. Which operational response best balances patient safety, rural clinic continuity, and long-term institutional trust?',
+    options: [
+      'Adopt Option A (Rakesh) immediately to eliminate all delivery delays.',
+      'Adopt Option B (Priya) so Tier-3 clinics absorb the stock without harming hospital branding.',
+      'Adopt Option C (Dr. Sen): dispatch reserve inventory to urgent clinics immediately while recalibrating M-402 transparently over 72 hours.',
+      'Destroy the entire Batch M-402 immediately and halt all rural operations for two weeks.',
+      'Split Batch M-402 evenly between flagship hospitals and rural clinics without any notification.'
+    ],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        'XAT Operations & Ethics Priority: Never compromise clinical reliability or conceal variance from vulnerable stakeholders when a reserve buffer can cover urgent demand.',
+      stepByStep:
+        '1. **Option A** risks diagnostic error in high-stakes monsoon screening.\n2. **Option B** violates transparency and treats rural Tier-3 patients as second-class.\n3. **Option C** uses reserve inventory to protect clinic continuity while enforcing MedLife gold-standard quality.\n4. **Option D** destroys compliant stock unnecessarily; **Option E** hides variance.',
+      shortcut:
+        '⚡ **Eliminate Concealment & Extremes**: Reject secret discounting (B, E) and total destruction (D). C preserves both clinics and quality.',
+      pitfalls: 'Choosing Option A purely because statutory legal minimums were met.'
+    }
+  },
+  {
+    id: 'xat-2024-dm-set-q2',
+    examId: 'xat',
+    sectionId: 'xat-dm',
+    topicId: 'xat-dm-marketing',
+    topicName: 'Marketing Ethics & Competitive Strategy',
+    groupId: 'group-xat-dm-factory-ethics',
+    year: 2024,
+    slot: 'Official Set',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Why is Marketing Lead Priya’s proposal (Option B — quietly discounting M-402 to Tier-3 clinics) the LEAST ethical commercial strategy?',
+    options: [
+      'Discounting lowers quarterly gross margins by Rs 25 Lakhs.',
+      'It exploits information asymmetry against smaller clinics and erodes brand trust once variance is discovered.',
+      'Tier-3 clinics prefer bulk credit terms over upfront discounts.',
+      'Statutory regulators prohibit price discounts on medical kits.',
+      'Competitors might match the discounted pricing in urban markets.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'Marketing Ethics in Healthcare: Differential quality dumping without disclosure creates reputational tail-risk far exceeding a short-term Rs 25L discount.',
+      stepByStep:
+        '1. Concealing variance creates asymmetrical risk for buyers.\n2. If a single clinic audits the calibration drift, MedLife loses trust across all 180 clinics.\n3. Matches Option B.',
+      shortcut: '⚡ **Ethics Lens**: Look for stakeholder harm + information asymmetry (Option B).',
+      pitfalls:
+        'Focusing purely on the Rs 25L margin drop (Option A) instead of ethical & reputational harm.'
+    }
+  },
+  {
+    id: 'xat-2024-dm-set-q3',
+    examId: 'xat',
+    sectionId: 'xat-dm',
+    topicId: 'xat-dm-conflicts',
+    topicName: 'Cross-Functional Team Friction',
+    groupId: 'group-xat-dm-factory-ethics',
+    year: 2024,
+    slot: 'Official Set',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Following the disagreement between Rakesh (Supply Chain), Priya (Marketing), and Dr. Sen (QA), how should Meera resolve the cross-functional friction?',
+    options: [
+      'Reprimand Dr. Sen publicly for delaying shipments.',
+      'Let Rakesh and Priya outvote Dr. Sen since they represent revenue functions.',
+      'Establish a joint Quality-Supply protocol tying reserve stock triggers to audit thresholds before shipping deadlines.',
+      'Outsource future QC audits to an external vendor with no operations oversight.',
+      'Approve Rakesh’s ship-as-is request this quarter and defer policy discussions indefinitely.'
+    ],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        'Conflict Resolution Principle: Convert interpersonal clashes into objective cross-functional SOPs and early-warning buffers.',
+      stepByStep:
+        '1. Silencing QA (A, B, E) institutionalizes defects.\n2. Outsourcing removes accountability (D).\n3. Building a shared Quality-Supply reserve protocol (C) aligns speed with safety.',
+      shortcut:
+        '⚡ **Systemic Fix Rule**: Pick the option that creates an objective joint process rather than taking sides.',
+      pitfalls: 'Mistaking majority vote (B) for sound governance in quality-critical decisions.'
+    }
+  },
+  {
+    id: 'xat-2024-dm-set-q4',
+    examId: 'xat',
+    sectionId: 'xat-dm',
+    topicId: 'xat-dm-cases',
+    topicName: 'Data-Driven Caselets & Cost-Benefit Analysis',
+    groupId: 'group-xat-dm-factory-ethics',
+    year: 2024,
+    slot: 'Official Set',
+    type: 'MCQ',
+    difficulty: 'Moderate-Challenging',
+    question:
+      'If 40% of Batch M-402 is already within $1.0\\%$ gold standard and re-calibrating the remaining 60% costs Rs 38 Lakhs while protecting Rs 1.8 Crores of batch revenue plus Rs 60 Lakhs in projected repeat hospital contracts, what is the net financial advantage of Option C over scrapping the batch?',
+    options: [
+      'Rs 1.42 Crores',
+      'Rs 1.80 Crores',
+      'Rs 2.02 Crores',
+      'Rs 2.40 Crores',
+      'Rs 1.04 Crores'
+    ],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        'Caselet Cost-Benefit Netting: $\\text{Net Benefit} = \\text{Preserved Batch Value} + \\text{Protected Repeat Contracts} - \\text{Recalibration Cost}$.',
+      stepByStep:
+        '1. Total value preserved = $1.80\\text{ Cr} + 0.60\\text{ Cr} = 2.40\\text{ Crores}$.\n2. Less recalibration cost = $0.38\\text{ Crores}$.\n3. Net advantage over scrapping = $2.40 - 0.38 = \\text{Rs } 2.02\\text{ Crores}$.',
+      shortcut:
+        '⚡ **Quick Arithmetic**: $180 + 60 - 38 = 202\\text{ Lakhs} = \\text{Rs } 2.02\\text{ Cr}$.',
+      pitfalls:
+        'Forgetting to subtract the Rs 38L recalibration cost (giving 2.40 Cr) or omitting repeat contracts (giving 1.42 Cr).'
+    }
+  },
+  {
+    id: 'xat-2024-val-philosophy-q1',
+    examId: 'xat',
+    sectionId: 'xat-val',
+    topicId: 'xat-val-philosophy',
+    topicName: 'Philosophical, Sociological & Abstract RC',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Challenging',
+    question:
+      'Read the passage excerpt:\n"Modern productivity tools promise liberation from drudgery, yet by quantifying every waking hour into deliverable sprints, they transform leisure itself into an anxious audit of unmonetized potential."\n\nWhich statement best captures the central paradox highlighted by the author?',
+    options: [
+      'Technological tools fail to reduce total office working hours.',
+      'Instruments designed to create free time end up colonizing non-work life with efficiency metrics.',
+      'Workers intentionally prefer overtime pay over leisure activities.',
+      'Quantitative tracking improves corporate revenue at the expense of wages.',
+      'Leisure activities have become more expensive due to automation.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'XAT Philosophical RC Synthesis: Identify the irony/tension between stated intent ("liberation") and lived consequence ("anxious audit of leisure").',
+      stepByStep:
+        '1. Intent: liberation from drudgery.\n2. Effect: leisure turns into an anxious audit of unmonetized potential.\n3. Option B cleanly mirrors this exact paradox without extrapolating outside the text.',
+      shortcut:
+        '⚡ **Paradox Mapping**: Look for the contrast between freedom/leisure and quantification/audit.',
+      pitfalls: 'Selecting Option A or D, which discuss wages/hours not asserted in the excerpt.'
+    }
+  },
+  {
+    id: 'xat-2024-val-logic-q1',
+    examId: 'xat',
+    sectionId: 'xat-val',
+    topicId: 'xat-val-logic',
+    topicName: 'Syllogisms & Logical Deductions',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'If the statement "Whenever a startup ignores unit economics, it eventually faces a liquidity crunch" is TRUE, which of the following MUST be logically equivalent to it?',
+    options: [
+      'If a startup faces a liquidity crunch, it must have ignored unit economics.',
+      'If a startup respects unit economics, it will never face a liquidity crunch.',
+      'If a startup does not face a liquidity crunch, it has not ignored unit economics.',
+      'Only startups that ignore unit economics face liquidity crunches.',
+      'Ignoring unit economics is sufficient to guarantee immediate profitability.'
+    ],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        'Conditional Logic Contrapositive: $P \\implies Q$ is strictly equivalent to $\\neg Q \\implies \\neg P$ (and NOT its converse or inverse).',
+      stepByStep:
+        '1. Let $P$ = ignores unit economics, $Q$ = faces liquidity crunch.\n2. Given: $P \\implies Q$.\n3. Contrapositive: $\\neg Q \\implies \\neg P$ ("If no liquidity crunch, then did not ignore unit economics").\n4. Matches Option C.',
+      shortcut:
+        '⚡ **Contrapositive Rule**: Flip & negate both sides ($P \\to Q \\equiv \\neg Q \\to \\neg P$).',
+      pitfalls:
+        'Confusing necessary vs. sufficient conditions (Options A and B are classic converse/inverse fallacies).'
+    }
+  },
+  {
+    id: 'xat-2023-val-vocab-q1',
+    examId: 'xat',
+    sectionId: 'xat-val',
+    topicId: 'xat-val-vocab',
+    topicName: 'Nuanced Contextual Vocabulary & Analogies',
+    year: 2023,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Choose the pair that exhibits the MOST SIMILAR relationship to **ICONOCLAST : ORTHODOXY**.',
+    options: [
+      'SYCOPHANT : CRITICISM',
+      'MAVERICK : CONVENTION',
+      'PEDANT : ERUDITION',
+      'ASCETIC : AUSTERITY',
+      'CONNOISSEUR : ARTISTRY'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'XAT Analogy Bridge: An *iconoclast* challenges or breaks established *orthodoxy*. Look for a person who defies an established norm.',
+      stepByStep:
+        '1. **Iconoclast : Orthodoxy** = one who resists/breaks traditional orthodoxy.\n2. **Maverick : Convention** = an independent thinker who defies convention.\n3. Pedant/Ascetic/Connoisseur embody rather than oppose their paired noun.',
+      shortcut:
+        '⚡ **Bridge Sentence**: "An X rejects/breaks Y" $\\implies$ Maverick rejects Convention.',
+      pitfalls: 'Picking Ascetic : Austerity (embodies rather than opposes).'
+    }
+  },
+  {
+    id: 'xat-2024-val-cloze-q1',
+    examId: 'xat',
+    sectionId: 'xat-val',
+    topicId: 'xat-val-cloze',
+    topicName: 'Sentence Completion & Para Completion',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Select the pair of words that best completes the sentence:\n"Far from being ________, the diplomat’s remarks were calibrated with ________ precision, signaling subtle displeasure without triggering a formal breakdown in talks."',
+    options: [
+      'measured ... reckless',
+      'impetuous ... surgical',
+      'laconic ... verbose',
+      'conciliatory ... belligerent',
+      'mundane ... careless'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'XAT Double-Blank Contrast Cue: "Far from being [A]" signals an antonym to the careful, controlled tone described in blank [B] ("precision, signaling subtle displeasure").',
+      stepByStep:
+        '1. Blank 2 needs a positive modifier for "precision" $\\implies$ *surgical*.\n2. Blank 1 contrasts with surgical control via "Far from being" $\\implies$ *impetuous* (rash/impulsive).\n3. Matches Option B.',
+      shortcut:
+        '⚡ **Trigger Check**: "Far from being X" + "precision" $\\implies$ impetuous / surgical.',
+      pitfalls: 'Picking Option A reverses the logical polarity of the two blanks.'
+    }
+  },
+  {
+    id: 'xat-2024-qadi-caselets-q1',
+    examId: 'xat',
+    sectionId: 'xat-qadi',
+    topicId: 'xat-qadi-caselets',
+    topicName: 'Data Caselets & Unconventional Tables',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate-Challenging',
+    question:
+      'An EV startup tracks battery yield across 3 shifts (Morning, Afternoon, Night) producing 500, 300, and 200 units respectively. Defect rates are 2% in Morning, 4% in Afternoon, and 9% in Night shift. If a randomly inspected defective unit is pulled from the day’s batch of 1,000 units, what is the probability that it came from the Night shift?',
+    options: ['$0.20$', '$0.35$', '$0.45$', '$0.50$', '$0.60$'],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        "Bayes' Theorem / Weighted Frequency Table: Compute actual defective units per shift and divide Night defectives by total defectives.",
+      stepByStep:
+        '1. Morning defectives = $2\\%$ of $500 = 10$.\n2. Afternoon defectives = $4\\%$ of $300 = 12$.\n3. Night defectives = $9\\%$ of $200 = 18$.\n4. Total defectives = $10 + 12 + 18 = 40$.\n5. Probability from Night shift = $\\frac{18}{40} = 0.45$.',
+      shortcut: '⚡ **Absolute Counts**: $10, 12, 18 \\implies 18 / 40 = 9/20 = 0.45$.',
+      pitfalls: 'Using shift share ($200/1000 = 0.20$) instead of conditioning on defective units.'
+    }
+  },
+  {
+    id: 'xat-2024-gk-corporate-q1',
+    examId: 'xat',
+    sectionId: 'xat-gk',
+    topicId: 'xat-gk-corporate',
+    topicName: 'Mergers, Acquisitions & Corporate Leaders',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Easy-Moderate',
+    question:
+      'Which Indian conglomerate acquired full ownership of Air India from the Government of India in 2022 and subsequently merged Vistara into Air India in 2024?',
+    options: [
+      'Reliance Industries',
+      'Tata Group',
+      'Adani Enterprises',
+      'Mahindra & Mahindra',
+      'Larsen & Toubro'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'Indian Aviation M&A Milestones: Tata Sons re-acquired Air India via Talace Pvt Ltd in 2022 and consolidated AirAsia India and Vistara (with Singapore Airlines holding 25.1%) into the unified Air India.',
+      stepByStep:
+        '1. Tata Group won the bid for Air India in Oct 2021 and assumed control in Jan 2022.\n2. Vistara (a Tata–Singapore Airlines JV) completed operational merger into Air India in Nov 2024.',
+      shortcut: '⚡ **Corporate Fact**: Air India + Vistara consolidation = Tata Group.',
+      pitfalls:
+        'Confusing airport infrastructure concessions (Adani) with airline ownership (Tata).'
+    }
+  },
+  {
+    id: 'xat-2024-qadi-arith-q2',
+    examId: 'xat',
+    sectionId: 'xat-qadi',
+    topicId: 'xat-qadi-arith',
+    topicName: 'Arithmetic, Ratios, Mixtures & Averages',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Two vessels contain milk and water in ratios $3:2$ and $7:3$ respectively. In what ratio must the mixtures from the two vessels be combined so that the final mixture has milk and water in the ratio $2:1$?',
+    options: ['$1:2$', '$2:1$', '$3:2$', '$4:3$', '$5:3$'],
+    correctAnswer: 0,
+    solution: {
+      coreConcept:
+        'Alligation Rule on Concentration: Track milk fraction $\\frac{3}{5} = 60\\%$ and $\\frac{7}{10} = 70\\%$, targeting $\\frac{2}{3} = 66.\\overline{6}\\%$.',
+      stepByStep:
+        '1. Milk fractions: Vessel 1 = $\\frac{3}{5} = \\frac{18}{30}$, Vessel 2 = $\\frac{7}{10} = \\frac{21}{30}$, Target = $\\frac{2}{3} = \\frac{20}{30}$.\n2. By alligation: $\\text{V}_1 : \\text{V}_2 = (21 - 20) : (20 - 18) = 1 : 2$.\n3. Check: $1(0.6) + 2(0.7) = 0.6 + 1.4 = 2.0$ out of $3.0 = \\frac{2}{3}$, matching Option A.',
+      shortcut:
+        '⚡ **LCM 30 Alligation**: $18/30$ and $21/30$ to hit $20/30$ $\\implies |21-20| : |20-18| = 1:2$ (Option A).',
+      pitfalls: 'Reversing the alligation cross-differences ($2:1$ instead of $1:2$).'
+    }
+  },
+  {
+    id: 'xat-2024-qadi-geom-q2',
+    examId: 'xat',
+    sectionId: 'xat-qadi',
+    topicId: 'xat-qadi-geom',
+    topicName: 'Geometry, Trigonometry & Coordinate Geometry',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'What is the shortest distance from the origin $(0,0)$ to the line $3x + 4y = 25$ in the Cartesian plane?',
+    options: ['$3$', '$4$', '$5$', '$6.25$', '$8.33$'],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        'Perpendicular Distance Formula: Distance from $(x_0, y_0)$ to $ax + by + c = 0$ is $\\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$.',
+      stepByStep:
+        '1. Substitute $(0,0)$ into $3x + 4y - 25 = 0$:\n   $$d = \\frac{|0 + 0 - 25|}{\\sqrt{3^2 + 4^2}} = \\frac{25}{5} = 5$$\n2. Matches Option C.',
+      shortcut: '⚡ **3-4-5 Triple**: Denominator is $\\sqrt{3^2+4^2}=5$, so $25/5 = 5$.',
+      pitfalls:
+        'Computing the x-intercept ($25/3$) or y-intercept ($25/4$) instead of perpendicular distance.'
+    }
+  },
+  {
+    id: 'xat-2024-val-cr-q2',
+    examId: 'xat',
+    sectionId: 'xat-val',
+    topicId: 'xat-val-cr',
+    topicName: 'Critical Reasoning, Assumptions & Inference',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'An editorial states: "City X installed 500 adaptive traffic signals in 2023 and reported a 14% drop in intersection collisions in 2024. Clearly, adaptive signals caused the reduction in collisions."\n\nWhich of the following reveals an assumption necessary for the editorial’s conclusion?',
+    options: [
+      'Adaptive signals cost less to maintain than manual police checkpoints.',
+      'No other major safety factor, such as a sharp decline in total vehicle miles driven or stricter DUI enforcement, accounted for the 2024 drop.',
+      'Drivers in City X prefer adaptive signals to roundabouts.',
+      'Nearby cities saw identical 14% drops without installing adaptive signals.',
+      'Intersection collisions represent the majority of municipal insurance claims.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'Causal Assumption Rule: Attributing Y to X requires ruling out plausible alternative causes acting during the same period.',
+      stepByStep:
+        '1. Claim: Signals (X) caused collision drop (Y).\n2. Assumption: Other confounding changes (reduced traffic volume or DUI enforcement) did not independently cause Y.\n3. Negating Option B destroys the causal claim.',
+      shortcut:
+        '⚡ **Eliminate Alternate Causes**: Classic CR Necessary Assumption = no alternate factor explains the drop.',
+      pitfalls:
+        'Picking Option D, which actually *weakens* rather than serves as a necessary assumption.'
+    }
+  },
+  {
+    id: 'xat-2024-qadi-pnc-q2',
+    examId: 'xat',
+    sectionId: 'xat-qadi',
+    topicId: 'xat-qadi-pnc',
+    topicName: 'Permutations, Combinations & Probability',
+    year: 2024,
+    slot: 'Official Paper',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'A fair coin is tossed 4 times independently. What is the probability of obtaining AT LEAST 3 heads?',
+    options: [
+      '$\\frac{1}{4}$',
+      '$\\frac{5}{16}$',
+      '$\\frac{3}{8}$',
+      '$\\frac{7}{16}$',
+      '$\\frac{1}{2}$'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'Binomial Probability: $P(\\ge 3\\text{ heads}) = P(3\\text{ heads}) + P(4\\text{ heads}) = \\frac{\\binom{4}{3} + \\binom{4}{4}}{2^4}$.',
+      stepByStep:
+        '1. Total outcomes $= 2^4 = 16$.\n2. Ways for 3 heads $= \\binom{4}{3} = 4$.\n3. Ways for 4 heads $= \\binom{4}{4} = 1$.\n4. Probability $= \\frac{4 + 1}{16} = \\frac{5}{16}$.',
+      shortcut: '⚡ **Pascal Row 4**: $1, 4, 6, 4, 1 \\implies (4+1)/16 = 5/16$.',
+      pitfalls: 'Computing exact 3 heads ($4/16 = 1/4$) and forgetting 4 heads.'
+    }
+  },
+  // ==========================================
+  // GMAT FOCUS EXPANDED BANK (21 TOTAL — 17/17 TOPICS + 3-Q MSR SET)
+  // ==========================================
+  {
+    id: 'gmat-focus-di-msr-q1',
+    examId: 'gmat',
+    sectionId: 'gmat-di',
+    topicId: 'gmat-di-msr-tabs',
+    topicName: '3-Tab Document Synthesis',
+    groupId: 'group-gmat-di-msr-ev',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate-Challenging',
+    question:
+      'Refer to the AeroGrid EV Fleet Transition brief in the left pane. What is the TOTAL annual operating cost savings (fuel + maintenance combined) per van when replacing one diesel van with an E-Van?',
+    options: ['$4,320', '$5,420', '$6,520', '$7,120', '$8,200'],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        'MSR Multi-Tab Synthesis: Combine operating distance from Tab 1 ($120 \\times 300 = 36,000\\text{ km}$) with per-km energy and annual maintenance costs from Tab 2.',
+      stepByStep:
+        '1. Annual distance $= 120 \\times 300 = 36,000\\text{ km}$.\n2. Annual fuel/energy savings $= 36,000 \\times (0.18 - 0.06) = 36,000 \\times 0.12 = \\$4,320$.\n3. Annual maintenance savings $= 3,600 - 1,400 = \\$2,200$.\n4. Total operating savings/van/year $= 4,320 + 2,200 = \\$6,520$.',
+      shortcut:
+        '⚡ **Quick Sum**: $36,000 \\times 0.12 = 4,320$; plus $2,200$ maintenance $= \\$6,520$.',
+      pitfalls:
+        'Forgetting maintenance savings (Option A: $4,320) or multiplying by 365 days instead of 300 operating days.'
+    }
+  },
+  {
+    id: 'gmat-focus-di-msr-q2',
+    examId: 'gmat',
+    sectionId: 'gmat-di',
+    topicId: 'gmat-di-msr-tabs',
+    topicName: '3-Tab Document Synthesis',
+    groupId: 'group-gmat-di-msr-ev',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Challenging',
+    question:
+      'If AeroGrid replaces all 100 diesel vans (and factors in the $240,000 shared charging grid installation plus the $6,000 higher 5-year salvage value per E-Van vs. diesel), what is the NET 5-year cash savings across the 100-van E-Van fleet?',
+    options: ['$1,120,000', '$1,360,000', '$820,000', '$580,000', '$-1,180,000'],
+    correctAnswer: 4,
+    solution: {
+      coreConcept:
+        '5-Year Fleet TCO Netting: $\\text{5-yr OpEx Savings} + \\text{Incremental Salvage} - \\text{Van Capex} - \\text{Grid Upgrade}$.',
+      stepByStep:
+        '1. 5-year OpEx savings for 100 vans $= 100 \\times 5 \\times \\$6,520 = \\$3,260,000$.\n2. Incremental salvage vs. diesel $= (\\$12,000 - \\$6,000) \\times 100 = \\$600,000$, making total 5-year inflows/offsets $= \\$3,860,000$.\n3. Upfront capital outflows $= (100 \\times \\$48,000) + \\$240,000 = \\$4,800,000 + \\$240,000 = \\$5,040,000$.\n4. Net 5-year cash flow $= \\$3,860,000 - \\$5,040,000 = -\\$1,180,000$ (Option E).',
+      shortcut:
+        '⚡ **Quick Millions**: $+3.26\\text{M} + 0.60\\text{M} - 4.80\\text{M} - 0.24\\text{M} = -1.18\\text{M}$ (Option E).',
+      pitfalls: 'Ignoring the $4.8M upfront vehicle capex when computing net 5-year cash impact.'
+    }
+  },
+  {
+    id: 'gmat-focus-di-msr-q3',
+    examId: 'gmat',
+    sectionId: 'gmat-di',
+    topicId: 'gmat-di-msr-tabs',
+    topicName: '3-Tab Document Synthesis',
+    groupId: 'group-gmat-di-msr-ev',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Based on Tab 3 (SLA & Route Telemetry), how many of AeroGrid’s 200 total routes can operate on E-Vans with 98% uptime WITHOUT requiring a mid-shift fast charge?',
+    options: ['75 routes', '100 routes', '125 routes', '150 routes', '180 routes'],
+    correctAnswer: 3,
+    solution: {
+      coreConcept:
+        'Cross-Tab Percentage Lookup: Tab 1 gives 200 total vans/routes; Tab 3 states 75% are $\\le 150\\text{ km/day}$ requiring no mid-shift charge.',
+      stepByStep:
+        '1. Total routes = $200$.\n2. Share $\\le 150\\text{ km/day} = 75\\%$.\n3. $0.75 \\times 200 = 150$ routes.',
+      shortcut: '⚡ $75\\%$ of $200 = 150$.',
+      pitfalls: 'Applying 75% to the 100-van pilot cap instead of the 200 total routes.'
+    }
+  },
+  {
+    id: 'gmat-focus-qr-equations',
+    examId: 'gmat',
+    sectionId: 'gmat-qr',
+    topicId: 'gmat-qr-equations',
+    topicName: 'Linear & Quadratic Systems & Roots',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'If $x^2 - 7x + k = 0$ has two distinct real roots $\\alpha$ and $\\beta$ such that $\\alpha^2 + \\beta^2 = 29$, what is the value of $k$?',
+    options: ['$5$', '$10$', '$12$', '$14$', '$20$'],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'Vieta’s Identities: $\\alpha + \\beta = 7$ and $\\alpha\\beta = k$. Also $\\alpha^2 + \\beta^2 = (\\alpha + \\beta)^2 - 2\\alpha\\beta$.',
+      stepByStep:
+        '1. $29 = 7^2 - 2k = 49 - 2k$.\n2. $2k = 20 \\implies k = 10$.\n3. Check discriminant: $49 - 4(10) = 9 > 0$ (distinct real roots $5$ and $2$).',
+      shortcut: '⚡ $49 - 29 = 20 \\implies k = 10$ (roots $5, 2$).',
+      pitfalls:
+        'Forgetting the factor of 2 in $2k$ (giving $k=20$, which has negative discriminant!).'
+    }
+  },
+  {
+    id: 'gmat-focus-qr-exponents',
+    examId: 'gmat',
+    sectionId: 'gmat-qr',
+    topicId: 'gmat-qr-exponents',
+    topicName: 'Exponents, Roots & Scientific Notation',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question: 'If $3^{x+2} - 3^x = 216$, what is the value of $x$?',
+    options: ['$2$', '$3$', '$4$', '$5$', '$6$'],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'Factoring Exponential Sums: Pull out the smallest power $3^x$ so $3^{x+2} - 3^x = 3^x(3^2 - 1) = 8 \\cdot 3^x$.',
+      stepByStep:
+        '1. $3^x(9 - 1) = 216 \\implies 8 \\cdot 3^x = 216$.\n2. $3^x = \\frac{216}{8} = 27 = 3^3 \\implies x = 3$.',
+      shortcut: '⚡ Factor $3^x(9-1)=8\\cdot 3^x = 216 \\implies 3^x=27 \\implies x=3$.',
+      pitfalls: 'Subtracting exponents directly instead of factoring.'
+    }
+  },
+  {
+    id: 'gmat-focus-qr-rates',
+    examId: 'gmat',
+    sectionId: 'gmat-qr',
+    topicId: 'gmat-qr-rates',
+    topicName: 'Work-Rate & Speed-Distance Kinetics',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Pump A alone can fill a reservoir in 6 hours, and Pump B alone can fill it in 12 hours. If both pumps run together for 2 hours and then Pump B is turned off, how many additional hours will Pump A need to finish filling the reservoir?',
+    options: ['$2$ hours', '$3$ hours', '$4$ hours', '$4.5$ hours', '$5$ hours'],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'LCM Work Method: Let total capacity = $12$ units. Pump A = $2$ units/hr, Pump B = $1$ unit/hr.',
+      stepByStep:
+        '1. Together rate $= 2 + 1 = 3$ units/hr.\n2. Work done in first 2 hours $= 2 \\times 3 = 6$ units.\n3. Remaining work $= 12 - 6 = 6$ units.\n4. Pump A alone takes $\\frac{6}{2} = 3$ additional hours.',
+      shortcut:
+        '⚡ $2(\\frac{1}{6}+\\frac{1}{12}) = \\frac{1}{2}$ done; half left $\\div \\frac{1}{6} = 3$ hrs.',
+      pitfalls: 'Reporting total elapsed time ($5$ hrs) instead of *additional* hours ($3$ hrs).'
+    }
+  },
+  {
+    id: 'gmat-focus-qr-statistics',
+    examId: 'gmat',
+    sectionId: 'gmat-qr',
+    topicId: 'gmat-qr-statistics',
+    topicName: 'Mean, Median, Range & Standard Deviation',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate-Challenging',
+    question:
+      'A dataset $S = \\{12, 16, 18, 22, 27\\}$ has arithmetic mean $19$ and standard deviation $\\sigma$. If every element in $S$ is multiplied by $2$ and then $5$ is added to each result to form dataset $T$, what is the standard deviation of $T$?',
+    options: ['$\\sigma$', '$\\sigma + 5$', '$2\\sigma$', '$2\\sigma + 5$', '$4\\sigma$'],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        'Standard Deviation Invariance: Adding a constant ($+5$) shifts every value equally and leaves spread/SD unchanged; multiplying by $k$ scales SD by $|k|$.',
+      stepByStep:
+        '1. Multiplication by $2$ doubles all distances from the mean $\\implies \\text{SD}$ becomes $2\\sigma$.\n2. Adding $5$ shifts the mean and all values identically $\\implies \\text{SD}$ stays $2\\sigma$.',
+      shortcut:
+        '⚡ **Shift = 0 impact on SD; Scale by $k$ = multiply SD by $|k|$** $\\implies 2\\sigma$.',
+      pitfalls:
+        'Adding $+5$ to the standard deviation (Option D: $2\\sigma + 5$), which only applies to the mean/median.'
+    }
+  },
+  {
+    id: 'gmat-focus-qr-counting',
+    examId: 'gmat',
+    sectionId: 'gmat-qr',
+    topicId: 'gmat-qr-counting',
+    topicName: 'Combinatorics & Overlapping Sets (Venn)',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'In a class of 60 analysts, 38 know Python, 28 know SQL, and 8 know neither Python nor SQL. How many analysts know BOTH Python and SQL?',
+    options: ['$10$', '$12$', '$14$', '$16$', '$18$'],
+    correctAnswer: 2,
+    solution: {
+      coreConcept:
+        '2-Set Inclusion-Exclusion: $\\text{Total} = n(A) + n(B) - n(A \\cap B) + \\text{Neither}$.',
+      stepByStep:
+        '1. $60 = 38 + 28 - \\text{Both} + 8$.\n2. $60 = 74 - \\text{Both} \\implies \\text{Both} = 14$.',
+      shortcut: '⚡ $(38 + 28) - (60 - 8) = 66 - 52 = 14$.',
+      pitfalls: 'Forgetting to subtract the 8 "neither" analysts ($66 - 60 = 6$).'
+    }
+  },
+  {
+    id: 'gmat-focus-vr-mainidea',
+    examId: 'gmat',
+    sectionId: 'gmat-vr',
+    topicId: 'gmat-vr-mainidea',
+    topicName: 'Primary Purpose & Passage Structure',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'Passage: "Early economic historians attributed Britain’s 18th-century industrial takeoff primarily to domestic coal abundance. However, recent comparative studies show that several regions with comparable coal reserves industrialized decades later. Instead, researchers now highlight the interplay between high urban wages and cheap energy, which created uniquely strong financial incentives to substitute steam capital for expensive human labor."\n\nThe PRIMARY purpose of the passage is to:',
+    options: [
+      'prove that coal reserves played no role in Britain’s industrialization.',
+      'present a revised explanation of Britain’s industrialization that integrates factor prices alongside energy availability.',
+      'argue that labor unions artificially inflated 18th-century British wages.',
+      'criticize comparative economic historians for ignoring mineral geology.',
+      'predict industrial growth rates in modern coal-exporting economies.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'GMAT Primary Purpose: Map structural pivot words ("Early... However... Instead...") into an overarching verb + scope.',
+      stepByStep:
+        '1. Old view: coal abundance alone.\n2. Counter-evidence: coal-rich peers lagged.\n3. New synthesis: high wages + cheap energy.\n4. Option B captures this revision cleanly without extreme distortions.',
+      shortcut: '⚡ **Old Theory → Counter-Example → Revised Synthesis** = Option B.',
+      pitfalls:
+        'Extreme verb trap in Option A ("played *no* role")—coal still mattered as cheap energy!'
+    }
+  },
+  {
+    id: 'gmat-focus-vr-inference',
+    examId: 'gmat',
+    sectionId: 'gmat-vr',
+    topicId: 'gmat-vr-rc-inference',
+    topicName: 'Inference & Detail Questions',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate',
+    question:
+      'A marine study notes: "Coral reefs that shelter diverse herbivorous fish recover up to four times faster after thermal bleaching events than overfished reefs, because parrotfish graze away fast-growing macroalgae that otherwise suffocate juvenile coral polyps before they can reattach."\n\nWhich of the following can be MOST properly inferred from the passage?',
+    options: [
+      'Parrotfish directly lower ocean water temperatures during bleaching events.',
+      'Eliminating macroalgae is a key ecological mechanism enabling coral recovery after bleaching.',
+      'Overfished reefs never experience thermal bleaching.',
+      'Macroalgae species only grow on reefs populated by parrotfish.',
+      'Herbivorous fish consume juvenile coral polyps for nutrition.'
+    ],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'GMAT RC Inference: Must be 100% logically entailed by the stated facts with zero speculation.',
+      stepByStep:
+        '1. Text states parrotfish graze macroalgae that would otherwise suffocate juvenile polyps.\n2. Therefore, clearing macroalgae aids post-bleaching coral reattachment/recovery (Option B).',
+      shortcut: '⚡ Stick strictly to the causal chain stated in the sentence.',
+      pitfalls: 'Extrapolating temperature cooling (A) or absolute statements ("never" in C).'
+    }
+  },
+  {
+    id: 'gmat-focus-di-msr-standalone-check',
+    examId: 'gmat',
+    sectionId: 'gmat-qr',
+    topicId: 'gmat-qr-number-prop',
+    topicName: 'Divisibility, Remainders & Prime Factorization',
+    year: 2024,
+    slot: 'Official Prep',
+    type: 'MCQ',
+    difficulty: 'Moderate-Challenging',
+    question:
+      'If $n$ is a positive integer such that $n^2$ is divisible by $72$, what is the LARGEST integer that MUST divide $n$?',
+    options: ['$6$', '$12$', '$18$', '$24$', '$36$'],
+    correctAnswer: 1,
+    solution: {
+      coreConcept:
+        'Prime Exponent Parity: In $n^2$, every prime exponent must be even. Factor $72 = 2^3 \\cdot 3^2$; the smallest square multiple of $72$ is $2^4 \\cdot 3^2 = 144$, so $n_{\\min} = 2^2 \\cdot 3^1 = 12$.',
+      stepByStep:
+        '1. $72 = 2^3 \\times 3^2$.\n2. Since $n^2$ has even exponents, $n^2$ must be divisible by $2^4 \\times 3^2 = 144$.\n3. Taking square root: $n$ must be divisible by $2^2 \\times 3 = 12$.',
+      shortcut:
+        '⚡ Round odd prime powers up to even, then halve: $2^3 \\to 2^4 \\to 2^2 = 4$; $3^2 \\to 3^1$; $4 \\times 3 = 12$.',
+      pitfalls:
+        'Picking $6$ (missing one factor of $2$) or $36$ (not required: for $n=12$, $n^2=144$ is divisible by $72$, and $36$ does not divide $12$).'
     }
   }
 ];

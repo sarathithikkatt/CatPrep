@@ -1,24 +1,66 @@
 import React, { useState, useMemo } from 'react';
-import { Layers, RotateCw, CheckCircle2, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Layers,
+  RotateCw,
+  CheckCircle2,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Trash2
+} from 'lucide-react';
 import { Modal } from '../common/Modal';
 
 /**
- * 5-Minute Formula & Shortcut Flashcard Mode built from syllabus topic cheatsheets.
+ * 5-Minute Formula & Shortcut Flashcard Mode combining syllabus cheatsheets
+ * with user-created custom formula notes and saved mistake recall cards.
  */
 export const FlashcardModal = ({
   isOpen,
   onClose,
   currentExam,
   topicProgress = {},
-  onUpdateTopicProgress
+  customFlashcards = [],
+  onUpdateTopicProgress,
+  onAddCustomFlashcard,
+  onDeleteCustomFlashcard
 }) => {
   const [sectionFilter, setSectionFilter] = useState('all');
   const [onlyRevisionDue, setOnlyRevisionDue] = useState(false);
+  const [onlyCustom, setOnlyCustom] = useState(false);
+  const [showCreateForm, setShowCreateForm] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
+  const [newTitle, setNewTitle] = useState('');
+  const [newFormula, setNewFormula] = useState('');
+  const [newSectionId, setNewSectionId] = useState(currentExam?.sections?.[0]?.id || 'qa');
+
+  const examId = currentExam?.id || 'cat';
+
   const deck = useMemo(() => {
     const cards = [];
+    const sectionMetaMap = new Map(
+      (currentExam?.sections || []).map((s) => [s.id, s.shortName || s.id.toUpperCase()])
+    );
+
+    // 1. Personal / Mistake-derived custom flashcards
+    for (const custom of customFlashcards) {
+      if (custom.examId && custom.examId !== examId) continue;
+      if (sectionFilter !== 'all' && custom.sectionId !== sectionFilter) continue;
+      cards.push({
+        ...custom,
+        isCustom: true,
+        sectionShortName: sectionMetaMap.get(custom.sectionId) || 'CUSTOM',
+        moduleTitle: 'Personal Formula / Mistake Card',
+        weightage: 'Personal Card',
+        status: 'in_progress'
+      });
+    }
+
+    if (onlyCustom) return cards;
+
+    // 2. Built-in syllabus keyConcepts deck
     for (const sec of currentExam?.sections || []) {
       if (sectionFilter !== 'all' && sec.id !== sectionFilter) continue;
       for (const mod of sec.modules || []) {
@@ -30,6 +72,7 @@ export const FlashcardModal = ({
           if (topic.keyConcepts) {
             cards.push({
               ...topic,
+              isCustom: false,
               sectionId: sec.id,
               sectionShortName: sec.shortName,
               moduleTitle: mod.title,
@@ -40,7 +83,15 @@ export const FlashcardModal = ({
       }
     }
     return cards;
-  }, [currentExam, sectionFilter, onlyRevisionDue, topicProgress]);
+  }, [
+    currentExam,
+    examId,
+    sectionFilter,
+    onlyRevisionDue,
+    onlyCustom,
+    topicProgress,
+    customFlashcards
+  ]);
 
   if (!isOpen) return null;
 
@@ -58,9 +109,30 @@ export const FlashcardModal = ({
   };
 
   const handleRateCard = (status) => {
-    if (!activeCard || !onUpdateTopicProgress) return;
-    onUpdateTopicProgress(activeCard.id, { status });
+    if (!activeCard) return;
+    if (!activeCard.isCustom && onUpdateTopicProgress) {
+      onUpdateTopicProgress(activeCard.id, { status });
+    }
     handleNext();
+  };
+
+  const handleCreateCustom = (e) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newFormula.trim() || !onAddCustomFlashcard) return;
+    onAddCustomFlashcard({
+      id: `fc-${Date.now()}`,
+      examId,
+      sectionId: newSectionId || currentExam?.sections?.[0]?.id || 'qa',
+      title: newTitle.trim(),
+      keyConcepts: newFormula.trim(),
+      subtopics: ['Custom Formula Note'],
+      createdAt: new Date().toISOString()
+    });
+    setNewTitle('');
+    setNewFormula('');
+    setShowCreateForm(false);
+    setCardIndex(0);
+    setIsFlipped(false);
   };
 
   return (
@@ -68,11 +140,11 @@ export const FlashcardModal = ({
       isOpen={isOpen}
       onClose={onClose}
       title="5-Min Formula & Cheatsheet Flashcards"
-      subtitle={`${currentExam?.name || 'Exam'} rapid active-recall deck`}
+      subtitle={`${currentExam?.name || 'Exam'} rapid active-recall & personal formula deck`}
       maxWidth="max-w-2xl"
     >
       <div className="space-y-4">
-        {/* Filter Bar */}
+        {/* Filter Bar + Create Custom Card CTA */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
@@ -110,20 +182,100 @@ export const FlashcardModal = ({
             ))}
           </div>
 
-          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={onlyRevisionDue}
-              onChange={(e) => {
-                setOnlyRevisionDue(e.target.checked);
-                setCardIndex(0);
-                setIsFlipped(false);
-              }}
-              className="rounded cursor-pointer"
-            />
-            <span>Revision / In-Progress Only</span>
-          </label>
+          <div className="flex items-center gap-3 flex-wrap">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={onlyRevisionDue}
+                onChange={(e) => {
+                  setOnlyRevisionDue(e.target.checked);
+                  setCardIndex(0);
+                  setIsFlipped(false);
+                }}
+                className="rounded cursor-pointer"
+              />
+              <span>Revision / In-Progress Only</span>
+            </label>
+
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={onlyCustom}
+                onChange={(e) => {
+                  setOnlyCustom(e.target.checked);
+                  setCardIndex(0);
+                  setIsFlipped(false);
+                }}
+                className="rounded cursor-pointer"
+              />
+              <span>Custom Only</span>
+            </label>
+
+            {onAddCustomFlashcard && (
+              <button
+                type="button"
+                onClick={() => setShowCreateForm((prev) => !prev)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Card</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Inline Custom Flashcard Builder */}
+        {showCreateForm && onAddCustomFlashcard && (
+          <form
+            onSubmit={handleCreateCustom}
+            className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3 text-xs"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input
+                type="text"
+                placeholder="Prompt / Formula Title (e.g. Euler Totient)"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                required
+                className="sm:col-span-2 p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+              />
+              <select
+                value={newSectionId}
+                onChange={(e) => setNewSectionId(e.target.value)}
+                className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+              >
+                {(currentExam?.sections || []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.shortName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <textarea
+              rows={2}
+              placeholder="Formula, shortcut, or trap takeaway to recall..."
+              value={newFormula}
+              onChange={(e) => setNewFormula(e.target.value)}
+              required
+              className="w-full p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(false)}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-500 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer"
+              >
+                Save Flashcard
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Active Flashcard */}
         {!activeCard ? (
@@ -133,7 +285,8 @@ export const FlashcardModal = ({
               No flashcards match this filter
             </p>
             <p className="text-xs text-slate-400">
-              Try unchecking "Revision / In-Progress Only" or choosing All Sections.
+              Try unchecking filters or click &ldquo;+ Add Card&rdquo; to create your own formula
+              card.
             </p>
           </div>
         ) : (
@@ -142,7 +295,19 @@ export const FlashcardModal = ({
               <span>
                 Card {safeIdx + 1} of {deck.length}
               </span>
-              <span>{activeCard.moduleTitle}</span>
+              <div className="flex items-center gap-2">
+                <span>{activeCard.moduleTitle}</span>
+                {activeCard.isCustom && onDeleteCustomFlashcard && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCustomFlashcard(activeCard.id)}
+                    title="Delete custom flashcard"
+                    className="p-1 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             <button
@@ -179,7 +344,7 @@ export const FlashcardModal = ({
                     <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1">
                       Formula & Shortcut Cheatsheet
                     </span>
-                    <p className="text-sm font-mono text-slate-800 dark:text-slate-100 leading-relaxed bg-white dark:bg-slate-900 p-3 rounded-xl border border-indigo-100 dark:border-indigo-900">
+                    <p className="text-sm font-mono text-slate-800 dark:text-slate-100 leading-relaxed bg-white dark:bg-slate-900 p-3 rounded-xl border border-indigo-100 dark:border-indigo-900 whitespace-pre-wrap">
                       {activeCard.keyConcepts}
                     </p>
                   </div>

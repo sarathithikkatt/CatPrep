@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, Zap } from 'lucide-react';
-import { useStudyPlans } from '../../../hooks/useStudyPlans';
-import { ProgressBar } from '../../common/ProgressBar';
+import { useStudyPlans } from '../../hooks/useStudyPlans';
+import { ProgressBar } from '../common/ProgressBar';
 
 /**
  * ActivePlanWidget:

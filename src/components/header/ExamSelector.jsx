@@ -16,7 +16,7 @@ export const ExamSelector = ({ activeExamId, onSelectExam }) => {
           aria-label="Active Target Exam"
           value={activeExamId}
           onChange={(e) => onSelectExam(e.target.value)}
-          className="appearance-none pl-2 sm:pl-2.5 pr-5 sm:pr-8 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm max-w-[68px] sm:max-w-none truncate cursor-pointer border border-transparent focus:border-indigo-500 focus:outline-none transition-all"
+          className="appearance-none pl-1.5 sm:pl-2.5 pr-5 sm:pr-8 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm w-[64px] sm:w-auto sm:max-w-none truncate cursor-pointer border border-transparent focus:border-indigo-500 focus:outline-none transition-all"
         >
           {EXAMS_CONFIG.map((exam) => (
             <option key={exam.id} value={exam.id}>
