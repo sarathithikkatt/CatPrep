@@ -206,10 +206,15 @@ flowchart LR
 
 ---
 
-## 6. Using the Interactive Roadmaps in CatPrep
+## 6. Using the Interactive Roadmaps & Planners in CatPrep
 
-The CatPrep web application provides an interactive **Sprint Plans** section located in the top navigation tab:
-- **Interactive Checklists**: Check off milestones for 3-Month, 1-Month, or 1-Week plans. Your progress is saved in `userData.sprintChecklist` and synced to the cloud via Firebase.
-- **Dynamic Exam Countdown**: Real-time ticker counting down days to CAT 2026.
-- **Quick Actions**: Mark all items complete or reset progress with one click.
-- **Direct Resource Links**: One-click launchers to curated video playlists, past papers, and mock simulators.
+CatPrep implements these playbooks across two companion tabs in the top navigation bar:
+
+1. **Sprint Plans (`SprintPlansView`)**:
+   - **Interactive Checklists**: Check off milestones for 3-Month, 1-Month, or 1-Week plans. Your progress is saved in `userData.sprintChecklist` and synced to Cloud Firestore when Firebase is configured.
+   - **Quick Actions**: Mark all items complete or reset progress with one click.
+   - **Direct Resource Links**: One-click launchers to curated video playlists, past papers, and official mock simulators (`InternetResourcesView`).
+2. **Study Planner (`StudyPlanner` — Multi-Track Horizons & R-E-S-T)**:
+   - **Executable Task Tracks**: Track task-level completion across 3-Month (`18` tasks), 1-Month (`12` tasks), and 1-Week (`8` tasks) plans (`catprep_study_plans_v1`) with editable start dates, live `Day X of Y` tracking, cloud sync, and deep-link buttons straight to Practice, Mistake Notebook, Mock Scorecards, or Resources.
+   - **7-Day Cyclical R-E-S-T Schedule**: Customize a Monday–Sunday weekly template (`26` default tasks) across Revise, Enhance, Strategize, and Test pillars, run the **AI Adaptive Plan** coach based on your pacing/accuracy telemetry, and export study/mock sessions via **`.ics` Calendar Export**.
+   - **Configurable Exam Countdown**: Customize target exam dates per exam on the Daily Tracker (`userData.examTargetDates`, CAT default `2027-11-28`); `SprintPlansView` dynamically binds its countdown and adaptation callouts to the active exam (`CAT`, `XAT`, or `GMAT Focus`).

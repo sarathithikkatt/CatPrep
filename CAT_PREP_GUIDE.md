@@ -116,47 +116,57 @@ $$\text{Daily Velocity} = \text{Questions Solved} \times \text{Accuracy Rate (\%
 - **Questions**: 25 – 35 questions/day (or 1 full DILR set + 2 RCs + 15 Quant questions).
 - **Time Commitment**: 2.5 to 3.5 hours on weekdays; 5 hours on weekends.
 - **Accuracy Benchmark**: $> 80\%$ on untimed practice; $> 65\%$ on timed mocks.
-- **Error Notebook Rule**: Every wrong question must have a logged root cause (*Calculation Error*, *Concept Missing*, *Misread Question*, *Time Pressure*).
+- **Error Notebook Rule**: Every wrong or bookmarked question is logged in the Mistake Notebook with a root cause (*Missing / Weak Concept*, *Calculation Slip*, *Misread Question Statement*, *Formula Forgotten*, *Time Pressure / Guess*), reflection notes, and a **3d → 7d → 21d Spaced Repetition (SRS)** blind re-test schedule.
 
 ---
 
-## 6. Multi-Exam Architecture (Extensibility Roadmap)
+## 6. Multi-Exam Architecture (Implemented & Future Extensibility)
 
-The data model is schema-driven to accommodate any competitive examination:
+The data model (`src/data/examsData.js`, `src/data/questionsData.js`, and `src/components/mocks/mocksHelper.js`) is schema-driven via `scoringModel` and hierarchical `sections → modules → topics`:
 
 ```mermaid
 classDiagram
     class Exam {
         +string id
         +string name
-        +string description
+        +string tagline
+        +int durationMinutes
+        +int totalQuestions
+        +int targetScore99ile
+        +string defaultTargetDate
+        +ScoringModel scoringModel
         +Section[] sections
-        +TargetScore targetScore
     }
     class Section {
         +string id
+        +string shortName
         +string name
+        +int questionsCount
         +int durationMinutes
-        +int totalQuestions
         +Module[] modules
     }
     class Module {
         +string id
         +string title
+        +int estimatedHours
         +Topic[] topics
     }
     class Topic {
         +string id
-        +string name
+        +string title
         +string weightage
-        +int estimatedHours
+        +string difficulty
+        +int hoursNeeded
+        +string keyConcepts
         +string[] subtopics
+        +Lecture[] lectures
     }
     class Question {
         +string id
         +string examId
         +string sectionId
         +string topicId
+        +string groupId
         +int year
         +string slot
         +string type
@@ -169,9 +179,10 @@ classDiagram
     Topic ..> Question
 ```
 
-- **XAT Module**: Add *Decision Making* (DM) ethical cases and Critical Reasoning.
-- **GMAT Focus Module**: Add *Data Insights* (Multi-Source, Data Sufficiency, Table Analysis).
-- **GRE / GATE**: Add specialized technical modules and analytical writing without altering application code.
+- **CAT (Implemented)**: 3 sections (`QA`, `DILR`, `VARC`), 10 modules, 40 topics (`40/40` covered by `52` built-in PYQs, `80` curated lectures & `6` SVG visuals), raw `+3 / -1 / 0 TITA` (`/198`) scoring.
+- **XAT Module (Implemented)**: 4 sections (`DM`, `VAL`, `QADI`, `GK`), 12 modules, 21 topics (`21/21` with `22` curated lectures, `21/21` with `25` built-in Qs incl. 4-Q split-pane DM case), raw `+1 / -0.25` (`/75`) scoring with `-0.1` unattempted skip penalty beyond `8` free skips.
+- **GMAT Focus Module (Implemented)**: 3 sections (`QR`, `VR`, `DI`), 9 modules, 17 topics (`17/17` with `17` curated lectures, `17/17` with `21` built-in Qs incl. 3-Q MSR Data Insights case), scaled `60–90` sectional inputs mapped to `205–805`.
+- **GRE / GATE (Future Extensibility)**: Plug in vocabulary-rich verbal or engineering math modules and scoring models directly into `src/data/examsData.js` and `mocksHelper.js` (see [`ROADMAP.md`](ROADMAP.md)).
 
 ---
 
